@@ -497,3 +497,7 @@
 .home .b-ico { width: 62%; height: auto; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .home .b-ico .f { fill: var(--ink); stroke: none; }
 .b-tall.b-court .b-ico-wrap { width: 58%; }
+/* approach tiles: head-and-shoulders roster cut-outs */
+.home .b-hs img { top: auto; bottom: 0; height: 90%; width: auto; transform: translateX(-50%); }
+.home .b-hs:hover img { transform: translateX(-50%) scale(1.03); transform-origin: 50% 100%; }
+.home .b-tall.b-hs img { height: auto; width: 112%; }

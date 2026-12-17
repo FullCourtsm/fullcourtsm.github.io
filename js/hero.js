@@ -36,6 +36,10 @@ const HERO_PLAYERS = [
   // Five tiles: three players, one text card and one icon card. Each tab moves every item one tile on,
   // brings in the next players and changes the text and icon to match the tab.
   const slots = [...document.querySelectorAll("[data-slot]")];
+  // Roster players for these tiles (different from the quote players in the hero)
+  const TILE_PLAYERS = ["andrii-butko:Andrii Butko", "afonso-guedes:Afonso Guedes", "xavier-griffith:Xavier Griffith", "tiago-pereira:Tiago Pereira",
+    "wagner-oliveira:Wagner Oliveira", "pedro-silva:Pedro Silva", "iaia-camara:Iaia Camará", "christian-simmons:Christian Simmons"]
+    .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=1`, name }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
     { big: "Long game.", small: "We plan the next seasons with you, not only the next contract.",
@@ -51,9 +55,9 @@ const HERO_PLAYERS = [
   const fillSlot = (el, kind, k, pi) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
     const tall = el.classList.contains("b-tall") ? " b-tall" : "";
-    if (kind === "p" && list.length) {
-      const p = list[pi % list.length];
-      el.className = "b-tile b-photo" + tall;
+    if (kind === "p") {
+      const p = TILE_PLAYERS[pi % TILE_PLAYERS.length];
+      el.className = "b-tile b-photo b-hs" + tall;
       el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`;
     } else if (kind === "t" || kind === "p") {
       el.className = "b-tile b-stat b-text" + tall;
@@ -68,7 +72,7 @@ const HERO_PLAYERS = [
     let n = 0;
     slots.forEach((el, s) => {
       const kind = BASE[(s + k) % BASE.length];
-      const pi = kind === "p" ? k + n++ : 0;
+      const pi = kind === "p" ? k * 3 + n++ : 0;
       const go = () => fillSlot(el, kind, k, pi);
       if (still) { go(); return; }
       el.classList.add("swap");
@@ -77,8 +81,8 @@ const HERO_PLAYERS = [
   };
   showTiles(0, false);
   // preload the photos the tabs will show
-  list.forEach((p) => { const im = new Image(); im.src = p.photo; });
-  document.addEventListener("fc-tab", (e) => { if (list.length > 1) showTiles(e.detail, true); });
+  TILE_PLAYERS.forEach((p) => { const im = new Image(); im.src = p.photo; });
+  document.addEventListener("fc-tab", (e) => showTiles(e.detail, true));
   // Quote cards
   const g = $("vGrid");
   if (g && !quoted.length) g.closest("section").hidden = true;
