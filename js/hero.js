@@ -15,6 +15,7 @@ const HERO_PLAYERS = [
   const pick = (t, focus) => {
     tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
     if (focus) t.focus();
+    document.dispatchEvent(new CustomEvent("fc-tab", { detail: tabs.indexOf(t) }));
   };
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => pick(t));
@@ -31,12 +32,25 @@ const HERO_PLAYERS = [
   } catch (_) { /* keep fallback */ }
   const quoted = list.filter((p) => p.quote && p.quote.trim());
   if (!list.length) return;
-  // Photo tiles in the approach grid
-  document.querySelectorAll("[data-tile]").forEach((el) => {
-    const i = +el.dataset.tile, p = list[i];
+  // Photo tiles in the approach grid: each tab moves the players one tile over and brings in the next one
+  const tiles = [...document.querySelectorAll("[data-tile]")];
+  const fill = (el, p, i) => {
     if (!p) { el.className = "b-tile b-stat b-stat-dark"; el.innerHTML = i === 2 ? "<b>7</b><span>leagues where our players play</span>" : "<b>50</b><span>players represented</span>"; return; }
-    el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" decoding="async"><span class="b-cap"><b>${esc(p.name)}</b>${esc(p.meta)}</span>`;
-  });
+    el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async"><span class="b-cap"><b>${esc(p.name)}</b>${esc(p.meta)}</span>`;
+  };
+  const showTiles = (k, animate) => {
+    const still = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tiles.forEach((el) => {
+      const i = +el.dataset.tile, p = i < list.length ? list[(i + k) % list.length] : null;
+      if (still) { fill(el, p, i); return; }
+      el.classList.add("swap");
+      setTimeout(() => { fill(el, p, i); el.classList.remove("swap"); }, 280 + i * 80);
+    });
+  };
+  showTiles(0, false);
+  // preload the photos the tabs will show
+  list.slice(tiles.length).forEach((p) => { const im = new Image(); im.src = p.photo; });
+  document.addEventListener("fc-tab", (e) => { if (list.length > 1) showTiles(e.detail, true); });
   // Quote cards
   const g = $("vGrid");
   if (g && !quoted.length) g.closest("section").hidden = true;

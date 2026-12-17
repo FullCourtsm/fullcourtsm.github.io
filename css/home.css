@@ -462,3 +462,28 @@
 @keyframes xBob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .home .x-scroll svg { animation: none; } }
 @media (max-width: 860px) { .home .x-scroll { display: none; } }
+
+/* approach tiles: players swap when a tab is picked */
+.b-photo { transition: opacity .28s var(--ease), transform .28s var(--ease); }
+.b-photo.swap { opacity: 0; transform: translateY(10px) scale(.97); }
+@media (prefers-reduced-motion: reduce) { .b-photo { transition: none; } }
+
+/* footer columns above the big FULL COURT lettering */
+.home .hf-cols { display: grid; grid-template-columns: 1.6fr 1fr 1.3fr; gap: 2.5rem; padding-bottom: 2.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(232,220,196,.15); }
+.home .hf-logo { display: inline-flex; align-items: center; gap: .7rem; color: var(--chalk); text-decoration: none; }
+.home .hf-logo img { border-radius: 10px; background: var(--sand); }
+.home .hf-logo b { display: block; font-family: "Saira Semi Condensed", sans-serif; font-weight: 800; font-size: 1.25rem; text-transform: uppercase; line-height: 1; }
+.home .hf-logo small { display: block; font-size: .66rem; letter-spacing: .24em; text-transform: uppercase; color: var(--sand); margin-top: .2rem; }
+.home .hf-brand p { margin: 1rem 0 1.1rem; max-width: 36ch; line-height: 1.6; color: #bfb5a4; }
+.home .hf-fiba { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgba(232,220,196,.35); color: var(--sand); border-radius: 999px; padding: .45rem .9rem; font-size: .82rem; font-weight: 700; }
+.home .hf-fiba svg, .home .hf-mail svg { width: 18px; height: 18px; flex: none; }
+.home .hf-col { display: flex; flex-direction: column; gap: .65rem; }
+.home .hf-col h3 { font-family: "Saira Semi Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; color: var(--chalk); margin: 0 0 .35rem; }
+.home .hf-col a { color: #bfb5a4; text-decoration: none; width: fit-content; }
+.home .hf-col a:hover, .home .hf-col a:focus-visible { color: var(--chalk); text-decoration: underline; }
+.home .hf-mail { display: inline-flex; align-items: center; gap: .5rem; word-break: break-all; }
+@media (max-width: 860px) {
+  .home .hf-cols { grid-template-columns: 1fr 1fr; }
+  .home .hf-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { .home .hf-cols { grid-template-columns: 1fr; } }
