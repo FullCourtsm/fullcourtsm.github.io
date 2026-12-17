@@ -441,3 +441,17 @@
   .x-nums div { padding: clamp(1rem, 2.4vh, 1.6rem) 1.6rem; }
   .x-nums b { font-size: clamp(2.2rem, min(3.6vw, 6vh), 3.4rem); margin-bottom: .25rem; }
 }
+
+/* Where we work: countries and leagues */
+.mk-lists { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 14px; }
+.mk-box { border: 1px solid rgba(247, 243, 234, .14); border-radius: var(--r-md); padding: 1.6rem; }
+.mk-box h3 { font: 800 1.15rem/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--gold); margin: 0 0 1.1rem; }
+.mk-leagues { list-style: none; margin: 0; padding: 0; }
+.mk-leagues li { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid rgba(247, 243, 234, .12); }
+.mk-leagues li:first-child { border-top: 0; padding-top: 0; }
+.mk-leagues b { font: 800 1.25rem/1.1 var(--display); text-transform: uppercase; color: var(--chalk); }
+.mk-leagues span { color: #d8cfbf; text-align: right; font-size: .98rem; }
+.mk-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-chips li { border: 1.5px solid rgba(232, 220, 196, .5); color: var(--chalk); border-radius: 999px; padding: .5rem .95rem; font-weight: 600; font-size: .95rem; }
+.mk-note { color: #bfb5a4; font-size: .9rem; margin: 1rem 0 0; }
+@media (max-width: 860px) { .mk-lists { grid-template-columns: 1fr; } .mk-leagues li { flex-direction: column; gap: .2rem; } .mk-leagues span { text-align: left; } }
