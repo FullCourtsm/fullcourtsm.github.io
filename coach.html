@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach access | Full Court Sports Management</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt=""><span class="wm"><b>Full Court</b><small>SPORTS MANAGEMENT</small></span></a>
+    <nav class="nav"><a href="login.html">Already approved? Log in</a></nav>
+  </div>
+</header>
+<main>
+  <section class="page-head"><div class="wrap">
+    <span class="eyebrow" style="color:var(--orange)">For coaches &amp; clubs</span>
+    <h1>Find your next player.</h1>
+    <p>Request access to our player list. Once approved, you can browse full profiles with stats and highlights, and send offers directly.</p>
+  </div></section>
+  <div class="stripe"></div>
+  <section class="form-page"><div class="mid">
+    <div class="card">
+      <form id="req" novalidate>
+        <input type="hidden" name="kind" value="coach">
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <fieldset>
+          <legend>About you</legend>
+          <div class="grid">
+            <div class="span-2"><label for="full_name">Full name</label><input id="full_name" name="full_name" required autocomplete="name"></div>
+            <div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+            <div><label for="phone">Phone / WhatsApp <span class="opt">(optional)</span></label><input id="phone" name="phone" autocomplete="tel"></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Your club</legend>
+          <div class="grid">
+            <div><label for="club">Club / organization</label><input id="club" name="club" required></div>
+            <div><label for="title">Your role</label>
+              <select id="title" name="title" required>
+                <option value="">Select…</option>
+                <option>Head Coach</option><option>Assistant Coach</option><option>General Manager</option>
+                <option>Sporting Director</option><option>Scout</option><option>College Coach</option><option>Other</option>
+              </select></div>
+            <div><label for="country">Country</label><input id="country" name="country" required></div>
+            <div><label for="links">Club website <span class="opt">(optional)</span></label><input id="links" name="links"></div>
+            <div class="span-2"><label for="message">What are you looking for? <span class="opt">(optional)</span></label><textarea id="message" name="message" placeholder="Positions, profile, budget range, timing…"></textarea></div>
+          </div>
+        </fieldset>
+        <div class="form-actions">
+          <button class="btn btn-orange btn-big" type="submit">Request access</button>
+        </div>
+      </form>
+      <div id="done" class="success-box hidden">
+        <div class="big">✓</div>
+        <h2>Request sent</h2>
+        <p class="muted">Thanks! Once your access is approved you'll receive an email with a link to set your password.</p>
+        <a class="btn" href="index.html">Back to home</a>
+      </div>
+    </div>
+  </div></section>
+</main>
+<script type="module" src="js/request.js"></script>
+</body>
+</html>

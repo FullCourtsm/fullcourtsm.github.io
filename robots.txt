@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /dashboard.html
+Disallow: /my-profile.html
+Disallow: /players.html
+Disallow: /set-password.html

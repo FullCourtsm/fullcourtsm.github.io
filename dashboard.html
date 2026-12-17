@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Full Court Sports Management</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading dash">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt=""><span class="wm"><b>Full Court</b><small>SPORTS MANAGEMENT</small></span></a>
+    <nav class="nav"><span class="who hide-sm">Staff dashboard</span><a class="btn btn-light btn-sm" href="players.html?view" target="_blank" rel="noopener" title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="overview">Overview</button>
+      <button role="tab" data-tab="approvals">Approvals <span class="badge" id="badge"></span></button>
+      <button role="tab" data-tab="players">Players</button>
+      <button role="tab" data-tab="coaches">Coaches</button>
+      <button role="tab" data-tab="offers">Offers</button>
+      <button role="tab" data-tab="billing">Billing</button>
+    </div>
+
+    <!-- Overview -->
+    <section data-panel="overview">
+      <div class="stats" id="ovStats"></div>
+      <div class="split split-even">
+        <div><h3>Pending requests</h3><div id="ovReq"></div></div>
+        <div><h3>Latest offers</h3><div class="table-wrap"><table><tbody id="ovOffers"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- Approvals -->
+    <section data-panel="approvals" class="hidden">
+      <div id="waiting"></div>
+      <div class="toolbar">
+        <select id="aStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select>
+        <select id="aKind"><option value="">Players &amp; coaches</option><option value="player">Players</option><option value="coach">Coaches</option></select>
+      </div>
+      <div id="requests"></div>
+    </section>
+
+    <!-- Offers -->
+    <section data-panel="offers" class="hidden">
+      <div class="toolbar">
+        <input class="grow" id="oq" placeholder="Search player, club, coach…">
+        <select id="ocur"><option value="">EUR &amp; USD</option><option>EUR</option><option>USD</option></select>
+        <button class="btn btn-orange btn-sm" id="addOffer">+ Add offer</button>
+      </div>
+      <div class="pipeline" id="pipeline"></div>
+    </section>
+
+    <!-- Billing -->
+    <section data-panel="billing" class="hidden">
+      <div class="toolbar">
+        <select id="byear"></select>
+        <select id="bcur"><option value="ALL">All in EUR</option><option value="EUR">EUR only</option><option value="USD">USD only</option></select>
+        <select id="btype"><option value="">Income &amp; expenses</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+        <input class="grow" id="bq" placeholder="Search description, client, player…">
+        <button class="btn btn-ghost btn-sm" id="csv">Export CSV</button>
+        <button class="btn btn-orange btn-sm" id="addTx">+ Add entry</button>
+      </div>
+      <div class="stats" id="bStats"></div>
+      <p class="muted small" id="bRate"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Client / supplier</th><th>Player</th><th>Status</th><th class="num">Amount</th></tr></thead>
+        <tbody id="txs"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Players -->
+    <section data-panel="players" class="hidden">
+      <div class="toolbar">
+        <input class="grow" id="pq" placeholder="Search name, club, nationality…">
+        <select id="ppos"><option value="">All positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
+        <select id="pav"><option value="">Any availability</option><option>Available now</option><option>Available next season</option><option>Under contract</option><option>Open to offers</option></select>
+        <select id="pvis"><option value="">Visible &amp; hidden</option><option value="1">Visible to coaches</option><option value="0">Hidden</option></select>
+        <button class="btn btn-orange btn-sm" id="addPlayer">+ Add player</button>
+      </div>
+      <p class="muted small" id="pcount"></p>
+      <div class="player-grid" id="plist"></div>
+    </section>
+
+    <!-- Coaches -->
+    <section data-panel="coaches" class="hidden">
+      <h3>Coach requests <span class="badge" id="crCount" style="width:auto"></span></h3>
+      <p class="muted small">Coaches who pressed "Send me the info &amp; call me". They received the PDF profiles by email and are waiting for your call.</p>
+      <div class="toolbar"><select id="crStatus"><option value="new">To call</option><option value="contacted">Called</option><option value="closed">Closed</option><option value="">All</option></select></div>
+      <div class="table-wrap" style="margin-bottom:2.5rem"><table>
+        <thead><tr><th>Coach</th><th>Player</th><th>Phone</th><th>Call by</th><th>PDF</th><th>Status</th><th></th></tr></thead>
+        <tbody id="creqs"></tbody>
+      </table></div>
+      <h3>All coaches</h3>
+      <div class="toolbar"><input class="grow" id="cq" placeholder="Search coaches…"><button class="btn btn-orange btn-sm" id="addCoach">+ Add coach</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Coach</th><th>Role</th><th>Club</th><th>Country</th><th>Email</th><th>Phone</th><th class="num">Offers</th></tr></thead>
+        <tbody id="clist"></tbody>
+      </table></div>
+    </section>
+
+  </div>
+</main>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile | Full Court Sports Management</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt=""><span class="wm"><b>Full Court</b><small>SPORTS MANAGEMENT</small></span></a>
+    <nav class="nav"><span class="who hide-sm" id="who"></span><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
+  </div>
+</header>
+<main class="app-main">
+  <div class="wrap">
+    <div class="app-title">
+      <div><span class="eyebrow">Player area</span><h1>My profile</h1></div>
+    </div>
+
+    <div class="card profile-top">
+      <div>
+        <div class="pd-photo" id="photo"><span class="initials" id="initials"></span></div>
+        <label class="btn btn-ghost btn-sm" style="margin-top:.7rem;width:100%">Change photo<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+      </div>
+      <div>
+        <h2 id="pname" style="margin-bottom:.3rem"></h2>
+        <p class="muted" style="margin:0">Profile completeness: <b id="pct">0%</b></p>
+        <div class="progress"><i id="bar" style="width:0"></i></div>
+        <p class="small" id="visNote" style="margin:0 0 .4rem"></p>
+        <p class="muted small" style="margin:0">A complete profile with stats and highlights gets much more attention from coaches.</p>
+      </div>
+    </div>
+
+    <form id="profile" style="margin-top:1.5rem" novalidate>
+      <div class="card">
+        <fieldset>
+          <legend>Personal</legend>
+          <div class="grid grid-3">
+            <div><label>Full name</label><input name="full_name" required></div>
+            <div><label>Date of birth</label><input name="date_of_birth" type="date"></div>
+            <div><label>Phone</label><input name="phone" type="tel" placeholder="+351 900 000 000">
+              <label class="check"><input type="checkbox" name="whatsapp"> This number has WhatsApp</label></div>
+            <div><label>Nationality</label><input name="nationality"></div>
+            <div><label>Second nationality <span class="opt">(optional)</span></label><input name="second_nationality"></div>
+            <div><label>EU passport</label><select name="passport_eu"><option value="">—</option><option value="true">Yes</option><option value="false">No</option></select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Position &amp; body</legend>
+          <label>Main position</label>
+          <div class="pos-picker" id="posMain" style="margin-bottom:1rem"></div>
+          <div class="grid grid-4">
+            <div><label>Secondary position</label><select name="secondary_position"><option value="">—</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select></div>
+            <div class="measure" data-kind="len" data-field="height_cm"><label>Height <span class="opt conv"></span></label></div>
+            <div class="measure" data-kind="len" data-field="wingspan_cm"><label>Wingspan <span class="opt">(optional)</span> <span class="opt conv"></span></label></div>
+            <div class="measure" data-kind="mass" data-field="weight_kg"><label>Weight <span class="opt conv"></span></label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Club</legend>
+          <div class="grid grid-4">
+            <div><label>Current club</label><input name="current_club"></div>
+            <div><label>League</label><input name="league"></div>
+            <div><label>Club country</label><input name="club_country"></div>
+            <div><label>Availability</label><select name="availability"><option value="">—</option><option>Available now</option><option>Available next season</option><option>Under contract</option><option>Open to offers</option></select></div>
+            <div class="span-all" style="background:var(--sand);padding:.9rem 1rem;border-radius:8px"><label>Salary expectation <span class="opt">(net per month, EUR)</span></label><select name="salary_band" id="salaryBand" style="max-width:320px"></select>
+              <p class="muted small" style="margin:.4rem 0 0">Only Full Court sees this. Coaches never see your number: it only helps us match you with clubs whose budget fits.</p></div>
+          </div>
+        </fieldset>
+        <fieldset style="margin-bottom:0">
+          <legend>About</legend>
+          <div class="grid">
+            <div class="span-all"><label>Short bio / playing style</label><textarea name="bio" maxlength="3000" placeholder="How you play, strengths, what a coach gets with you…"></textarea></div>
+            <div class="span-all"><label>Career history</label><textarea name="career" maxlength="3000" placeholder="2024/25 – Club, League (Country)&#10;2023/24 – …"></textarea></div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="save-bar"><div class="wrap" style="width:100%"><span class="muted small" id="saved">Changes are not saved until you press Save.</span><button class="btn btn-orange" type="submit">Save profile</button></div></div>
+    </form>
+
+    <div class="card" style="margin-top:2rem">
+      <fieldset style="margin-bottom:1rem">
+        <legend>Highlight videos</legend>
+        <p class="muted small">Paste a link (YouTube, Vimeo, Hudl…) or upload a file (MP4/MOV/WebM, up to 50 MB).</p>
+        <form id="addLink" class="add-row">
+          <div><label>Title</label><input name="title" required placeholder="Season highlights 25/26"></div>
+          <div><label>Link</label><input name="url" type="url" required placeholder="https://youtube.com/…"></div>
+          <button class="btn" type="submit">Add link</button>
+        </form>
+        <form id="addUpload" class="add-row" style="margin-top:1rem">
+          <div><label>Title</label><input name="title" required placeholder="Full game vs …"></div>
+          <div><label>Video file</label><input name="file" type="file" accept="video/mp4,video/quicktime,video/webm" required></div>
+          <button class="btn" type="submit">Upload</button>
+        </form>
+      </fieldset>
+      <div class="videos" id="videos"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/my-profile.js"></script>
+</body>
+</html>

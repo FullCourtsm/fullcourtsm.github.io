@@ -1,0 +1,573 @@
+import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
+import { playerDetailHtml, playerCard, photoUrls } from "./player-view.js";
+
+await requireRole("admin");
+$("#out").onclick = signOut;
+
+const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [] };
+
+// ---------- Tabs ----------
+const TABS = ["overview", "approvals", "players", "coaches", "offers", "billing"];
+$$(".tabs button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+function showTab(t) {
+  if (!TABS.includes(t)) t = "overview";
+  $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t));
+}
+
+// ---------- Data ----------
+async function loadAll() {
+  const [r, o, p, c, t, pc, pr, ps] = await Promise.all([
+    sb.from("access_requests").select("*").order("created_at", { ascending: false }),
+    sb.from("offers").select("*").order("created_at", { ascending: false }),
+    sb.from("players").select("*").order("full_name"),
+    sb.from("coaches").select("*").order("full_name"),
+    sb.from("transactions").select("*").order("date", { ascending: false }),
+    sb.from("player_contacts").select("*"),
+    sb.from("profile_requests").select("*").order("created_at", { ascending: false }),
+    sb.from("player_salary").select("*"),
+  ]);
+  state.preqs = pr.data ?? [];
+  const contacts = new Map((pc.data ?? []).map((x) => [x.player_id, x]));
+  for (const pl of p.data ?? []) Object.assign(pl, { email: contacts.get(pl.id)?.email ?? null, phone: contacts.get(pl.id)?.phone ?? null, whatsapp: !!contacts.get(pl.id)?.whatsapp });
+  const sal = new Map((ps.data ?? []).map((x) => [x.player_id, x.band]));
+  for (const pl of p.data ?? []) pl.salary_band = sal.get(pl.id) ?? null;
+  for (const res of [r, o, p, c, t]) if (res.error) toast(res.error.message, "err");
+  state.requests = r.data ?? []; state.offers = o.data ?? []; state.players = p.data ?? [];
+  state.coaches = c.data ?? []; state.txs = t.data ?? [];
+  renderAll();
+}
+loadRate();
+function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); }
+
+const playerName = (id) => state.players.find((p) => p.id === id)?.full_name ?? "—";
+const offerTitle = (o) => o.player_id ? playerName(o.player_id) : `Open: ${o.position || "player"} wanted`;
+const offerMoney = (o) => o.salary == null ? money(null, o.currency) : money(o.salary, o.currency) + (o.salary_max ? ` – ${money(o.salary_max, o.currency)}` : "");
+const coachById = (id) => state.coaches.find((c) => c.id === id);
+const pillCls = (s) => `pill pill-${String(s).replace(/\s+/g, "-")}`;
+const ACTIVE = ["Received", "Under review", "Negotiating"];
+
+// Players who signed up through the site and are still hidden: they wait for your OK.
+const waitingProfiles = () => {
+  const signed = new Set(state.requests.filter((r) => r.kind === "player" && r.status === "approved").map((r) => r.player_id || r.user_id).filter(Boolean));
+  return state.players.filter((p) => !p.published && signed.has(p.id));
+};
+const newCoachReqs = () => state.preqs.filter((r) => r.status === "new");
+function renderBadge() {
+  const n = state.requests.filter((r) => r.status === "pending").length + waitingProfiles().length;
+  $("#badge").textContent = n || "";
+  $("#badge").dataset.n = n;
+  document.title = `${n ? `(${n}) ` : ""}Dashboard | Full Court Sports Management`;
+}
+
+// ---------- Exchange rate (USD → EUR, European Central Bank) ----------
+const fx = { usd: Number(localStorage.getItem("fcUsdEur")) || 0.895, date: localStorage.getItem("fcUsdEurDate") || "" };
+async function loadRate() {
+  try {
+    const r = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR");
+    const d = await r.json();
+    if (d?.rates?.EUR > 0) {
+      fx.usd = d.rates.EUR; fx.date = d.date;
+      localStorage.setItem("fcUsdEur", String(fx.usd)); localStorage.setItem("fcUsdEurDate", fx.date);
+      renderOverview(); renderBilling();
+    }
+  } catch { /* keep the last known rate */ }
+}
+const toEUR = (t) => Number(t.amount) * (t.currency === "USD" ? fx.usd : 1);
+const rateText = () => `USD amounts converted at 1 USD = ${fx.usd.toLocaleString("en-IE", { maximumFractionDigits: 4 })} €${fx.date ? ` (ECB rate of ${fmtDate(fx.date)})` : ""}.`;
+
+// ---------- Overview ----------
+function renderOverview() {
+  const pending = state.requests.filter((r) => r.status === "pending");
+  const active = state.offers.filter((o) => ACTIVE.includes(o.status));
+  const year = new Date().getFullYear();
+  const yr = state.txs.filter((t) => t.date.startsWith(String(year)));
+  const net = (cur) => yr.filter((t) => t.currency === cur && t.status === "paid").reduce((s, t) => s + (t.type === "income" ? 1 : -1) * Number(t.amount), 0);
+  const netAll = yr.filter((t) => t.status === "paid").reduce((s, t) => s + (t.type === "income" ? 1 : -1) * toEUR(t), 0);
+  $("#ovStats").innerHTML = `
+    <div class="stat accent"><div class="k">Pending approvals</div><div class="v">${pending.length + waitingProfiles().length}</div><div class="s">${pending.filter((r) => r.kind === "player").length} players · ${pending.filter((r) => r.kind === "coach").length} coaches · ${waitingProfiles().length} profiles</div></div>
+    <div class="stat"><div class="k">Open offers</div><div class="v">${active.length}</div><div class="s">${state.offers.filter((o) => o.status === "Accepted").length} accepted in total</div></div>
+    <div class="stat"><div class="k">Coach requests</div><div class="v">${newCoachReqs().length}</div><div class="s">${newCoachReqs().length ? `<a href="#coaches">to call</a> · ` : ""}${state.players.length} players · ${state.coaches.length} coaches</div></div>
+    <div class="stat"><div class="k">Net received ${year}</div><div class="v">${money(netAll, "EUR")}</div><div class="s">${money(net("EUR"), "EUR")} + ${money(net("USD"), "USD")} · all in EUR</div></div>`;
+  $("#ovReq").innerHTML = pending.length
+    ? pending.slice(0, 5).map((r) => `<div class="req" style="grid-template-columns:1fr"><div><span class="${pillCls(r.kind)}">${r.kind}</span> <b>${esc(r.full_name)}</b><div class="muted small">${esc([r.position, r.club, r.country].filter(Boolean).join(" · "))} · ${fmtDate(r.created_at)}</div></div></div>`).join("") + `<a href="#approvals" class="btn btn-sm">Review all</a>`
+    : `<p class="muted">Nothing waiting. 🎉</p>`;
+  $("#ovOffers").innerHTML = state.offers.length
+    ? state.offers.slice(0, 6).map((o) => `<tr class="clickable" data-offer="${o.id}"><td><b>${esc(offerTitle(o))}</b><div class="muted small">${esc(o.club)}</div></td><td class="num">${offerMoney(o)}</td><td><span class="${pillCls(o.status)}">${esc(o.status)}</span></td></tr>`).join("")
+    : `<tr><td class="empty">No offers yet.</td></tr>`;
+}
+$("#ovOffers").addEventListener("click", (e) => { const tr = e.target.closest("[data-offer]"); if (tr) offerModal(state.offers.find((o) => o.id === tr.dataset.offer)); });
+
+// ---------- Approvals ----------
+function renderWaiting() {
+  const w = waitingProfiles();
+  $("#waiting").innerHTML = w.length ? `<h3>Profiles waiting for your OK <span class="badge">${w.length}</span></h3>
+    <p class="muted small">These players are in your roster but hidden. Complete their profile, then make them visible: coaches can then see the player and ask for the PDF.</p>
+    ${w.map((p) => `<div class="req"><div><b>${esc(p.full_name)}</b><div class="muted small">${esc([p.position, p.nationality, p.current_club, p.height_cm ? p.height_cm + " cm" : ""].filter(Boolean).join(" · ") || "Profile not filled in yet")}</div>
+      <div class="muted small">${[p.ppg != null ? p.ppg + " PPG" : "", p.bio ? "profile text" : "", p.photo_path ? "photo" : "no photo"].filter(Boolean).join(" · ")}</div></div>
+      <div class="actions"><button class="btn btn-orange btn-sm" data-publish="${p.id}">Make visible to coaches</button>
+      <button class="btn btn-ghost btn-sm" data-view="${p.id}">Open profile</button><button class="btn btn-ghost btn-sm" data-pdf="${p.id}">Preview PDF</button></div></div>`).join("")}
+    <h3 style="margin-top:2rem">Access requests</h3>` : "";
+}
+$("#waiting").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pdf) { busy(b, true, "…"); try { await openPlayerPdf(b.dataset.pdf); } catch (err) { toast(err.message, "err"); } busy(b, false); return; }
+  if (b.dataset.view) { location.hash = "players"; openPlayer(b.dataset.view); return; }
+  const p = state.players.find((x) => x.id === b.dataset.publish);
+  busy(b, true, "…");
+  const { error } = await sb.from("players").update({ published: true }).eq("id", p.id);
+  if (error) { busy(b, false); return toast(error.message, "err"); }
+  toast(`${p.full_name} is now visible to coaches.`); loadAll();
+});
+function renderRequests() {
+  renderWaiting();
+  const st = $("#aStatus").value, k = $("#aKind").value;
+  const list = state.requests.filter((r) => (!st || r.status === st) && (!k || r.kind === k));
+  const row = (label, v) => (v ? `<dt>${label}</dt><dd>${esc(v)}</dd>` : "");
+  $("#requests").innerHTML = list.length ? list.map((r) => `
+    <div class="req">
+      <div>
+        <span class="${pillCls(r.kind)}">${r.kind}</span> <span class="${pillCls(r.status)}">${r.status}</span>
+        <h3 style="margin:.6rem 0 0">${esc(r.full_name)}</h3>
+        <dl>
+          ${row("Email", r.email)}${row("Phone", r.phone)}
+          ${row(r.kind === "player" ? "Nationality" : "Country", r.country)}
+          ${row("Club", r.club)}${row("League", r.league)}${row("Position", r.position)}
+          ${row("Height", r.height_cm ? `${r.height_cm} cm (${cmToFeet(r.height_cm)})` : "")}${row("Weight", r.weight_kg ? `${r.weight_kg} kg` : "")}
+          ${row("Availability", r.availability)}${row("Salary expectation", r.salary_band != null ? salaryLabel(r.salary_band) : "")}${row("WhatsApp", r.whatsapp ? "Yes" : "")}
+          ${row("Born", r.date_of_birth ? `${fmtDate(r.date_of_birth)} (${age(r.date_of_birth)})` : "")}
+          ${row("Role", r.title)}${row("Links", r.links)}${row("Message", r.message)}
+          ${row("Received", fmtDate(r.created_at))}
+        </dl>
+      </div>
+      <div class="actions">
+        ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Reject</button>` : ""}
+        ${r.status === "approved" && r.kind === "player" && r.player_id ? `<button class="btn btn-ghost btn-sm" data-open="${r.player_id}">Open player</button>` : ""}
+        ${r.status === "approved" && r.kind === "coach" ? `<button class="btn btn-ghost btn-sm" data-resend="${r.id}">Resend access email</button>` : ""}
+        ${r.status === "rejected" ? `<button class="btn btn-ghost btn-sm" data-approve="${r.id}">Approve anyway</button>` : ""}
+      </div>
+    </div>`).join("") : `<div class="empty">No requests here.</div>`;
+}
+["#aStatus", "#aKind"].forEach((s) => $(s).addEventListener("input", renderRequests));
+$("#requests").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.open) { location.hash = "players"; openPlayer(b.dataset.open); return; }
+  const id = b.dataset.approve || b.dataset.reject || b.dataset.resend;
+  const r = state.requests.find((x) => x.id === id);
+  let body;
+  if (b.dataset.approve) body = { id, action: "approve" };
+  else if (b.dataset.resend) body = { id, action: "approve", resend: true };
+  else { if (!confirm(`Reject ${r.full_name}'s request?`)) return; body = { id, action: "reject" }; }
+  busy(b, true, "…");
+  try {
+    const res = await callFn("review-request", body);
+    if (res.status === "approved" && res.playerId) {
+      toast(`${r.full_name} added to your roster (hidden from coaches until you show them).`);
+    } else if (res.status === "approved") {
+      if (res.emailed === false) {
+        openModal(`<h2>Approved, but the email failed</h2><p class="muted">Send this link to ${esc(r.full_name)} yourself (it works once):</p><input readonly value="${esc(res.link)}" onclick="this.select()">`);
+      } else toast(`${r.full_name} approved. Access email sent.`);
+    } else toast(`${r.full_name} rejected.`);
+    await loadAll();
+  } catch (err) { toast(err.message, "err"); busy(b, false); }
+});
+
+// ---------- Offers ----------
+function renderOffers() {
+  const q = $("#oq").value.trim().toLowerCase(), cur = $("#ocur").value;
+  const list = state.offers.filter((o) => (!cur || o.currency === cur) &&
+    (!q || [offerTitle(o), o.position, o.club, o.league, o.country, coachById(o.coach_id)?.full_name].some((v) => (v || "").toLowerCase().includes(q))));
+  $("#pipeline").innerHTML = OFFER_STATUSES.map((s) => {
+    const items = list.filter((o) => o.status === s);
+    return `<div class="lane"><h3>${s} <span class="badge" style="background:var(--black);color:var(--chalk)">${items.length}</span></h3>
+      ${items.map((o) => `<div class="offer-card" data-offer="${o.id}">
+        <b>${esc(offerTitle(o))}</b>${o.player_id && o.position ? ` <span class="muted small">${esc(o.position)}</span>` : ""}
+        <span class="muted">${esc(o.club)}${o.country ? ` · ${esc(o.country)}` : ""}</span>
+        <div class="amt">${offerMoney(o)}${o.salary != null ? `<span class="muted small" style="font-family:var(--body)"> /${esc(o.salary_period || "month")}</span>` : ""}</div>
+        <div class="muted small">${esc(coachById(o.coach_id)?.full_name ?? "Added by staff")} · ${fmtDate(o.created_at)}</div>
+      </div>`).join("") || `<p class="muted small">—</p>`}
+    </div>`;
+  }).join("");
+}
+["#oq", "#ocur"].forEach((s) => $(s).addEventListener("input", renderOffers));
+$("#pipeline").addEventListener("click", (e) => { const c = e.target.closest("[data-offer]"); if (c) offerModal(state.offers.find((o) => o.id === c.dataset.offer)); });
+$("#addOffer").onclick = () => offerModal(null);
+
+function offerModal(o) {
+  const isNew = !o;
+  o = o || { status: "Received", currency: "EUR", salary_period: "month" };
+  const coach = coachById(o.coach_id);
+  const m = openModal(`
+    <span class="eyebrow">${isNew ? "New offer" : "Offer"}</span>
+    <h2>${isNew ? "Add an offer" : esc(offerTitle(o))}</h2>
+    ${!isNew ? `<p class="muted small">From ${coach ? `${esc(coach.full_name)} (${esc(coach.title || "Coach")}, ${esc(coach.club || "")}) · ${esc(coach.email || "")}` : "staff entry"} · ${fmtDate(o.created_at)}</p>` : ""}
+    ${o.message ? `<div class="notice" style="white-space:pre-line">${esc(o.message)}</div>` : ""}
+    <form id="of" class="grid">
+      <div class="span-2"><label>Status</label><div class="pos-picker">${OFFER_STATUSES.map((s) => `<label><input type="radio" name="status" value="${s}" ${o.status === s ? "checked" : ""}><span style="font-family:var(--body);font-weight:600;font-size:.85rem">${s}</span></label>`).join("")}</div></div>
+      <div><label>Player <span class="opt">(empty = open position)</span></label><select name="player_id"><option value="">No player yet</option>${state.players.map((p) => `<option value="${p.id}" ${o.player_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></div>
+      <div><label>Position wanted</label><select name="position"><option value="">—</option>${["PG", "SG", "SF", "PF", "C"].map((x) => `<option ${o.position === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+      <div><label>Club</label><input name="club" required value="${esc(o.club || "")}"></div>
+      <div><label>League</label><input name="league" value="${esc(o.league || "")}"></div>
+      <div><label>Country</label><input name="country" value="${esc(o.country || "")}"></div>
+      <div><label>Start date</label><input name="start_date" type="date" value="${esc(o.start_date || "")}"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+        <div><label>Salary (net)</label><input name="salary" type="number" min="0" value="${o.salary ?? ""}"></div>
+        <div><label>Up to <span class="opt">(range)</span></label><input name="salary_max" type="number" min="0" value="${o.salary_max ?? ""}"></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+        <div><label>Currency</label><select name="currency">${["EUR", "USD"].map((c) => `<option ${o.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+        <div><label>Per</label><select name="salary_period">${["month", "season"].map((c) => `<option value="${c}" ${o.salary_period === c ? "selected" : ""}>${c[0].toUpperCase() + c.slice(1)}</option>`).join("")}</select></div>
+      </div>
+      <div><label>Contract length</label><input name="duration" value="${esc(o.duration || "")}"></div>
+      <div><label>Benefits</label><input name="benefits" value="${esc(o.benefits || "")}"></div>
+      <div class="span-2"><label>Private notes <span class="opt">(only you see these)</span></label><textarea name="admin_notes">${esc(o.admin_notes || "")}</textarea></div>
+      <div class="span-2 form-actions" style="justify-content:space-between">
+        <button class="btn btn-orange" type="submit">${isNew ? "Add offer" : "Save changes"}</button>
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delOffer">Delete offer</button>`}
+      </div>
+    </form>`);
+  $("#of", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = formData(e.target);
+    const row = {
+      status: d.status || "Received", club: d.club, league: d.league || null, country: d.country || null,
+      start_date: d.start_date || null, salary: d.salary === "" ? null : Number(d.salary), currency: d.currency,
+      salary_period: d.salary_period, duration: d.duration || null, benefits: d.benefits || null, admin_notes: d.admin_notes || null,
+      player_id: d.player_id || null, position: d.position || null, salary_max: d.salary_max === "" ? null : Number(d.salary_max),
+    };
+    const btn = e.target.querySelector("button[type=submit]");
+    busy(btn, true);
+    const res = isNew ? await sb.from("offers").insert(row) : await sb.from("offers").update(row).eq("id", o.id);
+    if (res.error) { busy(btn, false); return toast(res.error.message, "err"); }
+    closeModal(); toast("Offer saved."); loadAll();
+  });
+  $("#delOffer", m)?.addEventListener("click", async () => {
+    if (!confirm("Delete this offer permanently?")) return;
+    const { error } = await sb.from("offers").delete().eq("id", o.id);
+    if (error) return toast(error.message, "err");
+    closeModal(); toast("Offer deleted."); loadAll();
+  });
+}
+
+// ---------- Billing ----------
+function fillYears() {
+  const years = new Set([new Date().getFullYear(), ...state.txs.map((t) => Number(t.date.slice(0, 4)))]);
+  const sel = $("#byear"), cur = sel.value;
+  sel.innerHTML = `<option value="">All years</option>` + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join("");
+  sel.value = cur || String(new Date().getFullYear());
+}
+function billingList() {
+  const y = $("#byear").value, c = $("#bcur").value, ty = $("#btype").value, q = $("#bq").value.trim().toLowerCase();
+  return state.txs.filter((t) => (!y || t.date.startsWith(y)) && (c === "ALL" || t.currency === c) && (!ty || t.type === ty) &&
+    (!q || [t.description, t.counterparty, t.category, playerName(t.player_id)].some((v) => (v || "").toLowerCase().includes(q))));
+}
+function renderBilling() {
+  fillYears();
+  let c = $("#bcur").value;
+  const y = $("#byear").value;
+  const all = c === "ALL";
+  const base = state.txs.filter((t) => (!y || t.date.startsWith(y)) && (all || t.currency === c));
+  const sum = (f) => base.filter(f).reduce((s, t) => s + (all ? toEUR(t) : Number(t.amount)), 0);
+  if (all) c = "EUR";
+  $("#bRate").textContent = all && base.some((t) => t.currency === "USD") ? rateText() : "";
+  const inc = sum((t) => t.type === "income" && t.status === "paid");
+  const exp = sum((t) => t.type === "expense" && t.status === "paid");
+  const recv = sum((t) => t.type === "income" && t.status === "pending");
+  const pay = sum((t) => t.type === "expense" && t.status === "pending");
+  $("#bStats").innerHTML = `
+    <div class="stat"><div class="k">Income received</div><div class="v pos">${money(inc, c)}</div><div class="s">${y || "all years"}</div></div>
+    <div class="stat"><div class="k">Expenses paid</div><div class="v neg">${money(exp, c)}</div><div class="s">${y || "all years"}</div></div>
+    <div class="stat accent"><div class="k">Net</div><div class="v ${inc - exp >= 0 ? "pos" : "neg"}">${money(inc - exp, c)}</div><div class="s">income − expenses</div></div>
+    <div class="stat"><div class="k">Pending</div><div class="v" style="font-size:1.2rem">+${money(recv, c)}<br>−${money(pay, c)}</div><div class="s">to receive / to pay</div></div>`;
+  const list = billingList();
+  $("#txs").innerHTML = list.length ? list.map((t) => `<tr class="clickable" data-tx="${t.id}">
+    <td>${fmtDate(t.date)}</td>
+    <td><span class="${pillCls(t.type)}">${t.type}</span></td>
+    <td><b>${esc(t.description)}</b>${t.category ? `<div class="muted small">${esc(t.category)}</div>` : ""}</td>
+    <td>${esc(t.counterparty || "—")}</td>
+    <td>${t.player_id ? esc(playerName(t.player_id)) : "—"}</td>
+    <td><span class="pill ${t.status === "paid" ? "pill-paid" : "pill-pending"}">${t.status}</span>${t.status === "pending" && t.due_date ? `<div class="muted small">due ${fmtDate(t.due_date)}</div>` : ""}</td>
+    <td class="num ${t.type === "income" ? "" : ""}">${t.type === "expense" ? "−" : ""}${money(t.amount, t.currency)}</td>
+  </tr>`).join("") : `<tr><td colspan="7" class="empty">No entries for these filters.</td></tr>`;
+}
+["#byear", "#bcur", "#btype", "#bq"].forEach((s) => $(s).addEventListener("input", renderBilling));
+$("#txs").addEventListener("click", (e) => { const r = e.target.closest("[data-tx]"); if (r) txModal(state.txs.find((t) => t.id === r.dataset.tx)); });
+$("#addTx").onclick = () => txModal(null);
+
+const CATEGORIES = ["Agency fee", "Player services", "Club payment", "Travel", "Marketing", "Software", "Legal & admin", "Other"];
+function txModal(t) {
+  const isNew = !t;
+  t = t || { type: "income", currency: $("#bcur").value === "USD" ? "USD" : "EUR", status: "paid", date: new Date().toISOString().slice(0, 10) };
+  const m = openModal(`
+    <span class="eyebrow">Billing</span><h2>${isNew ? "New entry" : "Edit entry"}</h2>
+    <form id="tx" class="grid">
+      <div><label>Type</label><select name="type">${["income", "expense"].map((x) => `<option value="${x}" ${t.type === x ? "selected" : ""}>${x === "income" ? "Income" : "Expense"}</option>`).join("")}</select></div>
+      <div><label>Date</label><input name="date" type="date" required value="${esc(t.date)}"></div>
+      <div class="span-2"><label>Description</label><input name="description" required value="${esc(t.description || "")}"></div>
+      <div><label>Amount</label><input name="amount" type="number" min="0" step="0.01" required value="${t.amount ?? ""}"></div>
+      <div><label>Currency</label><select name="currency">${["EUR", "USD"].map((c) => `<option ${t.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div><label>Category</label><select name="category"><option value="">—</option>${CATEGORIES.map((c) => `<option ${t.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div><label>Client / supplier</label><input name="counterparty" value="${esc(t.counterparty || "")}"></div>
+      <div><label>Player <span class="opt">(optional)</span></label><select name="player_id"><option value="">—</option>${state.players.map((p) => `<option value="${p.id}" ${t.player_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></div>
+      <div><label>Status</label><select name="status">${["paid", "pending"].map((x) => `<option value="${x}" ${t.status === x ? "selected" : ""}>${x === "paid" ? "Paid / received" : "Pending"}</option>`).join("")}</select></div>
+      <div><label>Due date <span class="opt">(if pending)</span></label><input name="due_date" type="date" value="${esc(t.due_date || "")}"></div>
+      <div class="span-2"><label>Notes <span class="opt">(private)</span></label><textarea name="notes" rows="2">${esc(t.notes || "")}</textarea></div>
+      <div class="span-2 form-actions" style="justify-content:space-between">
+        <button class="btn btn-orange" type="submit">Save</button>
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delTx">Delete</button>`}
+      </div>
+    </form>`);
+  $("#tx", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = formData(e.target);
+    const row = { type: d.type, date: d.date, description: d.description, amount: Number(d.amount), currency: d.currency,
+      category: d.category || null, counterparty: d.counterparty || null, player_id: d.player_id || null, status: d.status, due_date: d.due_date || null, notes: d.notes || null };
+    const res = isNew ? await sb.from("transactions").insert(row) : await sb.from("transactions").update(row).eq("id", t.id);
+    if (res.error) return toast(res.error.message, "err");
+    closeModal(); toast("Saved."); loadAll();
+  });
+  $("#delTx", m)?.addEventListener("click", async () => {
+    if (!confirm("Delete this entry?")) return;
+    const { error } = await sb.from("transactions").delete().eq("id", t.id);
+    if (error) return toast(error.message, "err");
+    closeModal(); toast("Deleted."); loadAll();
+  });
+}
+$("#csv").onclick = () => {
+  const rows = [["Date", "Type", "Description", "Category", "Client/supplier", "Player", "Status", "Due date", "Currency", "Amount"]]
+    .concat(billingList().map((t) => [t.date, t.type, t.description, t.category, t.counterparty, t.player_id ? playerName(t.player_id) : "", t.status, t.due_date, t.currency, t.amount]));
+  const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+  a.download = `full-court-billing-${$("#bcur").value}-${$("#byear").value || "all"}.csv`;
+  a.click();
+};
+
+// ---------- Players ----------
+let photos = {}, photosAt = 0;
+async function loadPhotos() {
+  photosAt = Date.now();
+  photos = await photoUrls(state.players);
+  renderPlayers();
+}
+function renderPlayers() {
+  // Signed photo links last 1 hour: fetch them once, then refresh before they expire.
+  if (state.players.length && Date.now() - photosAt > 50 * 60 * 1000) loadPhotos();
+  const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value;
+  const list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
+    && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis));
+  $("#pcount").textContent = `${list.length} of ${state.players.length} players`;
+  $("#plist").innerHTML = list.length ? list.map((p) => {
+    const n = state.offers.filter((o) => o.player_id === p.id).length;
+    const flags = `<span class="flags">${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
+    return playerCard(p, photos[p.photo_path])
+      .replace('<button class="pcard"', `<button class="pcard${p.published ? "" : " is-hidden"}"`)
+      .replace(/(<div class="ph"[^>]*>)/, `$1${flags}`);
+  }).join("") : `<p class="empty">No players match these filters.</p>`;
+}
+["#pq", "#ppos", "#pav", "#pvis"].forEach((s) => $(s).addEventListener("input", renderPlayers));
+$("#plist").addEventListener("click", (e) => {
+  const r = e.target.closest(".pcard");
+  if (r) openPlayer(r.dataset.id);
+});
+async function openPlayer(id) {
+  const p = state.players.find((x) => x.id === id);
+  if (!p) return;
+  const m = openModal(`<p class="muted">Loading…</p>`, { wide: true });
+  const offers = state.offers.filter((o) => o.player_id === p.id);
+  m.innerHTML = `<button class="modal-x" aria-label="Close">×</button>${await playerDetailHtml(p, { showContact: true })}
+    <h3 style="margin-top:2rem">Offers (${offers.length})</h3>
+    ${offers.length ? `<div class="table-wrap"><table><tbody>${offers.map((o) => `<tr><td>${esc(o.club)}</td><td class="num">${money(o.salary, o.currency)}</td><td><span class="${pillCls(o.status)}">${esc(o.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No offers yet.</p>`}
+    <div class="form-actions" style="border-top:1px solid var(--line);padding-top:1.2rem;margin-top:2rem">
+      <button class="btn btn-orange btn-sm" id="editP">Edit player</button>
+      <button class="btn btn-sm" id="vis">${p.published ? "Hide from coaches" : "Show to coaches"}</button>
+      <button class="btn btn-ghost btn-sm" id="pdfP">PDF profile</button>
+    </div>`;
+  $("#pdfP", m).onclick = async (e) => { busy(e.target, true, "…"); try { await openPlayerPdf(p.id); } catch (err) { toast(err.message, "err"); } busy(e.target, false); };
+  $("#editP", m).onclick = () => playerModal(p);
+  $("#vis", m).onclick = async () => {
+    const { error } = await sb.from("players").update({ published: !p.published }).eq("id", p.id);
+    if (error) return toast(error.message, "err");
+    closeModal(); toast(p.published ? "Hidden from coaches." : "Visible to coaches."); loadAll();
+  };
+}
+
+$("#addPlayer").onclick = () => playerModal(null);
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function playerModal(p) {
+  const isNew = !p;
+  p = p || { published: true };
+  const v = (k) => esc(p[k] ?? "");
+  const inp = (k, label, type = "text", extra = "") => `<div><label>${label}</label><input name="${k}" type="${type}" value="${v(k)}" ${extra}></div>`;
+  const opt = (list, cur, blank = "—") => `<option value="">${blank}</option>` + list.map((x) => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(cur ?? "") === String(val) ? "selected" : ""}>${esc(lab)}</option>`; }).join("");
+  const [afY, afM] = (p.available_from || "").split("-");
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 6 }, (_, i) => String(thisYear + i));
+  const m = openModal(`
+    <span class="eyebrow">Players</span><h2>${isNew ? "New player" : "Edit " + esc(p.full_name)}</h2>
+    <form id="pf" class="grid">
+      <div class="span-2"><label>Full name</label><input name="full_name" required value="${v("full_name")}"></div>
+      <div class="span-2" style="background:var(--sand);padding:.9rem 1rem;border-radius:8px">
+        <label>Available from <span class="opt">(shown as a diagonal ribbon on the player's card)</span></label>
+        <div style="display:flex;gap:.6rem">
+          <select name="af_month" style="flex:1">${opt(MONTH_NAMES.map((n, i) => [String(i + 1).padStart(2, "0"), n]), afM, "Any month (year only)")}</select>
+          <select name="af_year" style="flex:1">${opt([["now", "Now"], ...(afY && afY !== "now" && !years.includes(afY) ? [afY, ...years] : years)], afY, "No ribbon")}</select>
+        </div>
+      </div>
+      <div><label>Position</label><select name="position">${opt(["PG", "SG", "SF", "PF", "C"], p.position)}</select></div>
+      <div><label>Second position</label><select name="secondary_position">${opt(["PG", "SG", "SF", "PF", "C"], p.secondary_position)}</select></div>
+      ${inp("height_cm", "Height (cm)", "number", 'min="140" max="240"')}${inp("weight_kg", "Weight (kg)", "number", 'min="40" max="180"')}
+      ${inp("date_of_birth", "Date of birth", "date")}
+      <div><label>Gender</label><select name="gender">${opt([["M", "Men"], ["F", "Women"]], p.gender)}</select></div>
+      ${inp("nationality", "Nationality")}${inp("second_nationality", "Second nationality")}
+      <div><label>EU passport</label><select name="passport_eu">${opt([["true", "Yes"], ["false", "No"]], p.passport_eu)}</select></div>
+      <div><label>Availability</label><select name="availability">${opt(["Available now", "Available next season", "Under contract", "Open to offers"], p.availability)}</select></div>
+      ${inp("current_club", "Current club")}${inp("league", "League")}${inp("club_country", "Club country")}${inp("contract_end", "Contract ends", "date")}
+      <div class="span-2"><label>Salary expectation <span class="opt">(net per month · coaches never see it, they can only filter by budget)</span></label><select name="salary_band">${salaryOptions(p.salary_band ?? "")}</select></div>
+      <div class="span-2" style="background:var(--sand);padding:.9rem 1rem;border-radius:8px">
+        <label>These stats are from</label>
+        <div style="display:flex;gap:1.4rem;flex-wrap:wrap;margin-top:.3rem">
+          <label class="check"><input type="radio" name="stats_kind" value="last" ${p.stats_kind === "last" ? "checked" : ""}> Last season</label>
+          <label class="check"><input type="radio" name="stats_kind" value="mid" ${p.stats_kind === "mid" ? "checked" : ""}> Mid-season (this season so far)</label>
+        </div>
+      </div>
+      ${inp("stats_season", `Competition / season (e.g. "Proliga ${lastSeason()}")`)}${inp("games", "Games", "number", 'min="0"')}
+      ${inp("ppg", "PPG", "number", 'step="0.1" min="0"')}${inp("rpg", "RPG", "number", 'step="0.1" min="0"')}${inp("apg", "APG", "number", 'step="0.1" min="0"')}${inp("mpg", "MPG", "number", 'step="0.1" min="0"')}
+      <div class="span-2"><label>Profile</label><textarea name="bio" rows="3">${v("bio")}</textarea></div>
+      <div class="span-2"><label>Career / highlights</label><textarea name="career" rows="3">${v("career")}</textarea></div>
+      <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*"></div>
+      <div class="span-2 form-actions" style="justify-content:space-between">
+        <button class="btn btn-orange" type="submit">Save</button>
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delP">Delete player</button>`}
+      </div>
+    </form>`, { wide: true });
+  $("#pf", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, d = formData(f);
+    const num = (k) => (d[k] === "" || d[k] == null ? null : Number(d[k]));
+    const txt = (k) => (d[k] || "").trim() || null;
+    if (d.af_month && !d.af_year) return toast("Pick a year for the availability date.", "err");
+    const row = {
+      full_name: d.full_name.trim(), position: txt("position"), secondary_position: txt("secondary_position"),
+      height_cm: num("height_cm"), weight_kg: num("weight_kg"), date_of_birth: txt("date_of_birth"), gender: txt("gender"),
+      nationality: txt("nationality"), second_nationality: txt("second_nationality"), passport_eu: d.passport_eu === "" ? null : d.passport_eu === "true",
+      availability: txt("availability"), available_from: d.af_year ? (d.af_month && d.af_year !== "now" ? `${d.af_year}-${d.af_month}` : d.af_year) : null,
+      current_club: txt("current_club"), league: txt("league"), club_country: txt("club_country"), contract_end: txt("contract_end"),
+      stats_season: txt("stats_season"), stats_kind: d.stats_kind || null, games: num("games"), ppg: num("ppg"), rpg: num("rpg"), apg: num("apg"), mpg: num("mpg"),
+      bio: txt("bio"), career: txt("career"),
+    };
+    const btn = f.querySelector("button[type=submit]"); busy(btn, true);
+    const res = isNew ? await sb.from("players").insert({ ...row, published: true }).select().single() : await sb.from("players").update(row).eq("id", p.id).select().single();
+    if (res.error) { busy(btn, false); return toast(res.error.message.includes("check") ? "Some values are out of range. Please check the numbers." : res.error.message, "err"); }
+    const sb_ = d.salary_band === "" || d.salary_band == null
+      ? await sb.from("player_salary").delete().eq("player_id", res.data.id)
+      : await sb.from("player_salary").upsert({ player_id: res.data.id, band: +d.salary_band, updated_at: new Date().toISOString() }, { onConflict: "player_id" });
+    if (sb_.error) { busy(btn, false); return toast("Saved, but the salary expectation failed: " + sb_.error.message, "err"); }
+    const file = f.photo.files[0];
+    if (file) {
+      const path = `${res.data.id}/photo-${Date.now()}.${(file.name.split(".").pop() || "jpg").toLowerCase()}`;
+      const up = await sb.storage.from("player-media").upload(path, file, { contentType: file.type });
+      if (up.error) { busy(btn, false); return toast("Saved, but the photo upload failed: " + up.error.message, "err"); }
+      await sb.from("players").update({ photo_path: path }).eq("id", res.data.id);
+      photosAt = 0;
+    }
+    busy(btn, false); closeModal(); toast("Player saved."); loadAll();
+  });
+  $("#delP", m)?.addEventListener("click", async () => {
+    if (!confirm(`Delete ${p.full_name}? This removes the player, their videos and contacts.`)) return;
+    const { error } = await sb.from("players").delete().eq("id", p.id);
+    if (error) return toast(error.message.includes("foreign key") ? "This player has offers or billing entries linked, so they can't be deleted. Hide them instead." : error.message, "err");
+    closeModal(); toast("Player deleted."); loadAll();
+  });
+}
+
+// ---------- Coaches ----------
+function renderCoaches() {
+  const q = $("#cq").value.trim().toLowerCase();
+  const list = state.coaches.filter((c) => !q || [c.full_name, c.club, c.country, c.title, c.email].some((v) => (v || "").toLowerCase().includes(q)));
+  $("#clist").innerHTML = list.length ? list.map((c) => `<tr class="clickable" data-coach="${c.id}">
+    <td><b>${esc(c.full_name)}</b></td><td>${esc(c.title || "—")}</td><td>${esc(c.club || "—")}</td><td>${esc(c.country || "—")}</td>
+    <td>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "—"}</td><td>${esc(c.phone || "—")}</td>
+    <td class="num">${state.offers.filter((o) => o.coach_id === c.id).length}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">${state.coaches.length ? "No coaches match." : "No coaches yet. Approve coach requests or add one."}</td></tr>`;
+}
+$("#cq").addEventListener("input", renderCoaches);
+$("#addCoach").onclick = () => coachModal(null);
+$("#clist").addEventListener("click", (e) => {
+  if (e.target.closest("a")) return;
+  const r = e.target.closest("[data-coach]");
+  if (r) coachModal(state.coaches.find((c) => c.id === r.dataset.coach));
+});
+function coachModal(c) {
+  const isNew = !c;
+  c = c || {};
+  const f = (name, label, type = "text") => `<div><label>${label}</label><input name="${name}" type="${type}" value="${esc(c[name] || "")}"></div>`;
+  const m = openModal(`
+    <span class="eyebrow">Coaches</span><h2>${isNew ? "New coach" : "Edit coach"}</h2>
+    <form id="coachF" class="grid">
+      <div class="span-2"><label>Full name</label><input name="full_name" required value="${esc(c.full_name || "")}"></div>
+      ${f("title", "Role (e.g. Head Coach)")}${f("club", "Club")}${f("country", "Country")}${f("email", "Email", "email")}${f("phone", "Phone / WhatsApp")}
+      ${isNew ? `<p class="span-2 muted small">Adding a coach here only adds them to your list. To give them a login, they request access on the site and you approve it.</p>` : ""}
+      <div class="span-2 form-actions" style="justify-content:space-between">
+        <button class="btn btn-orange" type="submit">Save</button>
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delCoach">Delete</button>`}
+      </div>
+    </form>`);
+  $("#coachF", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = formData(e.target);
+    const row = { full_name: d.full_name.trim(), title: d.title || null, club: d.club || null, country: d.country || null, email: d.email || null, phone: d.phone || null };
+    const res = isNew ? await sb.from("coaches").insert(row) : await sb.from("coaches").update(row).eq("id", c.id);
+    if (res.error) return toast(res.error.message, "err");
+    closeModal(); toast("Coach saved."); loadAll();
+  });
+  $("#delCoach", m)?.addEventListener("click", async () => {
+    if (!confirm(`Delete ${c.full_name} from your coaches?`)) return;
+    const { error } = await sb.from("coaches").delete().eq("id", c.id);
+    if (error) return toast(error.message.includes("foreign key") ? "This coach has offers linked to them, so they can't be deleted." : error.message, "err");
+    closeModal(); toast("Coach deleted."); loadAll();
+  });
+}
+
+// ---------- Coach requests ("Send me the info & call me") ----------
+const PREQ = { new: "To call", contacted: "Called", closed: "Closed" };
+function renderCoachReqs() {
+  const st = $("#crStatus").value;
+  const list = state.preqs.filter((r) => !st || r.status === st);
+  $("#crCount").textContent = newCoachReqs().length ? `${newCoachReqs().length} to call` : "";
+  $("#creqs").innerHTML = list.length ? list.map((r) => {
+    const c = coachById(r.coach_id) || {}, late = r.status === "new" && r.call_by && r.call_by < new Date().toISOString().slice(0, 10);
+    return `<tr>
+      <td><b>${esc(c.full_name || "—")}</b><div class="muted small">${esc([c.title, c.club, c.country].filter(Boolean).join(" · "))}</div></td>
+      <td><b>${esc(playerName(r.player_id))}</b></td>
+      <td>${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : "—"}<div class="muted small">${esc(r.call_time || "")}</div></td>
+      <td${late ? ' style="color:var(--bad);font-weight:600"' : ""}>${r.call_by ? fmtDate(r.call_by) : "—"}${late ? " · late" : ""}<div class="muted small">asked ${fmtDate(r.created_at)}</div></td>
+      <td class="small">${r.emailed_at ? `PDF sent ${fmtDate(r.emailed_at)}` : `<span style="color:var(--bad)">PDF not sent</span>`}</td>
+      <td><select data-preq="${r.id}">${Object.entries(PREQ).map(([k, l]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+      <td><button class="btn btn-ghost btn-sm" data-resend="${r.id}">Resend PDF</button></td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="empty">${state.preqs.length ? "Nothing here." : "No coach requests yet. They appear when a coach asks for player profiles."}</td></tr>`;
+}
+$("#crStatus").addEventListener("input", renderCoachReqs);
+$("#creqs").addEventListener("change", async (e) => {
+  const s = e.target.closest("[data-preq]"); if (!s) return;
+  const { error } = await sb.from("profile_requests").update({ status: s.value, status_at: new Date().toISOString() }).eq("id", s.dataset.preq);
+  if (error) return toast(error.message, "err");
+  toast("Updated."); loadAll();
+});
+$("#creqs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-resend]"); if (!b) return;
+  busy(b, true, "…");
+  try { const r = await callFn("send-profiles", { kind: "resend", requestId: b.dataset.resend }); toast(`PDF sent to ${r.to}.`); loadAll(); }
+  catch (err) { toast(err.message, "err"); busy(b, false); }
+});
+
+// ---------- Live updates: new requests and offers show up without reloading ----------
+sb.channel("dash").on("postgres_changes", { event: "*", schema: "public", table: "access_requests" }, loadAll)
+  .on("postgres_changes", { event: "*", schema: "public", table: "offers" }, loadAll)
+  .on("postgres_changes", { event: "*", schema: "public", table: "profile_requests" }, loadAll).subscribe();
+
+showTab(location.hash.slice(1));
+loadAll();
+

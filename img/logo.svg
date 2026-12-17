@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Full Court Sports Management">
+  <rect width="120" height="120" rx="14" fill="#E8DCC4"/>
+  <g fill="none" stroke="#0F2E24" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="14" y="30" width="92" height="60" rx="4"/>
+    <line x1="60" y1="30" x2="60" y2="90"/>
+    <circle cx="60" cy="60" r="9"/>
+    <rect x="14" y="50" width="20" height="20"/>
+    <rect x="86" y="50" width="20" height="20"/>
+  </g>
+</svg>

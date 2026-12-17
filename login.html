@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in | Full Court Sports Management</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt=""><span class="wm"><b>Full Court</b><small>SPORTS MANAGEMENT</small></span></a>
+    <nav class="nav"><a href="index.html">← Home</a></nav>
+  </div>
+</header>
+<main>
+  <section class="form-page" style="padding-top:4rem"><div class="narrow">
+    <div class="card">
+      <div id="loginBox">
+        <span class="eyebrow">Players · Coaches · Staff</span>
+        <h2>Log in</h2>
+        <form id="login">
+          <div style="margin-bottom:1rem"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+          <div style="margin-bottom:1rem"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+          <div class="form-actions" style="justify-content:space-between">
+            <button class="btn btn-orange" type="submit">Log in</button>
+            <button class="linkish" type="button" id="toForgot">Forgot password / first time?</button>
+          </div>
+        </form>
+      </div>
+      <div id="forgotBox" class="hidden">
+        <span class="eyebrow">Password</span>
+        <h2>Get a password link</h2>
+        <p class="muted">Enter the email you were approved with. If it has an account, we'll email you a link to set a new password.</p>
+        <form id="forgot">
+          <div style="margin-bottom:1rem"><label for="femail">Email</label><input id="femail" name="email" type="email" required autocomplete="email"></div>
+          <div class="form-actions" style="justify-content:space-between">
+            <button class="btn btn-orange" type="submit">Send link</button>
+            <button class="linkish" type="button" id="toLogin">Back to log in</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <p class="muted small" style="text-align:center;margin-top:1.4rem">Not approved yet? <a href="player.html">I'm a player</a> · <a href="coach.html">I'm a coach</a></p>
+  </div></section>
+</main>
+<script type="module">
+import { $, sb, toast, busy, callFn, currentRole, HOME_FOR } from "./js/app.js";
+
+const next = new URLSearchParams(location.search).get("next");
+async function go() {
+  const { role } = await currentRole();
+  if (!role) { await sb.auth.signOut(); toast("This account has no access yet.", "err"); return; }
+  const home = HOME_FOR[role];
+  location.replace(next && next === home ? next : home);
+}
+const { session } = await currentRole();
+if (session) go();
+
+$("#login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]");
+  busy(btn, true, "Logging in…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  if (error) { toast("Wrong email or password.", "err"); busy(btn, false); return; }
+  go();
+});
+$("#toForgot").onclick = () => { $("#loginBox").classList.add("hidden"); $("#forgotBox").classList.remove("hidden"); $("#femail").value = $("#email").value; };
+$("#toLogin").onclick = () => { $("#forgotBox").classList.add("hidden"); $("#loginBox").classList.remove("hidden"); };
+$("#forgot").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]");
+  busy(btn, true, "Sending…");
+  try {
+    await callFn("send-access-link", { email: $("#femail").value.trim() });
+    toast("If that email has an account, a link is on its way. Check your inbox (and spam).");
+  } catch (err) { toast(err.message, "err"); }
+  busy(btn, false);
+});
+</script>
+</body>
+</html>

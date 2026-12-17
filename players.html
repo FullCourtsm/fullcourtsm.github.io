@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach Portal | Full Court Sports Management</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="loading portal">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt=""><span class="wm"><b>Full Court</b><small>SPORTS MANAGEMENT</small></span></a>
+    <nav class="nav"><span class="who hide-sm" id="who"></span><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
+  </div>
+</header>
+<main class="app-main">
+<div class="pw">
+  <div id="list" class="pw-list">
+    <section class="sr-band">
+      <div class="sr-top">
+        <div>
+          <div class="kick">Full Court <i>·</i> Scouting room</div>
+          <h1>Find your <span>next signing.</span></h1>
+          <ol class="sr-how"><li><b>1</b>Set what you need</li><li><b>2</b>Tap “I’m interested”</li><li><b>3</b>Get the PDFs &amp; a call in 1–2 days</li></ol>
+        </div>
+        <div class="count" role="status" aria-live="polite"><b id="cnt">–</b><span id="cntt"></span></div>
+      </div>
+      <section class="fbar" aria-label="What do you need?"><div id="filters" class="fgrid"></div><button class="btn btn-light" id="reset" type="button">Clear</button></section>
+    </section>
+    <div class="lay">
+      <div class="main"><div id="grid" class="grid"></div></div>
+      <aside class="desk" aria-label="Your desk">
+        <div class="desk-h">Your desk</div>
+        <section class="box" id="myreq"><h2>My requests <em id="rc">0</em></h2><p class="hint">Where each request stands: requested, profiles emailed, we called you, closed.</p><div id="reqs"></div></section>
+        
+      </aside>
+    </div>
+    <div class="slw dock">
+      <section class="box" id="slbox" tabindex="-1" hidden role="dialog" aria-label="My shortlist"><h2>My shortlist <em id="sc">0</em></h2><div id="short"></div>
+        <button class="get" id="getPdf" type="button" disabled>Send me the info &amp; call me</button>
+        <p class="hint">We email you one PDF profile per player. Full Court calls you within 1–2 business days to talk about them.</p></section>
+      <button class="slbtn" id="slbtn" type="button" aria-expanded="false" aria-controls="slbox"><span class="star" aria-hidden="true">★</span> My shortlist <em id="scb">0</em><span class="go">Review &amp; send</span></button>
+    </div>
+  </div>
+  <div id="page" hidden></div>
+</div>
+</main>
+<div id="ptoast"></div>
+<script type="module" src="js/players.js"></script>
+</body>
+</html>
