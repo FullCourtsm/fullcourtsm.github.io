@@ -33,23 +33,51 @@ const HERO_PLAYERS = [
   const quoted = list.filter((p) => p.quote && p.quote.trim());
   if (!list.length) return;
   // Photo tiles in the approach grid: each tab moves the players one tile over and brings in the next one
-  const tiles = [...document.querySelectorAll("[data-tile]")];
-  const fill = (el, p, i) => {
-    if (!p) { el.className = "b-tile b-stat b-stat-dark"; el.innerHTML = i === 2 ? "<b>7</b><span>leagues where our players play</span>" : "<b>50</b><span>players represented</span>"; return; }
-    el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async"><span class="b-cap"><b>${esc(p.name)}</b>${esc(p.meta)}</span>`;
+  // Five tiles: three players, one text card and one icon card. Each tab moves every item one tile on,
+  // brings in the next players and changes the text and icon to match the tab.
+  const slots = [...document.querySelectorAll("[data-slot]")];
+  const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
+  const TAB_EXTRA = [
+    { big: "Long game.", small: "We plan the next seasons with you, not only the next contract.",
+      icon: ICON('<circle cx="12" cy="50" r="5"/><circle cx="32" cy="30" r="5"/><circle cx="52" cy="12" r="5"/><path d="M16 46l12-12M36 26l12-11" stroke-dasharray="3 5"/>') },
+    { big: "Right fit.", small: "Players matched to the coach's system, position and budget.",
+      icon: ICON('<rect x="6" y="12" width="52" height="40" rx="4"/><path d="M32 12v40"/><circle cx="32" cy="32" r="7"/><circle cx="16" cy="24" r="3" class="f"/><circle cx="16" cy="40" r="3" class="f"/><circle cx="46" cy="22" r="3" class="f"/><circle cx="46" cy="42" r="3" class="f"/><circle cx="50" cy="32" r="3" class="f"/>') },
+    { big: "Every offer tracked.", small: "Received → Under review → Negotiating → Accepted.",
+      icon: ICON('<path d="M16 6h24l10 10v42H16z"/><path d="M40 6v10h10M23 26h20M23 34h20M23 42h10"/><path d="M36 52l14-14 4 4-14 14h-4z"/>') },
+    { big: "Day one.", small: "Travel, arrival and the first weeks at the new club, planned with you.",
+      icon: ICON('<path d="M6 38l52-20-8 30-16-8-8 12v-16z"/><path d="M26 44l32-26"/>') },
+  ];
+  const BASE = ["p", "t", "p", "i", "p"]; // what each tile shows on the first tab
+  const fillSlot = (el, kind, k, pi) => {
+    const x = TAB_EXTRA[k] || TAB_EXTRA[0];
+    const tall = el.classList.contains("b-tall") ? " b-tall" : "";
+    if (kind === "p" && list.length) {
+      const p = list[pi % list.length];
+      el.className = "b-tile b-photo" + tall;
+      el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`;
+    } else if (kind === "t" || kind === "p") {
+      el.className = "b-tile b-stat b-text" + tall;
+      el.innerHTML = `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`;
+    } else {
+      el.className = "b-tile b-court" + tall;
+      el.innerHTML = `<span class="b-ico-wrap">${x.icon}</span>`;
+    }
   };
   const showTiles = (k, animate) => {
     const still = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    tiles.forEach((el) => {
-      const i = +el.dataset.tile, p = i < list.length ? list[(i + k) % list.length] : null;
-      if (still) { fill(el, p, i); return; }
+    let n = 0;
+    slots.forEach((el, s) => {
+      const kind = BASE[(s + k) % BASE.length];
+      const pi = kind === "p" ? k + n++ : 0;
+      const go = () => fillSlot(el, kind, k, pi);
+      if (still) { go(); return; }
       el.classList.add("swap");
-      setTimeout(() => { fill(el, p, i); el.classList.remove("swap"); }, 280 + i * 80);
+      setTimeout(() => { go(); el.classList.remove("swap"); }, 280 + s * 70);
     });
   };
   showTiles(0, false);
   // preload the photos the tabs will show
-  list.slice(tiles.length).forEach((p) => { const im = new Image(); im.src = p.photo; });
+  list.forEach((p) => { const im = new Image(); im.src = p.photo; });
   document.addEventListener("fc-tab", (e) => { if (list.length > 1) showTiles(e.detail, true); });
   // Quote cards
   const g = $("vGrid");

@@ -490,3 +490,10 @@
 /* footer: text columns sit under the big FULL COURT lettering */
 .home .hf-cols { margin: 1.5rem 0 0; padding: 2rem 0 2rem; border-top: 1px solid rgba(232,220,196,.15); border-bottom: 0; }
 .home .hf-brand p { margin-top: 0; }
+/* approach tiles: text card and icon card change with the tab */
+.b-text b { font-size: clamp(1.9rem, 2.6vw, 2.6rem); line-height: .95; margin-bottom: .5rem; }
+.b-text span { max-width: 24ch; font-weight: 500; }
+.home .b-ico-wrap { width: 46%; aspect-ratio: 1; background: var(--sand); border-radius: 16px; display: grid; place-items: center; }
+.home .b-ico { width: 62%; height: auto; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.home .b-ico .f { fill: var(--ink); stroke: none; }
+.b-tall.b-court .b-ico-wrap { width: 58%; }
