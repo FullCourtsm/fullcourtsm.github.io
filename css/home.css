@@ -487,3 +487,6 @@
   .home .hf-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) { .home .hf-cols { grid-template-columns: 1fr; } }
+/* footer: text columns sit under the big FULL COURT lettering */
+.home .hf-cols { margin: 1.5rem 0 0; padding: 2rem 0 2rem; border-top: 1px solid rgba(232,220,196,.15); border-bottom: 0; }
+.home .hf-brand p { margin-top: 0; }
