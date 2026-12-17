@@ -501,3 +501,7 @@
 .home .b-hs img { top: auto; bottom: 0; height: 90%; width: auto; transform: translateX(-50%); }
 .home .b-hs:hover img { transform: translateX(-50%) scale(1.03); transform-origin: 50% 100%; }
 .home .b-tall.b-hs img { height: auto; width: 112%; }
+/* head-and-shoulders tiles: picture always touches both sides and the bottom, so arms never end inside the box */
+.home .b-hs img { left: 50%; top: auto; bottom: 0; width: 100%; height: auto; max-width: none; transform: translateX(-50%); }
+.home .b-tall.b-hs img { width: auto; height: 62%; min-width: 100%; }
+.home .b-hs:hover img { transform: translateX(-50%) scale(1.03); transform-origin: 50% 100%; }
