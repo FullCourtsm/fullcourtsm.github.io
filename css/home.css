@@ -442,3 +442,11 @@
   .x-nums b { font-size: clamp(2.2rem, min(3.6vw, 6vh), 3.4rem); margin-bottom: .25rem; }
 }
 
+
+/* Tighter rhythm between sections */
+.h-sec { padding: clamp(2.75rem, 5vw, 4.5rem) 0; }
+.pick { padding: clamp(2rem, 4vw, 3.25rem) 0; }
+.pick + .h-sec { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+.sec-head { margin-bottom: 1.6rem; }
+.h-statement { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+.home .h-sec .wrap, .home .h-statement .wrap { width: min(1640px, 92vw); }
