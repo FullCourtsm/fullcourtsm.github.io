@@ -429,3 +429,15 @@
   .pick-arrow { width: 60px; height: 60px; }
   .pick-photo, .pick-board { display: none; }
 }
+
+/* First screen = hero + numbers band. The photo card is exactly as tall as the text next to it. */
+@media (min-width: 861px) {
+  .x-hero { padding: clamp(1rem, 3vh, 2rem) 0 clamp(1.25rem, 3.5vh, 2.25rem); }
+  .x-grid { align-items: stretch; }
+  .x-copy { align-self: center; }
+  .x-title { font-size: clamp(3rem, min(7.4vw, 11vh), 8rem); margin: .7rem 0 1rem; }
+  .x-lead { margin-bottom: 1.3rem; }
+  .x-card { height: auto; min-height: 360px; }
+  .x-nums div { padding: clamp(1rem, 2.4vh, 1.6rem) 1.6rem; }
+  .x-nums b { font-size: clamp(2.2rem, min(3.6vw, 6vh), 3.4rem); margin-bottom: .25rem; }
+}
