@@ -4,9 +4,9 @@
 const HOME_API = "https://ryunpcdbcnylsmjtytib.supabase.co/rest/v1/home_quotes?select=name,meta,photo,quote&shown=eq.true&order=sort";
 const HOME_KEY = "sb_publishable_HUwuQ-vKXCbMrtaWo9pooQ_GSH86L9u";
 const HERO_PLAYERS = [
-  // { photo: "img/hero/name.webp", name: "Player Name", meta: "SG · Club", quote: "Their real quote." },
-  { photo: "img/hero/tyson-oghene.webp", name: "Tyson Oghene", meta: "SF · Sangalhos DC / CRB", quote: "It was my first professional season away from home and they handled everything with me: the contract, the travel and settling in. All I had to worry about was playing." },
-  { photo: "img/hero/javion-may.webp", name: "Javion May", meta: "SG · Kyiv-Basket", quote: "I was kept in the loop the whole way, from the first offer to the signing. Even playing in another country, I never felt alone." },
+  // { photo: "img/hero/name.webp?v=2", name: "Player Name", meta: "SG · Club", quote: "Their real quote." },
+  { photo: "img/hero/tyson-oghene.webp?v=2", name: "Tyson Oghene", meta: "SF · Sangalhos DC / CRB", quote: "It was my first professional season away from home and they handled everything with me: the contract, the travel and settling in. All I had to worry about was playing." },
+  { photo: "img/hero/javion-may.webp?v=2", name: "Javion May", meta: "SG · Kyiv-Basket", quote: "I was kept in the loop the whole way, from the first offer to the signing. Even playing in another country, I never felt alone." },
 ];
 (async () => {
   const $ = (id) => document.getElementById(id);
