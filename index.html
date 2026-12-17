@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=202612172258">
-<link rel="stylesheet" href="css/home.css?v=202612172258">
+<link rel="stylesheet" href="css/home.css?v=202612172308">
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -67,37 +67,43 @@
   </section>
 
   <!-- DOORS -->
-  <section class="sides" id="join" aria-labelledby="sidesTitle">
+  <section class="pick" id="join" aria-label="Get started">
     <div class="wrap">
-      <div class="sides-head">
-        <span class="eyebrow">Get started</span>
-        <h2 id="sidesTitle" class="d-title">Pick your <span class="outline-dark">side of the court.</span></h2>
-      </div>
-      <div class="court">
-        <div class="half half-p">
-          <span class="key" aria-hidden="true"></span><span class="arc" aria-hidden="true"></span>
-          <span class="side-tag">Players</span>
-          <h3>Your career, run like a play.</h3>
-          <ol class="play">
-            <li><i aria-hidden="true">1</i><span>Send your details and highlights</span></li>
-            <li><i aria-hidden="true">2</i><span>We study your game and call you</span></li>
-            <li><i aria-hidden="true">3</i><span>The right fit? You join the roster</span></li>
-          </ol>
-          <a class="pbtn pbtn-dark" href="player.html">Send my profile <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-        <div class="tip" aria-hidden="true"><span>or</span></div>
-        <div class="half half-c">
-          <span class="key" aria-hidden="true"></span><span class="arc" aria-hidden="true"></span>
-          <span class="side-tag">Coaches &amp; clubs</span>
-          <h3>Scout our roster, call the shots.</h3>
-          <ol class="play">
-            <li><i aria-hidden="true">1</i><span>Request access with your club details</span></li>
-            <li><i aria-hidden="true">2</i><span>Scout players by position, budget and video</span></li>
-            <li><i aria-hidden="true">3</i><span>Get PDF profiles and a call within two days</span></li>
-          </ol>
-          <a class="pbtn x-sand" href="coach.html">Request access <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </div>
+      <a class="pick-row" href="player.html">
+        <small>For players</small>
+        <div><h2>I'm a player</h2><span class="pick-steps">Send your profile · we call you · join the roster</span></div>
+        <span class="pick-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <img class="pick-photo" src="img/hero/tyson-oghene.webp?v=2" alt="" loading="lazy">
+      </a>
+      <a class="pick-row" href="coach.html">
+        <small>For coaches &amp; clubs</small>
+        <div><h2>I'm a coach</h2><span class="pick-steps">Request access · scout players with stats and video · PDFs and a call</span></div>
+        <span class="pick-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <svg class="pick-board" viewBox="0 0 220 290" aria-hidden="true">
+            <rect x="6" y="14" width="208" height="270" rx="16" fill="#0F2E24"/>
+            <rect x="20" y="40" width="180" height="230" rx="6" fill="#F7F3EA"/>
+            <rect x="78" y="4" width="64" height="26" rx="8" fill="#E8DCC4" stroke="#0F2E24" stroke-width="3"/>
+            <g fill="none" stroke="#0F2E24" stroke-width="2" opacity=".35">
+              <rect x="32" y="52" width="156" height="206" rx="2"/>
+              <path d="M82 52v62h56V52"/><circle cx="110" cy="114" r="20"/><path d="M48 52v26a62 62 0 0 0 124 0V52"/>
+              <path d="M32 258h156"/><circle cx="110" cy="258" r="20"/>
+            </g>
+            <g fill="none" stroke="#2E6B4F" stroke-width="3" stroke-linecap="round">
+              <circle cx="62" cy="200" r="9"/><circle cx="158" cy="200" r="9"/><circle cx="110" cy="226" r="9"/><circle cx="70" cy="122" r="9"/><circle cx="150" cy="126" r="9"/>
+            </g>
+            <g fill="#0F2E24" font-family="Saira Semi Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="11" text-anchor="middle">
+              <text x="62" y="204">1</text><text x="158" y="204">2</text><text x="110" y="230">3</text><text x="70" y="126">4</text><text x="150" y="130">5</text>
+            </g>
+            <g class="pick-play" fill="none" stroke="#0F2E24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path pathLength="1" d="M110 216 C 104 186, 82 176, 72 160"/>
+              <path pathLength="1" d="M66 112 C 82 92, 100 84, 108 74"/>
+              <path pathLength="1" stroke-dasharray=".04 .04" d="M150 136 C 136 160, 122 160, 114 168"/>
+              <path pathLength="1" d="M158 190 C 160 160, 168 132, 166 96"/>
+            </g>
+            <g class="pick-heads" fill="#0F2E24"><path d="M72 160l1-10 7 6z"/><path d="M108 74l-9 3 4-9z" transform="rotate(10 108 74)"/><path d="M166 96l-5 8 10 0z"/></g>
+            <g stroke="#b42318" stroke-width="3" stroke-linecap="round"><path d="M120 150l10 10M130 150l-10 10"/><path d="M90 170l10 10M100 170l-10 10"/></g>
+          </svg>
+      </a>
     </div>
   </section>
 

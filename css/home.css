@@ -396,3 +396,36 @@
   .x-grid { align-items: center; }
   .x-card { height: clamp(440px, calc(100svh - 80px - clamp(1rem, 3vh, 2rem) - clamp(1.25rem, 3.5vh, 2.25rem)), 820px); }
 }
+
+/* ---------- Pick a side: two big type rows (players / coaches) ---------- */
+.pick { padding: clamp(3rem, 6vw, 5rem) 0; scroll-margin-top: 90px; }
+.home .pick .wrap { width: min(1640px, 92vw); }
+.pick-row { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; gap: 28px; padding: clamp(1.6rem, 3vw, 2.4rem) 0; border-top: 2px solid var(--ink); position: relative; text-decoration: none; color: var(--ink); }
+.pick-row:last-child { border-bottom: 2px solid var(--ink); }
+.pick-row small { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: .75rem; color: var(--burnt); }
+.pick-row h2 { font: 800 clamp(2.8rem, 6.4vw, 6.2rem)/.92 var(--display); text-transform: uppercase; margin: 0; transition: color .25s, transform .3s; }
+.pick-steps { display: block; color: var(--ink-2); font-size: 1rem; margin-top: .7rem; font-weight: 600; }
+.pick-arrow { width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; transition: background .25s, color .25s, transform .3s; position: relative; z-index: 2; }
+.pick-arrow svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 2; }
+.pick-photo, .pick-board { position: absolute; right: 150px; bottom: 0; pointer-events: none; opacity: 0; transition: opacity .3s, transform .35s; z-index: 1; }
+.pick-photo { height: 170%; transform: translateY(14px) rotate(-2deg); filter: grayscale(1) contrast(1.1); }
+.home .pick-board { height: 250px; width: 190px; stroke: none; bottom: -28px; transform: translateY(14px) rotate(6deg); filter: drop-shadow(0 14px 24px rgba(15, 46, 36, .25)); }
+.pick-play path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pick-play path[stroke-dasharray] { stroke-dasharray: .04 .04; }
+.pick-heads { opacity: 0; transition: opacity .2s .9s; }
+.pick-row:hover h2, .pick-row:focus-visible h2 { color: var(--burnt); transform: translateX(10px); }
+.pick-row:hover .pick-arrow, .pick-row:focus-visible .pick-arrow { background: var(--ink); color: var(--chalk); transform: rotate(-45deg); }
+.pick-row:hover .pick-photo, .pick-row:hover .pick-board { opacity: 1; transform: none; }
+.home .pick-row:hover .pick-board { transform: rotate(4deg); }
+.pick-row:hover .pick-play path:not([stroke-dasharray]) { animation: pickDraw .9s ease forwards; }
+.pick-row:hover .pick-play path:nth-child(2) { animation-delay: .25s; }
+.pick-row:hover .pick-play path:nth-child(4) { animation-delay: .5s; }
+.pick-row:hover .pick-heads { opacity: 1; }
+@keyframes pickDraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pick-row:hover .pick-play path { animation: none; stroke-dashoffset: 0; } .pick-row h2, .pick-arrow, .pick-photo, .pick-board { transition: none; } }
+@media (hover: none), (max-width: 860px) {
+  .pick-row { grid-template-columns: 1fr auto; gap: 14px 18px; }
+  .pick-row small { grid-column: 1 / -1; }
+  .pick-arrow { width: 60px; height: 60px; }
+  .pick-photo, .pick-board { display: none; }
+}
