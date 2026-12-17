@@ -435,7 +435,7 @@
   .x-hero { padding: clamp(1rem, 3vh, 2rem) 0 clamp(1.25rem, 3.5vh, 2.25rem); }
   .x-grid { align-items: stretch; }
   .x-copy { align-self: center; }
-  .x-title { font-size: clamp(3rem, min(7.4vw, 11vh), 8rem); margin: .7rem 0 1rem; }
+  .x-title { font-size: clamp(3rem, min(7.4vw, 11.6vh), 8.6rem); margin: .7rem 0 1rem; }
   .x-lead { margin-bottom: 1.3rem; }
   .x-card { height: auto; min-height: 360px; }
   .x-nums div { padding: clamp(1rem, 2.4vh, 1.6rem) 1.6rem; }
@@ -450,3 +450,15 @@
 .sec-head { margin-bottom: 1.6rem; }
 .h-statement { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
 .home .h-sec .wrap, .home .h-statement .wrap { width: min(1640px, 92vw); }
+
+/* Hero fills the first screen down to the numbers band; scroll cue on the seam */
+.x-hero { position: relative; z-index: 2; display: grid; align-content: center; }
+.home .x-scroll { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); display: inline-flex; align-items: center; gap: .6rem;
+  padding: .7rem 1.1rem .7rem 1.25rem; border-radius: 999px; background: var(--chalk); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem;
+  box-shadow: 0 10px 28px rgba(15, 46, 36, .22), inset 0 0 0 1.5px rgba(15, 46, 36, .12); transition: opacity .35s, transform .35s; }
+.home .x-scroll svg { width: 18px; height: 18px; animation: xBob 1.6s ease-in-out infinite; }
+.home .x-scroll:hover { background: #fff; }
+.home .x-scroll.gone { opacity: 0; pointer-events: none; transform: translate(-50%, 90%); }
+@keyframes xBob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .home .x-scroll svg { animation: none; } }
+@media (max-width: 860px) { .home .x-scroll { display: none; } }
