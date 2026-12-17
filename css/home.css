@@ -340,3 +340,59 @@
   .x-door ol { align-self: start; }
   .x-door .pbtn { align-self: end; justify-self: start; }
 }
+
+/* ---------- Pick your side of the court (players / coaches) ---------- */
+.sides { padding: clamp(3rem, 6vw, 5rem) 0; scroll-margin-top: 90px; }
+.home .sides .wrap { width: min(1640px, 92vw); }
+.sides-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+.sides-head .d-title { margin: 0; }
+.court { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: 28px; overflow: hidden; }
+.half { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.8rem, 3.4vw, 3rem); min-height: 460px; }
+.half > *:not(.key):not(.arc) { position: relative; z-index: 1; }
+.half-p { background: var(--sand); color: var(--ink); padding-left: clamp(2.2rem, 5vw, 4.5rem); }
+.half-c { background: var(--ink); color: var(--chalk); padding-right: clamp(2.2rem, 5vw, 4.5rem); text-align: right; align-items: flex-end; }
+/* court markings: free-throw lane and three-point arc at each baseline */
+.half .key { position: absolute; top: 50%; width: 17%; height: 36%; transform: translateY(-50%); border: 2px solid currentColor; opacity: .14; }
+.half .arc { position: absolute; top: 50%; width: 46%; aspect-ratio: 1 / 1.25; transform: translateY(-50%); border: 2px solid currentColor; border-radius: 50%; opacity: .14; }
+.half-p .key { left: -2px; border-left: 0; } .half-p .arc { left: -23%; }
+.half-c .key { right: -2px; border-right: 0; } .half-c .arc { right: -23%; }
+.court::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px); background: var(--chalk); opacity: .5; pointer-events: none; }
+.tip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 128px; height: 128px; border-radius: 50%; border: 2px solid var(--chalk); background: linear-gradient(90deg, var(--sand) 50%, var(--ink) 50%); display: grid; place-items: center; z-index: 2; }
+.tip span { width: 54px; height: 54px; border-radius: 50%; background: var(--chalk); color: var(--ink); display: grid; place-items: center; font: 800 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .08em; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.side-tag { font-weight: 700; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .55rem; }
+.half-p .side-tag::before, .half-c .side-tag::after { content: ""; width: 26px; height: 2px; background: currentColor; }
+.half h3 { font: 800 clamp(2rem, 3.4vw, 3rem)/.95 var(--display); text-transform: uppercase; margin: 0; max-width: 12ch; }
+/* steps drawn like a play: numbered markers joined by a dashed run */
+.play { list-style: none; margin: .6rem 0 1.6rem; padding: 0; display: grid; gap: 1.3rem; position: relative; }
+.play::before { content: ""; position: absolute; top: 22px; bottom: 22px; border-left: 2px dashed currentColor; opacity: .45; }
+.half-p .play::before { left: 21px; } .half-c .play::before { right: 21px; }
+.play li { display: flex; align-items: center; gap: 1rem; font-weight: 600; font-size: 1.05rem; max-width: 30ch; }
+.half-c .play li { flex-direction: row-reverse; }
+.play i { flex: none; width: 44px; height: 44px; display: grid; place-items: center; font: 800 1.15rem/1 var(--display); font-style: normal; position: relative; z-index: 1; }
+.half-p .play i { border-radius: 50%; background: var(--ink); color: var(--sand); }            /* O = offence */
+.half-c .play i { color: var(--ink); }  /* diamond markers on the coaching side */
+.half-c .play i::before { content: ""; position: absolute; inset: 5px; border-radius: 6px; background: var(--sand); transform: rotate(45deg); z-index: -1; }
+.half .pbtn { margin-top: auto; }
+@media (max-width: 860px) {
+  .court { grid-template-columns: 1fr; }
+  .court::after { display: none; }
+  .half { min-height: 0; padding: 2rem 1.5rem 2.4rem; }
+  .half-c { text-align: left; align-items: flex-start; padding-top: 3.6rem; }
+  .half-c .play li { flex-direction: row; }
+  .half-c .play::before { right: auto; left: 21px; }
+  .half-c .side-tag::after { display: none; } .half-c .side-tag::before { content: ""; width: 26px; height: 2px; background: currentColor; }
+  .half .key, .half .arc { display: none; }
+  .tip { position: relative; left: auto; top: auto; transform: none; margin: -46px auto; width: 92px; height: 92px; background: linear-gradient(180deg, var(--sand) 50%, var(--ink) 50%); }
+  .tip span { width: 44px; height: 44px; font-size: .85rem; }
+}
+.sides-head { display: block; }
+.half-p .pbtn { align-self: flex-start; }
+
+/* Hero fits in one screen (the header above is ~74px tall): less empty space on top, headline sized by height too */
+@media (min-width: 861px) {
+  .x-hero { padding: clamp(1rem, 3vh, 2rem) 0 clamp(1.25rem, 3.5vh, 2.25rem); }
+  .x-title { font-size: clamp(3.2rem, min(8.2vw, 10.6vh), 8.4rem); margin: .8rem 0 1.1rem; }
+  .x-lead { margin-bottom: 1.5rem; }
+  .x-grid { align-items: center; }
+  .x-card { height: clamp(440px, calc(100svh - 80px - clamp(1rem, 3vh, 2rem) - clamp(1.25rem, 3.5vh, 2.25rem)), 820px); }
+}
