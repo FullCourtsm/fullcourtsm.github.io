@@ -357,3 +357,10 @@ legend { font-size: 1.3rem; letter-spacing: .01em; }
 .next-steps { list-style: none; counter-reset: ns; max-width: 30rem; margin: 1rem auto 1.6rem; padding: 0; text-align: left; }
 .next-steps li { counter-increment: ns; position: relative; padding: .2rem 0 .9rem 3rem; line-height: 1.5; }
 .next-steps li::before { content: counter(ns); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink, #0F2E24); color: var(--chalk, #F7F3EA); display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+
+/* automatic photo framing preview (dashboard) */
+.photo-prev { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 10px; border: 1px solid var(--line, #e6e1d6); border-radius: 12px; background: #fff; }
+.photo-prev[hidden] { display: none; }
+.photo-prev img { width: 72px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #f3f1ec; }
+.photo-prev div { display: flex; flex-direction: column; gap: 2px; }
+.photo-prev.busy img { opacity: .3; }

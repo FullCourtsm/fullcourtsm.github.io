@@ -395,6 +395,36 @@ async function openPlayer(id) {
 }
 
 $("#addPlayer").onclick = () => playerModal(null);
+
+// One click: frame every photo that isn't framed yet (same head line and face size for all).
+$("#frameAll").onclick = async () => {
+  const todo = state.players.filter((p) => p.photo_path && !/\/framed-\d+\.jpg$/.test(p.photo_path));
+  const btn = $("#frameAll");
+  if (!todo.length) return toast("Every photo is already framed.");
+  if (!confirm(`Frame ${todo.length} player photo${todo.length > 1 ? "s" : ""}? The originals are kept.`)) return;
+  btn.disabled = true;
+  const { framePhoto } = await import("./photo-align.js");
+  let done = 0, failed = [];
+  for (const p of todo) {
+    btn.textContent = `Framing ${done + failed.length + 1} / ${todo.length}…`;
+    try {
+      const dl = await sb.storage.from("player-media").download(p.photo_path);
+      if (dl.error) throw dl.error;
+      const r = await framePhoto(dl.data);
+      if (!r.face) throw new Error("no face found");
+      const path = `${p.id}/framed-${Date.now()}.jpg`;
+      const up = await sb.storage.from("player-media").upload(path, r.blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const u = await sb.from("players").update({ photo_path: path }).eq("id", p.id);
+      if (u.error) throw u.error;
+      done++;
+    } catch (e) { console.error(p.full_name, e); failed.push(p.full_name); }
+  }
+  btn.disabled = false; btn.textContent = "Frame all photos";
+  photosAt = 0;
+  toast(`${done} photo${done === 1 ? "" : "s"} framed.` + (failed.length ? ` Not framed: ${failed.join(", ")}.` : ""), failed.length ? "err" : undefined);
+  loadAll();
+};
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function playerModal(p) {
   const isNew = !p;
@@ -438,12 +468,28 @@ function playerModal(p) {
       <div class="span-2"><label>Profile</label><textarea name="bio" rows="3">${v("bio")}</textarea></div>
       <div class="span-2"><label>Past teams <span class="opt">(one per line: season · club · league, e.g. "2024-25 · Olivais FC · Proliga")</span></label><textarea name="past_teams" rows="4">${v("past_teams")}</textarea></div>
       <div class="span-2"><label>Career / highlights</label><textarea name="career" rows="3">${v("career")}</textarea></div>
-      <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*"></div>
+      <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*">
+        <div id="photoPrev" class="photo-prev" hidden><img alt=""><div><b>Framed automatically</b><span class="muted small">White background, head and face lined up with every other player.</span></div></div></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">Save</button>
         ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delP">Delete player</button>`}
       </div>
     </form>`, { wide: true });
+  // Photos are framed automatically (same head line and face size for every player).
+  let framed = null, framing = null;
+  $("#pf", m).photo.addEventListener("change", (e) => {
+    const file = e.target.files[0], box = $("#photoPrev", m);
+    framed = null; box.hidden = true;
+    if (!file) return;
+    box.hidden = false; box.classList.add("busy"); box.querySelector("b").textContent = "Framing the photo…";
+    framing = import("./photo-align.js").then((mod) => mod.framePhoto(file)).then((r) => {
+      framed = r;
+      box.querySelector("img").src = r.url;
+      box.querySelector("b").textContent = r.face ? "Framed automatically" : "No face found: check the photo";
+    }).catch((err) => {
+      console.error(err); box.querySelector("b").textContent = "Could not frame this photo: it will be saved as it is";
+    }).finally(() => box.classList.remove("busy"));
+  });
   $("#pf", m).addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, d = formData(f);
@@ -468,8 +514,12 @@ function playerModal(p) {
     if (sb_.error) { busy(btn, false); return toast("Saved, but the salary expectation failed: " + sb_.error.message, "err"); }
     const file = f.photo.files[0];
     if (file) {
-      const path = `${res.data.id}/photo-${Date.now()}.${(file.name.split(".").pop() || "jpg").toLowerCase()}`;
-      const up = await sb.storage.from("player-media").upload(path, file, { contentType: file.type });
+      if (framing) await framing;
+      const stamp = Date.now(), ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      // Keep the original too, then show the framed version.
+      await sb.storage.from("player-media").upload(`${res.data.id}/original-${stamp}.${ext}`, file, { contentType: file.type });
+      const path = framed ? `${res.data.id}/framed-${stamp}.jpg` : `${res.data.id}/photo-${stamp}.${ext}`;
+      const up = await sb.storage.from("player-media").upload(path, framed ? framed.blob : file, { contentType: framed ? "image/jpeg" : file.type });
       if (up.error) { busy(btn, false); return toast("Saved, but the photo upload failed: " + up.error.message, "err"); }
       await sb.from("players").update({ photo_path: path }).eq("id", res.data.id);
       photosAt = 0;
