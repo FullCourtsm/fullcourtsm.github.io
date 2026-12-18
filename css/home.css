@@ -272,7 +272,7 @@
 .x-sand { background: var(--sand); color: var(--ink); }
 .x-sand:hover { background: #fff; }
 .x-card { position: relative; height: clamp(520px, 46vw, 660px); border-radius: 28px; overflow: hidden;
-  background: linear-gradient(180deg, #e4ece6 0%, #c9d9cf 55%, var(--burnt) 100%); }
+  background: linear-gradient(180deg, var(--burnt) 0%, #1d4a39 55%, var(--ink) 100%); }
 .x-photo { position: absolute; inset: 0; }
 .x-photo img { position: absolute; bottom: 0; left: 50%; height: 92%; max-width: none; transform: translateX(-50%); filter: grayscale(1) contrast(1.05); opacity: 0; transition: opacity .8s var(--ease); }
 .x-photo img.on { opacity: 1; }
