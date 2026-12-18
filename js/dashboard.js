@@ -348,6 +348,8 @@ $("#csv").onclick = () => {
 
 // ---------- Players ----------
 let photos = {}, photosAt = 0;
+const PER_PAGE = 25;
+let ppage = 1;
 let pview = localStorage.getItem("fc-pview") === "list" ? "list" : "cards";
 async function loadPhotos() {
   photosAt = Date.now();
@@ -358,9 +360,17 @@ function renderPlayers() {
   // Signed photo links last 1 hour: fetch them once, then refresh before they expire.
   if (state.players.length && Date.now() - photosAt > 50 * 60 * 1000) loadPhotos();
   const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value;
-  const list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
+  let list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
     && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis));
-  $("#pcount").textContent = `${list.length} of ${state.players.length} players`;
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  ppage = Math.min(Math.max(1, ppage), pages);
+  const from = (ppage - 1) * PER_PAGE, all = list;
+  list = list.slice(from, from + PER_PAGE);
+  $("#pcount").textContent = all.length ? `${from + 1}–${from + list.length} of ${all.length} players` + (all.length < state.players.length ? ` (${state.players.length} in total)` : "") : `0 of ${state.players.length} players`;
+  $("#ppager").hidden = pages < 2;
+  $("#ppager").innerHTML = pages < 2 ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-page="${ppage - 1}" ${ppage === 1 ? "disabled" : ""}>← Previous</button>
+    <span class="pg-num">Page ${ppage} of ${pages}</span>
+    <button type="button" class="btn btn-ghost btn-sm" data-page="${ppage + 1}" ${ppage === pages ? "disabled" : ""}>Next →</button>`;
   const asList = pview === "list";
   $("#plist").className = asList ? "player-list" : "player-grid";
   if (asList) {
@@ -388,7 +398,13 @@ function renderPlayers() {
       .replace(/(<div class="ph"[^>]*>)/, `$1${flags}`);
   }).join("") : `<p class="empty">No players match these filters.</p>`;
 }
-["#pq", "#ppos", "#pav", "#pvis"].forEach((s) => $(s).addEventListener("input", renderPlayers));
+["#pq", "#ppos", "#pav", "#pvis"].forEach((s) => $(s).addEventListener("input", () => { ppage = 1; renderPlayers(); }));
+$("#ppager").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-page]");
+  if (!b || b.disabled) return;
+  ppage = +b.dataset.page; renderPlayers();
+  $("#pcount").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 const syncView = () => $$(".vbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === pview)));
 syncView();
 $$(".vbtn").forEach((b) => b.addEventListener("click", () => { pview = b.dataset.view; localStorage.setItem("fc-pview", pview); syncView(); renderPlayers(); }));

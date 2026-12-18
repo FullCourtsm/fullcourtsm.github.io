@@ -380,3 +380,7 @@ legend { font-size: 1.3rem; letter-spacing: .01em; }
 .ptable .prow.is-hidden { opacity: .6; }
 .ptable td { vertical-align: middle; }
 .pthumb { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff 50% 2% / 125% auto no-repeat; border: 1px solid var(--line); font: 800 .8rem var(--display); color: var(--ink-2); }
+.pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 1.6rem 0 .5rem; }
+.pager[hidden] { display: none; }
+.pager .pg-num { font-weight: 600; font-size: .9rem; color: var(--ink-2); }
+.pager button[disabled] { opacity: .4; cursor: default; }
