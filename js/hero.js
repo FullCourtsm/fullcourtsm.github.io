@@ -50,7 +50,14 @@ const HERO_PLAYERS = [
     { big: "Day one.", small: "Travel, arrival and the first weeks at the new club, planned with you.",
       icon: ICON('<path d="M6 38l52-20-8 30-16-8-8 12v-16z"/><path d="M26 44l32-26"/>') },
   ];
-  const BASE = ["p", "t", "p", "i", "l"]; // what each tile shows on the first tab
+  // What each tile shows per tab (tiles in order: top-left, top-middle, tall right, bottom-left, bottom-middle).
+  // p = player, t = text, i = tab icon, l = logo. The two players are never in the same column (one above the other).
+  const LAYOUTS = [
+    ["p", "t", "p", "i", "l"],
+    ["i", "p", "l", "p", "t"],
+    ["l", "i", "p", "t", "p"],
+    ["p", "p", "t", "l", "i"],
+  ];
   const fillSlot = (el, kind, k, pi) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
     const tall = el.classList.contains("b-tall") ? " b-tall" : "";
@@ -73,7 +80,7 @@ const HERO_PLAYERS = [
     const still = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
     let n = 0;
     slots.forEach((el, s) => {
-      const kind = BASE[(s + k) % BASE.length];
+      const kind = (LAYOUTS[k] || LAYOUTS[0])[s];
       const pi = kind === "p" ? k + n++ : 0;
       const go = () => fillSlot(el, kind, k, pi);
       if (still) { go(); return; }
