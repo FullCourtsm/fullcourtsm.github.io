@@ -72,10 +72,10 @@ export async function playerDetailHtml(p, { showContact = false } = {}) {
   ${statsLine ? `<h3>Stats ${statsLabel(p) ? `<span class="muted small">${esc(statsLabel(p))}</span>` : ""}</h3><div class="statline">${statsLine}</div>${unmarked ? `<p class="hint">Not shown to coaches or in the PDF: choose Last season or Mid-season in Edit player.</p>` : ""}` : ""}
   ${p.bio ? `<h3>Profile</h3><p style="white-space:pre-line">${esc(p.bio)}</p>` : ""}
   ${p.career ? `<h3>Career</h3><p style="white-space:pre-line">${esc(p.career)}</p>` : ""}
-  ${["highlights", "full_game"].map((cat) => {
+  ${["highlights", "full_game", "practice"].map((cat) => {
     const list = vids.map((v, i) => [v, i]).filter(([v]) => (v.category || "highlights") === cat);
-    if (!list.length && cat === "full_game") return "";
-    return `<h3>${cat === "full_game" ? "Full games" : "Highlights"}</h3>
+    if (!list.length && cat !== "highlights") return "";
+    return `<h3>${{ highlights: "Highlights", full_game: "Full games", practice: "Practice / Training" }[cat]}</h3>
   ${list.length ? `<div class="videos">${list.map(([v, i]) => `<div class="video">${videoHtml(v, srcs[i])}<div class="cap"><b>${esc(v.title)}</b></div></div>`).join("")}</div>` : `<p class="muted">No videos yet.</p>`}`;
   }).join("")}`;
 }

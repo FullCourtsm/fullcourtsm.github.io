@@ -126,11 +126,11 @@ async function page() {
    </div>
    ${pastTeams(p)}
    ${p.career ? `<section class="box"><h2>Career</h2><p style="margin:0;white-space:pre-line">${esc(p.career)}</p></section>` : ""}
-   ${["highlights", "full_game"].map((cat) => {
+   ${["highlights", "full_game", "practice"].map((cat) => {
       const list = vids.map((v, i) => [v, i]).filter(([v]) => (v.category || "highlights") === cat);
-      if (!list.length && cat === "full_game") return "";
-      const lab = cat === "full_game" ? "Full game" : "Highlights";
-      return `<section class="box"><h2>${cat === "full_game" ? "Full games" : "Highlights"}</h2>
+      if (!list.length && cat !== "highlights") return "";
+      const lab = { highlights: "Highlights", full_game: "Full game", practice: "Practice" }[cat];
+      return `<section class="box"><h2>${{ highlights: "Highlights", full_game: "Full games", practice: "Practice / Training" }[cat]}</h2>
     ${list.length ? `<div style="display:grid;gap:8px">${list.map(([v, i], k) => v.kind === "upload" ? (ups[i] ? `<video controls preload="metadata" src="${esc(ups[i])}"></video>` : "")
       : `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"><span>▶ ${esc(v.title || (list.length > 1 ? lab + " " + (k + 1) : lab))}</span><span>${esc(embedUrl(v.url) ? (v.url.includes("vimeo") ? "Vimeo" : "YouTube") : (() => { try { return new URL(v.url).hostname.replace(/^www\./, ""); } catch { return "Link"; } })())} ↗</span></a>`).join("")}</div>`
       : '<div class="vid off">Highlights · available on request</div>'}</section>`;

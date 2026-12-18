@@ -1,5 +1,5 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
-import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181623";
+import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181642";
 
 await requireRole("admin");
 $("#out").onclick = signOut;
@@ -520,6 +520,8 @@ function playerModal(p) {
           <button class="btn btn-ghost btn-sm" type="button" data-add="highlights">+ Add highlights</button></div>
         <div class="vs-group"><div class="vs-head"><b>Full games</b><span class="opt">Whole games, for coaches who want to see more</span></div><div class="vs-list" data-cat="full_game"></div>
           <button class="btn btn-ghost btn-sm" type="button" data-add="full_game">+ Add full game</button></div>
+        <div class="vs-group"><div class="vs-head"><b>Practice / Training highlights</b><span class="opt">Optional · only shown when the player has some, never in the PDF</span></div><div class="vs-list" data-cat="practice"></div>
+          <button class="btn btn-ghost btn-sm" type="button" data-add="practice">+ Add practice video</button></div>
       </div>
       <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*">
         <div id="photoPrev" class="photo-prev" hidden><img alt=""><div><b>Framed automatically</b><span class="muted small">White background, head and face lined up with every other player.</span></div></div></div>
@@ -529,7 +531,7 @@ function playerModal(p) {
       </div>
     </form>`, { wide: true });
   // Video slots: highlights and full games, each with its own "+ Add" button.
-  const VLABEL = { highlights: "Highlights", full_game: "Full game" };
+  const VLABEL = { highlights: "Highlights", full_game: "Full game", practice: "Practice" };
   let vOrig = [];
   const vRow = (cat, v = {}) => {
     const row = document.createElement("div");
@@ -542,7 +544,7 @@ function playerModal(p) {
   };
   const vList = (cat) => m.querySelector(`.vs-list[data-cat="${cat}"]`);
   m.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => { const r = vRow(b.dataset.add); vList(b.dataset.add).appendChild(r); r.querySelector(".vs-u, .vs-t").focus(); });
-  const fillSlots = () => ["highlights", "full_game"].forEach((cat) => {
+  const fillSlots = () => ["highlights", "full_game", "practice"].forEach((cat) => {
     const list = vList(cat); list.innerHTML = "";
     vOrig.filter((v) => (v.category || "highlights") === cat).forEach((v) => list.appendChild(vRow(cat, v)));
     if (!list.children.length) list.appendChild(vRow(cat));
@@ -551,7 +553,7 @@ function playerModal(p) {
   if (!isNew) sb.from("player_videos").select("*").eq("player_id", p.id).order("sort").order("created_at").then(({ data }) => { vOrig = data || []; fillSlots(); });
   const saveVideos = async (pid) => {
     const keep = new Set(), ops = [];
-    for (const cat of ["highlights", "full_game"]) {
+    for (const cat of ["highlights", "full_game", "practice"]) {
       const rows = [...vList(cat).querySelectorAll(".vs-row")];
       let n = 0;
       for (const r of rows) {
