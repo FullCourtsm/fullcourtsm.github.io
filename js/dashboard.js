@@ -37,6 +37,7 @@ async function loadAll() {
   state.requests = r.data ?? []; state.offers = o.data ?? []; state.players = p.data ?? [];
   state.coaches = c.data ?? []; state.txs = t.data ?? [];
   renderAll();
+  autoFrame();
 }
 loadRate();
 function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); }
@@ -396,35 +397,38 @@ async function openPlayer(id) {
 
 $("#addPlayer").onclick = () => playerModal(null);
 
-// One click: frame every photo that isn't framed yet (same head line and face size for all).
-$("#frameAll").onclick = async () => {
-  const todo = state.players.filter((p) => p.photo_path && !/\/framed-\d+\.jpg$/.test(p.photo_path));
-  const btn = $("#frameAll");
-  if (!todo.length) return toast("Every photo is already framed.");
-  if (!confirm(`Frame ${todo.length} player photo${todo.length > 1 ? "s" : ""}? The originals are kept.`)) return;
-  btn.disabled = true;
-  const { framePhoto } = await import("./photo-align.js");
-  let done = 0, failed = [];
-  for (const p of todo) {
-    btn.textContent = `Framing ${done + failed.length + 1} / ${todo.length}…`;
-    try {
-      const dl = await sb.storage.from("player-media").download(p.photo_path);
-      if (dl.error) throw dl.error;
-      const r = await framePhoto(dl.data);
-      if (!r.face) throw new Error("no face found");
-      const path = `${p.id}/framed-${Date.now()}.jpg`;
-      const up = await sb.storage.from("player-media").upload(path, r.blob, { contentType: "image/jpeg" });
-      if (up.error) throw up.error;
-      const u = await sb.from("players").update({ photo_path: path }).eq("id", p.id);
-      if (u.error) throw u.error;
-      done++;
-    } catch (e) { console.error(p.full_name, e); failed.push(p.full_name); }
-  }
-  btn.disabled = false; btn.textContent = "Frame all photos";
-  photosAt = 0;
-  toast(`${done} photo${done === 1 ? "" : "s"} framed.` + (failed.length ? ` Not framed: ${failed.join(", ")}.` : ""), failed.length ? "err" : undefined);
-  loadAll();
-};
+// Every player photo is framed automatically (same head line and face size for all),
+// in the background, whenever the dashboard is open. The original is kept in storage.
+let framingNow = false;
+const FRAME_SKIP = "fc-frame-skip";
+async function autoFrame() {
+  if (framingNow) return;
+  const skip = JSON.parse(localStorage.getItem(FRAME_SKIP) || "{}");
+  const todo = state.players.filter((p) => p.photo_path && !/\/framed-\d+\.jpg$/.test(p.photo_path) && skip[p.id] !== p.photo_path);
+  if (!todo.length) return;
+  framingNow = true;
+  let done = 0;
+  try {
+    const { framePhoto } = await import("./photo-align.js");
+    for (const p of todo) {
+      try {
+        const dl = await sb.storage.from("player-media").download(p.photo_path);
+        if (dl.error) throw dl.error;
+        const r = await framePhoto(dl.data);
+        if (!r.face) throw new Error("no face found");
+        const path = `${p.id}/framed-${Date.now()}.jpg`;
+        const up = await sb.storage.from("player-media").upload(path, r.blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        const u = await sb.from("players").update({ photo_path: path }).eq("id", p.id);
+        if (u.error) throw u.error;
+        p.photo_path = path; done++;
+      } catch (e) { console.warn("photo not framed:", p.full_name, e); skip[p.id] = p.photo_path; }
+    }
+  } catch (e) { console.warn("photo framing unavailable", e); }
+  localStorage.setItem(FRAME_SKIP, JSON.stringify(skip));
+  framingNow = false;
+  if (done) { photosAt = 0; loadAll(); }
+}
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function playerModal(p) {
   const isNew = !p;
