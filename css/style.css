@@ -396,3 +396,8 @@ legend { font-size: 1.3rem; letter-spacing: .01em; }
 .vs-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; color: var(--ink); }
 .vs-x:hover { background: var(--ink); color: var(--chalk); }
 @media (max-width: 600px) { .vs-row { grid-template-columns: 1fr 36px; } .vs-row .vs-u { grid-column: 1; } }
+
+/* Header logo: the FULL COURT wordmark */
+.brand .wm-logo { width: 160px; height: auto; border-radius: 0; }
+.brand .wm small { margin-top: .4rem; }
+@media (max-width: 760px) { .brand .wm-logo { width: 130px; } }
