@@ -33,8 +33,12 @@ export async function openPlayerPdf(playerId, coachId) {
     body: JSON.stringify({ kind: "preview", playerId, coachId }),
   });
   if (!res.ok) { w?.close(); let e = {}; try { e = await res.json(); } catch { /* */ } throw new Error(e.error || "Could not create the PDF."); }
-  const url = URL.createObjectURL(await res.blob());
-  if (w) w.location.href = url; else location.href = url;
+  const blob = await res.blob(), url = URL.createObjectURL(blob);
+  // Save it as "FullCourtSM-<player name>.pdf" (the name the server gives it), and show it.
+  const name = (/filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "") || [])[1] || "FullCourtSM-Player.pdf";
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  if (w) w.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 export async function callFn(name, body) {
