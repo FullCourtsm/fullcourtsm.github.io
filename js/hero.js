@@ -37,8 +37,7 @@ const HERO_PLAYERS = [
   // brings in the next players and changes the text and icon to match the tab.
   const slots = [...document.querySelectorAll("[data-slot]")];
   // Roster players for these tiles (different from the quote players in the hero)
-  const TILE_PLAYERS = ["andrii-butko:Andrii Butko", "afonso-guedes:Afonso Guedes", "xavier-griffith:Xavier Griffith", "tiago-pereira:Tiago Pereira",
-    "wagner-oliveira:Wagner Oliveira", "pedro-silva:Pedro Silva", "iaia-camara:Iaia Camará", "christian-simmons:Christian Simmons"]
+  const TILE_PLAYERS = ["xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
     .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=3`, name }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
@@ -51,7 +50,7 @@ const HERO_PLAYERS = [
     { big: "Day one.", small: "Travel, arrival and the first weeks at the new club, planned with you.",
       icon: ICON('<path d="M6 38l52-20-8 30-16-8-8 12v-16z"/><path d="M26 44l32-26"/>') },
   ];
-  const BASE = ["p", "t", "p", "i", "p"]; // what each tile shows on the first tab
+  const BASE = ["p", "t", "p", "i", "l"]; // what each tile shows on the first tab
   const fillSlot = (el, kind, k, pi) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
     const tall = el.classList.contains("b-tall") ? " b-tall" : "";
@@ -62,6 +61,9 @@ const HERO_PLAYERS = [
     } else if (kind === "t" || kind === "p") {
       el.className = "b-tile b-stat b-text" + tall;
       el.innerHTML = `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`;
+    } else if (kind === "l") {
+      el.className = "b-tile b-court" + tall;
+      el.innerHTML = '<img src="img/logo.svg" alt="">';
     } else {
       el.className = "b-tile b-court" + tall;
       el.innerHTML = `<span class="b-ico-wrap">${x.icon}</span>`;
@@ -72,7 +74,7 @@ const HERO_PLAYERS = [
     let n = 0;
     slots.forEach((el, s) => {
       const kind = BASE[(s + k) % BASE.length];
-      const pi = kind === "p" ? k * 3 + n++ : 0;
+      const pi = kind === "p" ? k + n++ : 0;
       const go = () => fillSlot(el, kind, k, pi);
       if (still) { go(); return; }
       el.classList.add("swap");
