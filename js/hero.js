@@ -38,7 +38,7 @@ const HERO_PLAYERS = [
   const slots = [...document.querySelectorAll("[data-slot]")];
   // Roster players for these tiles (different from the quote players in the hero)
   const TILE_PLAYERS = ["xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
-    .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=3`, name }; });
+    .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=4`, name }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
     { big: "Long game.", small: "We plan the next seasons with you, not only the next contract.",
