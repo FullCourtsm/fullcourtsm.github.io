@@ -436,6 +436,7 @@ function playerModal(p) {
       ${inp("stats_season", `Competition / season (e.g. "Proliga ${lastSeason()}")`)}${inp("games", "Games", "number", 'min="0"')}
       ${inp("ppg", "PPG", "number", 'step="0.1" min="0"')}${inp("rpg", "RPG", "number", 'step="0.1" min="0"')}${inp("apg", "APG", "number", 'step="0.1" min="0"')}${inp("mpg", "MPG", "number", 'step="0.1" min="0"')}
       <div class="span-2"><label>Profile</label><textarea name="bio" rows="3">${v("bio")}</textarea></div>
+      <div class="span-2"><label>Past teams <span class="opt">(one per line: season · club · league, e.g. "2024-25 · Olivais FC · Proliga")</span></label><textarea name="past_teams" rows="4">${v("past_teams")}</textarea></div>
       <div class="span-2"><label>Career / highlights</label><textarea name="career" rows="3">${v("career")}</textarea></div>
       <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*"></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
@@ -456,7 +457,7 @@ function playerModal(p) {
       availability: txt("availability"), available_from: d.af_year ? (d.af_month && d.af_year !== "now" ? `${d.af_year}-${d.af_month}` : d.af_year) : null,
       current_club: txt("current_club"), league: txt("league"), club_country: txt("club_country"), contract_end: txt("contract_end"),
       stats_season: txt("stats_season"), stats_kind: d.stats_kind || null, games: num("games"), ppg: num("ppg"), rpg: num("rpg"), apg: num("apg"), mpg: num("mpg"),
-      bio: txt("bio"), career: txt("career"),
+      bio: txt("bio"), career: txt("career"), past_teams: txt("past_teams"),
     };
     const btn = f.querySelector("button[type=submit]"); busy(btn, true);
     const res = isNew ? await sb.from("players").insert({ ...row, published: true }).select().single() : await sb.from("players").update(row).eq("id", p.id).select().single();

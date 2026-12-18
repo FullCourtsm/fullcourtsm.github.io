@@ -507,3 +507,7 @@
 .home .b-hs:hover img { transform: translateX(-50%) scale(1.03); transform-origin: 50% 100%; }
 /* approach tiles: waist-up players, whole arms, centred and sitting on the bottom */
 .home .b-hs img, .home .b-tall.b-hs img { left: 50%; top: auto; bottom: 0; width: auto; height: auto; max-height: 92%; max-width: 92%; min-width: 0; transform: translateX(-50%); }
+/* FIBA badge at the top of the hero */
+.home .x-fiba { display: inline-flex; align-items: center; gap: .55rem; background: var(--ink); color: var(--chalk); border-radius: 999px; padding: .5rem 1rem .5rem .7rem; font-weight: 700; font-size: .92rem; letter-spacing: .01em; margin-bottom: .9rem; box-shadow: 0 6px 18px rgba(15,46,36,.18); }
+.home .x-fiba svg { width: 22px; height: 22px; fill: none; stroke: var(--sand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.home .x-copy .x-kick { display: block; }

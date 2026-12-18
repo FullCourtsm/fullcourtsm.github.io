@@ -1,6 +1,7 @@
 // Coach Portal: filters, "I'm interested", shortlist, "Send me the info & call me" (PDFs by email), my requests, offers.
 import { $, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, age, callFn, embedUrl, signedUrl, statsLabel, withChosenStats } from "./app.js";
 import { photoUrls, availableLabel } from "./player-view.js";
+import { flag } from "./flags.js";
 
 // ?view = "Coach view": the admin sees the portal exactly as a coach does, read-only (nothing is saved or sent).
 const PREVIEW = new URLSearchParams(location.search).has("view");
@@ -28,6 +29,14 @@ const S = { players: [], videos: [], photos: {}, short: [], reqs: [], offers: []
 const num = (v) => (v === "" || v == null || isNaN(+v)) ? null : +v;
 const f1 = (v) => num(v) == null ? "—" : (+v).toFixed(1);
 const feet = (cm) => { const n = num(cm); if (!n) return ""; const i = Math.round(n / 2.54); return `${Math.floor(i / 12)}’${i % 12}”`; };
+// Past teams: one per line, "season · club · league" (club and league also accepted alone); shown as "Club (League)" with the season
+const pastTeams = (p) => {
+  const rows = String(p.past_teams || "").split(/\n+/).map((l) => l.split(/\s*[·|]\s*/).map((x) => x.trim()).filter(Boolean)).filter((r) => r.length);
+  if (!rows.length) return "";
+  const li = rows.map((r) => { const [a, b, c] = /\d{4}/.test(r[0]) && r.length > 1 ? r : [null, ...r];
+    return `<li><span class="pt-club"><b>${esc(b || "")}</b>${c ? ` (${esc(c)})` : ""}</span>${a ? `<span class="pt-yr">${esc(a)}</span>` : ""}</li>`; }).join("");
+  return `<section class="box"><h2>Past teams</h2><ul class="pt">${li}</ul></section>`;
+};
 const hgt = (cm) => num(cm) ? `${cm} cm · ${feet(cm)}` : "";
 const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 const fd = (d) => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
@@ -75,7 +84,7 @@ function list() {
       (!F.bud || S.budget?.has(p.id)))
     .sort((a, b) => (a.full_name || "").localeCompare(b.full_name || "", "en", { sensitivity: "base" }));
   $("#cnt").textContent = s.length; $("#cntt").textContent = "of " + pool().length + " players match";
-  $("#grid").innerHTML = s.length ? s.map((p) => `<div class="card"><button class="copen" type="button" data-open="${esc(p.id)}" aria-label="Open ${esc(p.full_name)}"><div class="img">${pic(p)}${p.position ? `<span class="pos">${esc(p.position)}</span>` : ""}${avOf(p) ? `<span class="ribbon"><span>Available ${esc(avOf(p))}</span></span>` : p.passport_eu ? '<span class="tag">EU passport</span>' : ""}</div><div class="nm">${esc(p.full_name)}</div><div class="sb">${esc([p.nationality, num(p.height_cm) ? `${feet(p.height_cm)} (${Math.round(num(p.height_cm))} cm)` : ""].filter(Boolean).join(" · ") || "—")}</div></button>${asked(p.id) ? '<div class="pick done">Requested</div>' : `<button class="pick${inShort(p.id) ? " on" : ""}" type="button" data-short="${esc(p.id)}" aria-pressed="${inShort(p.id)}">${inShort(p.id) ? "✓ Interested" : "I’m interested"}</button>`}</div>`).join("")
+  $("#grid").innerHTML = s.length ? s.map((p) => `<div class="card"><button class="copen" type="button" data-open="${esc(p.id)}" aria-label="Open ${esc(p.full_name)}"><div class="img">${pic(p)}${p.position ? `<span class="pos">${esc(p.position)}</span>` : ""}${avOf(p) ? `<span class="ribbon"><span>Available ${esc(avOf(p))}</span></span>` : p.passport_eu ? '<span class="tag">EU passport</span>' : ""}</div><div class="nm">${esc(p.full_name)}</div><div class="sb">${flag(p.nationality)}${esc([p.nationality, num(p.height_cm) ? `${feet(p.height_cm)} (${Math.round(num(p.height_cm))} cm)` : ""].filter(Boolean).join(" · ") || "—")}</div></button>${asked(p.id) ? '<div class="pick done">Requested</div>' : `<button class="pick${inShort(p.id) ? " on" : ""}" type="button" data-short="${esc(p.id)}" aria-pressed="${inShort(p.id)}">${inShort(p.id) ? "✓ Interested" : "I’m interested"}</button>`}</div>`).join("")
     : '<div class="empty" style="grid-column:1/-1">No players match all filters yet. Try lowering the height, points or budget.</div>';
   const sl = S.short.map((id) => S.players.find((y) => y.id === id)).filter(Boolean);
   $("#sc").textContent = sl.length; $("#scb").textContent = sl.length; $("#getPdf").disabled = !sl.length;
@@ -101,7 +110,7 @@ async function page() {
    <button class="btn btn-light back" type="button" data-back>← Back to players</button>
    <div class="hero2"><div class="photo">${pic(p)}</div>
     <div class="head"><div class="kick">Full Court <i>·</i> Player profile</div><h1>${esc(p.full_name)}</h1>
-     <div class="m">${esc([L[p.position] || p.position, p.secondary_position ? "also " + p.secondary_position : "", p.nationality, a ? a + " yrs" : ""].filter(Boolean).join(" · "))}</div>
+     <div class="m">${flag(p.nationality)}${esc([L[p.position] || p.position, p.secondary_position ? "also " + p.secondary_position : "", p.nationality, a ? a + " yrs" : ""].filter(Boolean).join(" · "))}</div>
      <div class="badges">${p.position ? `<span class="bdg b">${esc(p.position)}</span>` : ""}${avOf(p) ? `<span class="bdg b">Available ${esc(avOf(p))}</span>` : ""}${p.passport_eu ? '<span class="bdg">EU passport</span>' : ""}${p.availability ? `<span class="bdg">${esc(p.availability)}</span>` : ""}${p.league ? `<span class="bdg">${esc(p.league)}</span>` : ""}</div>
      ${asked(p.id) ? `<div class="done2">${esc(STE[stOf(r)][0])}<small style="font-weight:500">${esc(stLine(r))}</small></div>`
       : inShort(p.id) ? `<div style="display:grid;gap:8px"><div class="done2">✓ On your shortlist</div><button class="cta" type="button" data-goshort>Go to my shortlist (${S.short.length}) →</button><button class="cta2" type="button" data-short="${esc(p.id)}">Remove from shortlist</button></div>`
@@ -112,9 +121,10 @@ async function page() {
    ${p.bio ? `<section class="box"><h2>About</h2><p style="margin:0;white-space:pre-line">${esc(p.bio)}</p></section>` : ""}
    <div class="cols">
     <section class="box"><h2>Measurements</h2><dl class="dl">${row("Height", hgt(p.height_cm))}${row("Wingspan", hgt(p.wingspan_cm))}${row("Weight", num(p.weight_kg) ? p.weight_kg + " kg" : "")}${row("Age", a)}</dl></section>
-    <section class="box"><h2>Basketball</h2><dl class="dl">${row("Current team", p.current_club)}${row("League", p.league)}${row("Country", p.club_country)}${row("Second position", p.secondary_position ? L[p.secondary_position] || p.secondary_position : "")}</dl></section>
+    <section class="box"><h2>Basketball</h2><dl class="dl">${row("Current team", p.current_club ? p.current_club + (p.league ? ` (${p.league})` : "") : "")}${row("Country", p.club_country)}${row("Second position", p.secondary_position ? L[p.secondary_position] || p.secondary_position : "")}</dl></section>
     <section class="box"><h2>Status</h2><dl class="dl">${row("Passport", p.passport_eu ? "EU passport" : p.passport_eu === false ? "Non-EU" : "")}${row("Nationality", [p.nationality, p.second_nationality].filter(Boolean).join(" / "))}${row("Availability", p.availability)}${row("Available from", avOf(p))}${row("Contract until", p.contract_end ? fmtDate(p.contract_end) : "")}</dl></section>
    </div>
+   ${pastTeams(p)}
    ${p.career ? `<section class="box"><h2>Career</h2><p style="margin:0;white-space:pre-line">${esc(p.career)}</p></section>` : ""}
    <section class="box"><h2>Video</h2>
     ${vids.length ? `<div style="display:grid;gap:8px">${vids.map((v, i) => v.kind === "upload" ? (ups[i] ? `<video controls preload="metadata" src="${esc(ups[i])}"></video>` : "")
