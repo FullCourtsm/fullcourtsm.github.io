@@ -5,7 +5,7 @@ const API = "https://ryunpcdbcnylsmjtytib.supabase.co/rest/v1/rpc/public_signing
 const KEY = "sb_publishable_HUwuQ-vKXCbMrtaWo9pooQ_GSH86L9u";
 const PHOTOS = {
   "Tyson Oghene": "img/hero/tyson-oghene.webp?v=2", "Javion May": "img/hero/javion-may.webp?v=2",
-  "Brandon Adelman": "img/hero/brandon-alderman.webp?v=2", "Jalen Jordan": "img/hero/jalen-jordan.webp?v=3",
+  "Brandon Adelman": "img/signings/brandon-adelman.webp?v=1", "Jalen Jordan": "img/hero/jalen-jordan.webp?v=3",
   "Agostinho Alberto": "img/hero/agostinho-alberto.webp?v=2", "Xavier Griffith": "img/tiles/xavier-griffith.webp?v=4",
   "Ernesto Fortes": "img/tiles/ernesto-fortes.webp?v=4", "Elves Mavunda": "img/tiles/elves-mavunda.webp?v=2",
   "Afonso Guedes": "img/signings/afonso-guedes.webp?v=1",
@@ -14,13 +14,12 @@ const PHOTOS = {
   "Andrii Butko": "img/signings/andrii-butko.webp?v=1",
   "Cam Clardy": "img/signings/cam-clardy.webp?v=1",
   "Cameron Walker": "img/signings/cameron-walker.webp?v=1",
-  "Carlos Sanda": "img/signings/carlos-sanda.webp?v=1",
   "Claudino Capangala": "img/signings/claudino-capangala.webp?v=1",
   "Cooper Witt": "img/signings/cooper-witt.webp?v=1",
   "Giorgi Gogua": "img/signings/giorgi-gogua.webp?v=1",
   "Gustavo Rodrigues": "img/signings/gustavo-rodrigues.webp?v=1",
   "Henry Bloomfield": "img/signings/henry-bloomfield.webp?v=1",
-  "Iaia Camará": "img/signings/iaia-camara.webp?v=1",
+  "Iaia Camará": "img/signings/iaia-camara.webp?v=2",
   "Jared Franklin": "img/signings/jared-franklin.webp?v=1",
   "Myles Thompson": "img/signings/myles-thompson.webp?v=1",
   "Paul Johnson": "img/signings/paul-johnson.webp?v=1",
@@ -45,6 +44,9 @@ const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").
     const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" });
     if (r.ok) list = await r.json();
   } catch (_) { /* leave hidden */ }
+  // players not to show in this strip
+  const HIDE = new Set(["Carlos Sanda"]);
+  if (Array.isArray(list)) list = list.filter((p) => !HIDE.has(p.full_name));
   if (!Array.isArray(list) || !list.length) return;
   // players with a photo first, the rest at the end
   const out = [...list.filter((p) => PHOTOS[p.full_name]), ...list.filter((p) => !PHOTOS[p.full_name])];
