@@ -348,7 +348,7 @@ $("#csv").onclick = () => {
 
 // ---------- Players ----------
 let photos = {}, photosAt = 0;
-const PER_PAGE = 25;
+const PER_PAGE = 15;
 let ppage = 1;
 let pview = localStorage.getItem("fc-pview") === "list" ? "list" : "cards";
 async function loadPhotos() {
