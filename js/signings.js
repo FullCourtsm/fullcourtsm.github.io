@@ -7,7 +7,7 @@ const PHOTOS = {
   "Tyson Oghene": "img/hero/tyson-oghene.webp?v=2", "Javion May": "img/hero/javion-may.webp?v=2",
   "Brandon Adelman": "img/hero/brandon-alderman.webp?v=2", "Jalen Jordan": "img/hero/jalen-jordan.webp?v=3",
   "Agostinho Alberto": "img/hero/agostinho-alberto.webp?v=2", "Xavier Griffith": "img/tiles/xavier-griffith.webp?v=4",
-  "Ernesto Fortes": "img/tiles/ernesto-fortes.webp?v=4",
+  "Ernesto Fortes": "img/tiles/ernesto-fortes.webp?v=4", "Elves Mavunda": "img/tiles/elves-mavunda.webp?v=1",
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
