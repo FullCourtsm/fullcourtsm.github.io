@@ -264,7 +264,7 @@
 .x-kick::before { content: "[ "; opacity: .5; } .x-kick::after { content: " ]"; opacity: .5; }
 .x-title { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: clamp(3.4rem, 9.4vw, 8.4rem); line-height: .88; margin: 1.2rem 0 1.5rem; color: var(--ink); }
 .x-title span { display: block; }
-.x-accent { color: var(--burnt); }
+.x-accent { color: var(--ink); }
 .x-lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: var(--ink-2); max-width: 42ch; margin: 0 0 2rem; }
 .x-ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
 .x-ghost { border: 1.5px solid var(--ink); color: var(--ink); background: transparent; }
@@ -272,9 +272,9 @@
 .x-sand { background: var(--sand); color: var(--ink); }
 .x-sand:hover { background: #fff; }
 .x-card { position: relative; height: clamp(520px, 46vw, 660px); border-radius: 28px; overflow: hidden;
-  background: radial-gradient(80% 60% at 50% 35%, color-mix(in srgb, var(--sand) 80%, #fff), color-mix(in srgb, var(--sand) 55%, #000) 62%, color-mix(in srgb, var(--sand) 25%, #000)); }
+  background: linear-gradient(180deg, #e4ece6 0%, #c9d9cf 55%, var(--burnt) 100%); }
 .x-photo { position: absolute; inset: 0; }
-.x-photo img { position: absolute; bottom: 0; left: 50%; height: 92%; max-width: none; transform: translateX(-50%); filter: grayscale(1) contrast(1.12) brightness(1.04); mix-blend-mode: multiply; opacity: 0; transition: opacity .8s var(--ease); }
+.x-photo img { position: absolute; bottom: 0; left: 50%; height: 92%; max-width: none; transform: translateX(-50%); filter: grayscale(1) contrast(1.05); opacity: 0; transition: opacity .8s var(--ease); }
 .x-photo img.on { opacity: 1; }
 .x-tag { position: absolute; z-index: 2; top: 18px; left: 18px; background: var(--ink); color: var(--sand); border-radius: 999px; padding: 6px 14px; font: 700 .75rem var(--body); letter-spacing: .12em; text-transform: uppercase; }
 .x-quote { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 18px; margin: 0; background: rgba(247, 243, 234, .95); border-radius: 18px; padding: 1.1rem 1.25rem; }
