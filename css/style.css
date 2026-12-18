@@ -364,3 +364,19 @@ legend { font-size: 1.3rem; letter-spacing: .01em; }
 .photo-prev img { width: 72px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #f3f1ec; }
 .photo-prev div { display: flex; flex-direction: column; gap: 2px; }
 .photo-prev.busy img { opacity: .3; }
+
+/* Dashboard player cards: same portrait framing as the coach view (head on the same line, never cut). */
+.pcard .ph { aspect-ratio: 4 / 5; background: #fff 50% 0% / cover no-repeat; border-bottom: 1px solid var(--line); }
+.pcard .ph:not([style]) { background: radial-gradient(circle at 50% 30%, #2a5444, var(--black)); }
+.pcard .av-pill { align-self: flex-start; margin: 0 0 .45rem; padding: 3px 10px; border-radius: 999px; background: var(--sand, #E8DCC4); color: var(--black); font: 800 .66rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
+/* Players: cards / list switch */
+.viewseg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px; background: #fff; }
+.viewseg .vbtn { all: unset; cursor: pointer; padding: .38rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+.viewseg .vbtn[aria-pressed="true"] { background: var(--black); color: #fff; }
+.viewseg .vbtn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.ptable .prow { cursor: pointer; }
+.ptable .prow:hover td { background: rgba(46, 107, 79, .06); }
+.ptable .prow:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+.ptable .prow.is-hidden { opacity: .6; }
+.ptable td { vertical-align: middle; }
+.pthumb { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff 50% 2% / 125% auto no-repeat; border: 1px solid var(--line); font: 800 .8rem var(--display); color: var(--ink-2); }

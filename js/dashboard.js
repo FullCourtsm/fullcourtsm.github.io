@@ -1,5 +1,5 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
-import { playerDetailHtml, playerCard, photoUrls } from "./player-view.js";
+import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181544";
 
 await requireRole("admin");
 $("#out").onclick = signOut;
@@ -348,6 +348,7 @@ $("#csv").onclick = () => {
 
 // ---------- Players ----------
 let photos = {}, photosAt = 0;
+let pview = localStorage.getItem("fc-pview") === "list" ? "list" : "cards";
 async function loadPhotos() {
   photosAt = Date.now();
   photos = await photoUrls(state.players);
@@ -360,6 +361,25 @@ function renderPlayers() {
   const list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
     && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis));
   $("#pcount").textContent = `${list.length} of ${state.players.length} players`;
+  const asList = pview === "list";
+  $("#plist").className = asList ? "player-list" : "player-grid";
+  if (asList) {
+    $("#plist").innerHTML = list.length ? `<div class="table-wrap"><table class="ptable">
+      <thead><tr><th></th><th>Player</th><th>Pos</th><th>Nationality</th><th class="num">Age</th><th>Height</th><th>Club · League</th><th>Availability</th><th class="num">Offers</th><th>Coaches</th></tr></thead>
+      <tbody>${list.map((p) => {
+        const n = state.offers.filter((o) => o.player_id === p.id).length, ph = photos[p.photo_path];
+        return `<tr class="prow${p.published ? "" : " is-hidden"}" data-id="${esc(p.id)}" tabindex="0">
+          <td><span class="pthumb"${ph ? ` style="background-image:url('${esc(ph)}')"` : ""}>${ph ? "" : esc(initials(p.full_name))}</span></td>
+          <td><b>${esc(p.full_name)}</b></td><td>${esc(p.position || "")}</td><td>${esc(p.nationality || "")}</td>
+          <td class="num">${p.date_of_birth ? esc(age(p.date_of_birth)) : ""}</td>
+          <td>${p.height_cm ? `${esc(cmToFeet(p.height_cm))} (${esc(p.height_cm)} cm)` : ""}</td>
+          <td>${esc([p.current_club, p.league].filter(Boolean).join(" · "))}</td>
+          <td>${p.available_from ? `Available ${esc(availableLabel(p.available_from))}` : esc(p.availability || "")}</td>
+          <td class="num">${n || ""}</td>
+          <td>${p.published ? "Visible" : '<span class="pill pill-rejected">Hidden</span>'}</td></tr>`;
+      }).join("")}</tbody></table></div>` : `<p class="empty">No players match these filters.</p>`;
+    return;
+  }
   $("#plist").innerHTML = list.length ? list.map((p) => {
     const n = state.offers.filter((o) => o.player_id === p.id).length;
     const flags = `<span class="flags">${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
@@ -369,9 +389,16 @@ function renderPlayers() {
   }).join("") : `<p class="empty">No players match these filters.</p>`;
 }
 ["#pq", "#ppos", "#pav", "#pvis"].forEach((s) => $(s).addEventListener("input", renderPlayers));
+const syncView = () => $$(".vbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === pview)));
+syncView();
+$$(".vbtn").forEach((b) => b.addEventListener("click", () => { pview = b.dataset.view; localStorage.setItem("fc-pview", pview); syncView(); renderPlayers(); }));
 $("#plist").addEventListener("click", (e) => {
-  const r = e.target.closest(".pcard");
+  const r = e.target.closest(".pcard, .prow");
   if (r) openPlayer(r.dataset.id);
+});
+$("#plist").addEventListener("keydown", (e) => {
+  const r = e.target.closest(".prow");
+  if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPlayer(r.dataset.id); }
 });
 async function openPlayer(id) {
   const p = state.players.find((x) => x.id === id);

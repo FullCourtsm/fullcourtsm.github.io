@@ -26,8 +26,9 @@ export async function photoUrls(players) {
 export function playerCard(p, photo) {
   const bg = photo ? `style="background-image:url('${esc(photo)}')"` : "";
   return `<button class="pcard" data-id="${p.id}">
-    <div class="ph" ${bg}>${photo ? "" : `<span class="initials">${esc(initials(p.full_name))}</span>`}${p.position ? `<span class="pos-tag">${esc(p.position)}</span>` : ""}${p.available_from ? `<span class="ribbon"><span>${esc(availableLabel(p.available_from))}</span></span>` : ""}</div>
+    <div class="ph" ${bg}>${photo ? "" : `<span class="initials">${esc(initials(p.full_name))}</span>`}${p.position ? `<span class="pos-tag">${esc(p.position)}</span>` : ""}</div>
     <div class="body">
+      ${p.available_from ? `<span class="av-pill">Available ${esc(availableLabel(p.available_from))}</span>` : ""}
       <h3>${esc(p.full_name)}</h3>
       <div class="meta">${[p.nationality, p.date_of_birth ? `${age(p.date_of_birth)} y/o` : "", p.height_cm ? `${p.height_cm} cm (${cmToFeet(p.height_cm)})` : ""].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="meta">${esc([p.current_club, p.league].filter(Boolean).join(" · ")) || "&nbsp;"}</div>
