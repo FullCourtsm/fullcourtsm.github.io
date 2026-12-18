@@ -539,3 +539,5 @@
 @media (max-width: 600px) { .home .sg-k { width: 280px; height: 132px; grid-template-columns: 100px 1fr; } }
 /* signings photos: whole player, head never touches the top */
 .home .sg-ph img { left: 0; bottom: 0; width: 100%; height: 92%; max-width: 100%; object-fit: contain; object-position: 50% 100%; transform: none; }
+/* passport photos: same head line for every player */
+.home .sg-ph img.pp { left: 0; top: 0; bottom: auto; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; transform: none; }
