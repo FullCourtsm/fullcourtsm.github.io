@@ -197,7 +197,10 @@
   .mk, .jgrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .pn-brand span, .pn-staff { display: none !important; }
+  .pn-staff { display: none !important; }
+  .pn-brand b { font-size: .95rem; }
+  .pn-brand small { font-size: .48rem; letter-spacing: .24em; }
+  .pn-cta { padding-left: 1rem; padding-right: 1rem; }
   .pillnav { padding-left: .45rem; }
   .pn-links { margin-left: auto; }
   .h-title { font-size: clamp(3.4rem, 17vw, 5rem); }
@@ -541,3 +544,29 @@
 .home .sg-ph img { left: 0; bottom: 0; width: 100%; height: 92%; max-width: 100%; object-fit: contain; object-position: 50% 100%; transform: none; }
 /* passport photos: same head line for every player */
 .home .sg-ph img.pp { left: 0; top: 0; bottom: auto; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; transform: none; }
+
+/* ---------- Feedback round: numbers stand out more ---------- */
+.home .x-nums b { color: var(--gold); font-size: clamp(3.2rem, 6vw, 5rem); letter-spacing: -.01em; }
+.home .x-nums span { color: rgba(247, 243, 234, .9); font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+@media (min-width: 861px) {
+  .home .x-nums b { font-size: clamp(2.8rem, min(4.6vw, 7.4vh), 4.6rem); }
+}
+@media (max-width: 860px) {
+  .home .x-nums b { font-size: clamp(3rem, 14vw, 4rem); }
+  .home .x-nums span { font-size: .72rem; letter-spacing: .12em; }
+}
+
+/* ---------- Our approach on phones and tablets: the steps one under the other ---------- */
+.b-mstrip { display: none; }
+@media (max-width: 860px) {
+  .home #approach .ptabs, .home #approach .b-tile { display: none; }
+  .home #approach .bento { display: flex; flex-direction: column; gap: 12px; }
+  .home #approach .b-panel { display: contents; }
+  .home #approach .b-panel [role="tabpanel"], .home #approach .b-panel [role="tabpanel"][hidden] {
+    display: block; animation: none; background: var(--chalk); border: 1px solid rgba(15, 46, 36, .1); border-radius: var(--r-lg); padding: 1.4rem 1.4rem 1.5rem; }
+  .home #approach .b-num { font-size: 2.6rem; }
+  .home #approach .b-panel h3 { font-size: 1.3rem; margin: .3rem 0 .5rem; }
+  .b-mstrip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .b-mstrip span { aspect-ratio: 3 / 4; border-radius: var(--r-md); overflow: hidden; background: radial-gradient(circle at 50% 30%, #2a5444, var(--ink)); display: flex; align-items: flex-end; justify-content: center; }
+  .b-mstrip img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+}

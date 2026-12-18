@@ -91,6 +91,15 @@ const HERO_PLAYERS = [
   showTiles(0, false);
   // preload the photos the tabs will show
   TILE_PLAYERS.forEach((p) => { const im = new Image(); im.src = p.photo; });
+  // Phones: the four steps are stacked one under the other, with the roster photos in a row underneath.
+  const bento = document.querySelector(".bento");
+  if (bento && !document.querySelector(".b-mstrip")) {
+    const strip = document.createElement("div");
+    strip.className = "b-mstrip";
+    strip.setAttribute("aria-hidden", "true");
+    strip.innerHTML = TILE_PLAYERS.map((p) => `<span><img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"></span>`).join("");
+    bento.after(strip);
+  }
   document.addEventListener("fc-tab", (e) => showTiles(e.detail, true));
   // Quote cards
   const g = $("vGrid");
