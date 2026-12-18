@@ -51,7 +51,7 @@ const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").
     if (r.ok) list = await r.json();
   } catch (_) { /* leave hidden */ }
   // players not to show in this strip
-  const HIDE = new Set(["Carlos Sanda"]);
+  const HIDE = new Set(["Carlos Sanda", "Quinton Hamilton"]);
   if (Array.isArray(list)) list = list.filter((p) => !HIDE.has(p.full_name));
   if (!Array.isArray(list) || !list.length) return;
   // players with a photo first, the rest at the end
