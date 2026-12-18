@@ -1,5 +1,5 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
-import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181544";
+import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181623";
 
 await requireRole("admin");
 $("#out").onclick = signOut;
@@ -515,6 +515,12 @@ function playerModal(p) {
       <div class="span-2"><label>Profile</label><textarea name="bio" rows="3">${v("bio")}</textarea></div>
       <div class="span-2"><label>Past teams <span class="opt">(one per line: season · club · league, e.g. "2024-25 · Olivais FC · Proliga")</span></label><textarea name="past_teams" rows="4">${v("past_teams")}</textarea></div>
       <div class="span-2"><label>Career / highlights</label><textarea name="career" rows="3">${v("career")}</textarea></div>
+      <div class="span-2 vslots">
+        <div class="vs-group"><div class="vs-head"><b>Highlights</b><span class="opt">YouTube, Vimeo or Hudl links</span></div><div class="vs-list" data-cat="highlights"></div>
+          <button class="btn btn-ghost btn-sm" type="button" data-add="highlights">+ Add highlights</button></div>
+        <div class="vs-group"><div class="vs-head"><b>Full games</b><span class="opt">Whole games, for coaches who want to see more</span></div><div class="vs-list" data-cat="full_game"></div>
+          <button class="btn btn-ghost btn-sm" type="button" data-add="full_game">+ Add full game</button></div>
+      </div>
       <div class="span-2"><label>Photo <span class="opt">(${p.photo_path ? "replace the current one" : "optional"})</span></label><input name="photo" type="file" accept="image/*">
         <div id="photoPrev" class="photo-prev" hidden><img alt=""><div><b>Framed automatically</b><span class="muted small">White background, head and face lined up with every other player.</span></div></div></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
@@ -522,6 +528,52 @@ function playerModal(p) {
         ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delP">Delete player</button>`}
       </div>
     </form>`, { wide: true });
+  // Video slots: highlights and full games, each with its own "+ Add" button.
+  const VLABEL = { highlights: "Highlights", full_game: "Full game" };
+  let vOrig = [];
+  const vRow = (cat, v = {}) => {
+    const row = document.createElement("div");
+    row.className = "vs-row"; if (v.id) row.dataset.id = v.id;
+    row.innerHTML = v.kind === "upload"
+      ? `<input class="vs-t" value="${esc(v.title || "")}" aria-label="Title"><span class="vs-file">Uploaded video file</span><button class="vs-x" type="button" aria-label="Remove">×</button>`
+      : `<input class="vs-t" value="${esc(v.title || "")}" placeholder="${VLABEL[cat]} title (optional)" aria-label="Title"><input class="vs-u" type="url" value="${esc(v.url || "")}" placeholder="https://www.youtube.com/watch?v=…" aria-label="Link"><button class="vs-x" type="button" aria-label="Remove">×</button>`;
+    row.querySelector(".vs-x").onclick = () => { const list = row.parentElement; row.remove(); if (!list.children.length) list.appendChild(vRow(list.dataset.cat)); };
+    return row;
+  };
+  const vList = (cat) => m.querySelector(`.vs-list[data-cat="${cat}"]`);
+  m.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => { const r = vRow(b.dataset.add); vList(b.dataset.add).appendChild(r); r.querySelector(".vs-u, .vs-t").focus(); });
+  const fillSlots = () => ["highlights", "full_game"].forEach((cat) => {
+    const list = vList(cat); list.innerHTML = "";
+    vOrig.filter((v) => (v.category || "highlights") === cat).forEach((v) => list.appendChild(vRow(cat, v)));
+    if (!list.children.length) list.appendChild(vRow(cat));
+  });
+  fillSlots();
+  if (!isNew) sb.from("player_videos").select("*").eq("player_id", p.id).order("sort").order("created_at").then(({ data }) => { vOrig = data || []; fillSlots(); });
+  const saveVideos = async (pid) => {
+    const keep = new Set(), ops = [];
+    for (const cat of ["highlights", "full_game"]) {
+      const rows = [...vList(cat).querySelectorAll(".vs-row")];
+      let n = 0;
+      for (const r of rows) {
+        const t = r.querySelector(".vs-t").value.trim(), uEl = r.querySelector(".vs-u"), u = uEl ? uEl.value.trim() : null;
+        const old = r.dataset.id && vOrig.find((v) => v.id === r.dataset.id);
+        if (uEl && !u) continue; // empty slot
+        n += 1;
+        const title = (t || (n > 1 ? `${VLABEL[cat]} ${n}` : VLABEL[cat])).slice(0, 120);
+        if (old) {
+          keep.add(old.id);
+          const ch = { title, sort: n, category: cat, ...(uEl ? { url: u } : {}) };
+          if (old.title !== ch.title || old.sort !== n || old.category !== cat || (uEl && old.url !== u)) ops.push(sb.from("player_videos").update(ch).eq("id", old.id));
+        } else ops.push(sb.from("player_videos").insert({ player_id: pid, kind: "link", category: cat, title, url: u, sort: n }));
+      }
+    }
+    const gone = vOrig.filter((v) => !keep.has(v.id)).map((v) => v.id);
+    if (gone.length) ops.push(sb.from("player_videos").delete().in("id", gone));
+    const res = await Promise.all(ops);
+    return res.find((x) => x.error)?.error || null;
+  };
+  const badLink = () => [...m.querySelectorAll(".vs-u")].find((i) => { const v = i.value.trim(); if (!v) return false; try { const u = new URL(v); return !/^https?:$/.test(u.protocol); } catch { return true; } });
+
   // Photos are framed automatically (same head line and face size for every player).
   let framed = null, framing = null;
   $("#pf", m).photo.addEventListener("change", (e) => {
@@ -543,6 +595,7 @@ function playerModal(p) {
     const num = (k) => (d[k] === "" || d[k] == null ? null : Number(d[k]));
     const txt = (k) => (d[k] || "").trim() || null;
     if (d.af_month && !d.af_year) return toast("Pick a year for the availability date.", "err");
+    const bad = badLink(); if (bad) { bad.focus(); return toast("One of the video links isn't a valid web address.", "err"); }
     const row = {
       full_name: d.full_name.trim(), position: txt("position"), secondary_position: txt("secondary_position"),
       height_cm: num("height_cm"), weight_kg: num("weight_kg"), date_of_birth: txt("date_of_birth"), gender: txt("gender"),
@@ -559,6 +612,8 @@ function playerModal(p) {
       ? await sb.from("player_salary").delete().eq("player_id", res.data.id)
       : await sb.from("player_salary").upsert({ player_id: res.data.id, band: +d.salary_band, updated_at: new Date().toISOString() }, { onConflict: "player_id" });
     if (sb_.error) { busy(btn, false); return toast("Saved, but the salary expectation failed: " + sb_.error.message, "err"); }
+    const ve = await saveVideos(res.data.id);
+    if (ve) { busy(btn, false); return toast("Saved, but the videos failed: " + ve.message, "err"); }
     const file = f.photo.files[0];
     if (file) {
       if (framing) await framing;

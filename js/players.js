@@ -126,10 +126,15 @@ async function page() {
    </div>
    ${pastTeams(p)}
    ${p.career ? `<section class="box"><h2>Career</h2><p style="margin:0;white-space:pre-line">${esc(p.career)}</p></section>` : ""}
-   <section class="box"><h2>Video</h2>
-    ${vids.length ? `<div style="display:grid;gap:8px">${vids.map((v, i) => v.kind === "upload" ? (ups[i] ? `<video controls preload="metadata" src="${esc(ups[i])}"></video>` : "")
-      : `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"><span>▶ ${esc(v.title || (vids.length > 1 ? "Highlights " + (i + 1) : "Highlights"))}</span><span>${esc(embedUrl(v.url) ? (v.url.includes("vimeo") ? "Vimeo" : "YouTube") : (() => { try { return new URL(v.url).hostname.replace(/^www\./, ""); } catch { return "Link"; } })())} ↗</span></a>`).join("")}</div>`
-      : '<div class="vid off">Highlights · available on request</div>'}</section>
+   ${["highlights", "full_game"].map((cat) => {
+      const list = vids.map((v, i) => [v, i]).filter(([v]) => (v.category || "highlights") === cat);
+      if (!list.length && cat === "full_game") return "";
+      const lab = cat === "full_game" ? "Full game" : "Highlights";
+      return `<section class="box"><h2>${cat === "full_game" ? "Full games" : "Highlights"}</h2>
+    ${list.length ? `<div style="display:grid;gap:8px">${list.map(([v, i], k) => v.kind === "upload" ? (ups[i] ? `<video controls preload="metadata" src="${esc(ups[i])}"></video>` : "")
+      : `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"><span>▶ ${esc(v.title || (list.length > 1 ? lab + " " + (k + 1) : lab))}</span><span>${esc(embedUrl(v.url) ? (v.url.includes("vimeo") ? "Vimeo" : "YouTube") : (() => { try { return new URL(v.url).hostname.replace(/^www\./, ""); } catch { return "Link"; } })())} ↗</span></a>`).join("")}</div>`
+      : '<div class="vid off">Highlights · available on request</div>'}</section>`;
+    }).join("")}
    <p class="hint">Player contacts are shared by Full Court after your request.</p></div>`;
 }
 
@@ -245,7 +250,7 @@ let photosAt = 0;
 async function refresh(quiet) {
   const [pl, vi, shl, rq, of, me] = await Promise.all([
     sb.from("players").select("*").eq("published", true),
-    sb.from("player_videos").select("*").order("created_at"),
+    sb.from("player_videos").select("*").order("sort").order("created_at"),
     sb.from("coach_shortlist").select("player_id").eq("coach_id", uid),
     sb.from("profile_requests").select("*").eq("coach_id", uid),
     PREVIEW ? { data: [] } : sb.from("offers").select("*, players(full_name, position)").order("created_at", { ascending: false }),

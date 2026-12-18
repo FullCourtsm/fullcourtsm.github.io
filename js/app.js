@@ -107,13 +107,25 @@ export function fmtDate(d) {
   return new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+// True for a YouTube video link (watch, youtu.be, shorts, live or embed).
+export function isYouTube(url) {
+  try {
+    const u = new URL(String(url).trim());
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    const h = u.hostname.replace(/^www\.|^m\./, "");
+    if (h === "youtu.be") return u.pathname.length > 1;
+    if (h !== "youtube.com") return false;
+    return !!u.searchParams.get("v") || /^\/(shorts|live|embed)\/[\w-]+/.test(u.pathname);
+  } catch { return false; }
+}
+
 // Turns a highlight link into an embeddable player when the site allows it.
 export function embedUrl(url) {
   try {
     const u = new URL(url);
     const h = u.hostname.replace(/^www\.|^m\./, "");
     if (h === "youtube.com") {
-      if (u.pathname.startsWith("/shorts/")) return `https://www.youtube.com/embed/${u.pathname.split("/")[2]}`;
+      if (/^\/(shorts|live|embed)\//.test(u.pathname)) return `https://www.youtube.com/embed/${u.pathname.split("/")[2]}`;
       const v = u.searchParams.get("v");
       if (v) return `https://www.youtube.com/embed/${v}`;
     }
@@ -151,13 +163,32 @@ export function openModal(html, { wide = false } = {}) {
   const m = document.createElement("div");
   m.className = "modal-back";
   m.innerHTML = `<div class="modal ${wide ? "modal-wide" : ""}" role="dialog" aria-modal="true"><button class="modal-x" aria-label="Close">×</button>${html}</div>`;
-  m.addEventListener("click", (e) => { if (e.target === m || e.target.classList.contains("modal-x")) closeModal(); });
+  // Only a click that starts and ends on the dark backdrop closes it (dragging out of a field does not),
+  // and anything typed in the window is never thrown away without asking.
+  let downOnBack = false;
+  m.addEventListener("mousedown", (e) => { downOnBack = e.target === m; });
+  m.addEventListener("click", (e) => {
+    if (e.target.classList.contains("modal-x") || (e.target === m && downOnBack)) askClose();
+    downOnBack = false;
+  });
+  m.addEventListener("input", () => { m.dataset.dirty = "1"; });
+  m.addEventListener("change", () => { m.dataset.dirty = "1"; });
   document.addEventListener("keydown", escClose);
   document.body.append(m);
   document.body.style.overflow = "hidden";
   return m.querySelector(".modal");
 }
-function escClose(e) { if (e.key === "Escape") closeModal(); }
+function askClose() {
+  const m = $(".modal-back");
+  if (m?.dataset.dirty && !confirm("Close without saving? Your changes will be lost.")) return;
+  closeModal();
+}
+function escClose(e) {
+  // Esc inside an open picker or field only leaves that field.
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if (e.target.matches?.("select, input[type=date], input[type=month]")) return;
+  askClose();
+}
 export function closeModal() {
   $(".modal-back")?.remove();
   document.body.style.overflow = "";

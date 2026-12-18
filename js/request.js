@@ -1,9 +1,23 @@
 import { $, callFn, formData, toast, busy, salaryOptions } from "./app.js";
 
+// A YouTube video link (watch, youtu.be, shorts, live or embed).
+const isYouTube = (url) => {
+  try {
+    const u = new URL(String(url).trim());
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    const h = u.hostname.replace(/^www\.|^m\./, "");
+    if (h === "youtu.be") return u.pathname.length > 1;
+    return h === "youtube.com" && (!!u.searchParams.get("v") || /^\/(shorts|live|embed)\/[\w-]+/.test(u.pathname));
+  } catch { return false; }
+};
+
 const form = $("#req");
 if ($("#salary_band")) { $("#salary_band").innerHTML = salaryOptions("").replace("Not set", "Prefer not to say"); await import("./measure.js"); }
+form.elements.links?.addEventListener("input", (e) => e.target.setCustomValidity(""));
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const yt = form.elements.links;
+  if (yt && yt.required) yt.setCustomValidity(yt.value.trim() && !isYouTube(yt.value) ? "Please paste a YouTube video link (youtube.com or youtu.be)." : "");
   if (!form.checkValidity()) {
     form.reportValidity();
     return;

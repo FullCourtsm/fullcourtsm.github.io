@@ -384,3 +384,15 @@ legend { font-size: 1.3rem; letter-spacing: .01em; }
 .pager[hidden] { display: none; }
 .pager .pg-num { font-weight: 600; font-size: .9rem; color: var(--ink-2); }
 .pager button[disabled] { opacity: .4; cursor: default; }
+
+/* Dashboard: video slots */
+.vslots { display: grid; gap: 1rem; background: var(--sand); padding: 1rem; border-radius: 8px; }
+.vs-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.vs-head .opt { font-size: .8rem; }
+.vs-list { display: grid; gap: .5rem; margin-bottom: .6rem; }
+.vs-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 36px; gap: .5rem; align-items: center; }
+.vs-row input { margin: 0; background: #fff; }
+.vs-file { font-size: .85rem; color: var(--ink-2); }
+.vs-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.vs-x:hover { background: var(--ink); color: var(--chalk); }
+@media (max-width: 600px) { .vs-row { grid-template-columns: 1fr 36px; } .vs-row .vs-u { grid-column: 1; } }
