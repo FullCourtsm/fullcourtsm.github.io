@@ -151,3 +151,5 @@ body:has(#demobar) .dock { bottom: 120px; }
 .pt li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid rgba(15,46,36,.1); }
 .pt li:last-child { border-bottom: 0; }
 .pt-yr { color: #6b6b6b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* flags: flat broadcast style, square corners, hairline edge */
+.flag { width: 18px; height: 12px; border-radius: 0; box-shadow: 0 0 0 1px rgba(15,46,36,.25); vertical-align: 0; margin-right: 7px; }
