@@ -153,3 +153,10 @@ body:has(#demobar) .dock { bottom: 120px; }
 .pt-yr { color: #6b6b6b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* flags: flat broadcast style, square corners, hairline edge */
 .flag { width: 18px; height: 12px; border-radius: 0; box-shadow: 0 0 0 1px rgba(15,46,36,.25); vertical-align: 0; margin-right: 7px; }
+/* card caption: availability pill sits above the name, never over the player's head */
+.copen > .cap { z-index: 2; align-self: end; display: flex; flex-direction: column; align-items: flex-start; }
+.cap .nm, .cap .sb { align-self: stretch; }
+.cap .nm { padding-bottom: 6px; }
+.cap .av { margin: 0 14px 8px; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--black); font: 800 .66rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.cap .av.eu { background: rgba(247, 243, 234, .16); color: var(--chalk); }
+@media (max-width: 700px) { .cap .nm { padding-bottom: 5px; } .cap .av { margin: 0 10px 6px; } }
