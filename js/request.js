@@ -1,4 +1,5 @@
-import { $, callFn, formData, toast, busy, salaryOptions } from "./app.js";
+import { $, callFn, formData, toast, salaryOptions } from "./app.js";
+import { progress } from "./motion.js?v=1";
 
 // A YouTube video link (watch, youtu.be, shorts, live or embed).
 const isYouTube = (url) => {
@@ -23,12 +24,13 @@ form.addEventListener("submit", async (e) => {
     return;
   }
   const btn = form.querySelector("button[type=submit]");
-  busy(btn, true, "Sending…");
+  const data = formData(form);
+  if (form.elements.whatsapp) data.whatsapp = form.elements.whatsapp.checked;
+  if ($("#salary_band") && !$('input[name="height_cm"]').value) { toast("Please add your height.", "err"); return; }
+  const pr = progress(btn, "Sending…");
   try {
-    const data = formData(form);
-    if (form.elements.whatsapp) data.whatsapp = form.elements.whatsapp.checked;
-    if ($("#salary_band") && !$('input[name="height_cm"]').value) { toast("Please add your height.", "err"); busy(btn, false); return; }
     const res = await callFn("submit-request", data);
+    await pr.done(data.kind === "coach" ? "Request sent" : "Sent");
     form.classList.add("hidden");
     const done = $("#done");
     if (res.duplicate && data.kind === "player") {
@@ -44,6 +46,6 @@ form.addEventListener("submit", async (e) => {
     done.scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
     toast(err.message, "err");
-    busy(btn, false);
+    pr.fail();
   }
 });

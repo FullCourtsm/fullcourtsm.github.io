@@ -2,6 +2,7 @@
 import { $, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, age, callFn, embedUrl, signedUrl, statsLabel, withChosenStats } from "./app.js";
 import { photoUrls, availableLabel } from "./player-view.js";
 import { flag } from "./flags.js";
+import { progress, glide, searchExpand, skCards, handoff } from "./motion.js?v=1";
 
 // ?view = "Coach view": the admin sees the portal exactly as a coach does, read-only (nothing is saved or sent).
 const PREVIEW = new URLSearchParams(location.search).has("view");
@@ -18,7 +19,7 @@ const uid = session.user.id;
 
 const L = { PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center" };
 const ORD = ["PG", "SG", "SF", "PF", "C"];
-const FDEF = { pos: "ALL", minH: 0, minP: 0, nat: "ALL", eu: "ALL", av: "ALL", bud: 0 };
+const FDEF = { q: "", pos: "ALL", minH: 0, minP: 0, nat: "ALL", eu: "ALL", av: "ALL", bud: 0 };
 // Budget filter: the server returns which players fit; the expected salary itself is never sent to coaches.
 const budgetCache = new Map();
 async function budgetIds(max) {
@@ -63,7 +64,6 @@ function filters() {
   const nats = [...new Set(pool().map((p) => p.nationality).filter(Boolean))].sort();
   const avs = [...new Set(pool().map(avKey).filter(Boolean))].sort((a, b) => (a === "now" ? -1 : b === "now" ? 1 : a < b ? -1 : 1));
   const G = [
-    ["pos", "Position", [["ALL", "All"], ...ORD.map((p) => [p, p])]],
     ["minH", "Minimum height", [[0, "Any"], [185, "185 cm · 6’1” +"], [190, "190 cm · 6’3” +"], [195, "195 cm · 6’5” +"], [200, "200 cm · 6’7” +"], [205, "205 cm · 6’9” +"], [210, "210 cm · 6’11” +"]]],
     ["minP", "Points per game", [[0, "Any"], [10, "10+"], [15, "15+"], [18, "18+"], [20, "20+"]]],
     ["nat", "Nationality", [["ALL", "Any"], ...nats.map((n) => [n, n])]],
@@ -71,12 +71,15 @@ function filters() {
     ["av", "Available from", [["ALL", "Any"], ...avs.map((v) => [v, availableLabel(v).replace(/^Available /, "")])]],
     ["bud", "Salary budget (net/month)", [[0, "Any"], [250, "Up to 250 €"], [500, "Up to 500 €"], ...[1000, 1500, 2000, 2500, 3000, 3500, 4000].map((v) => [v, `Up to ${v.toLocaleString("en-GB")} €`])]],
   ];
+  $("#posp").innerHTML = [["ALL", "All"], ...ORD.map((p) => [p, p])].map(([v, t]) => `<button type="button" data-pos="${v}" aria-pressed="${F.pos === v}" title="${v === "ALL" ? "All positions" : L[v]}">${t}</button>`).join("");
+  if ($("#cq").value !== F.q) $("#cq").value = F.q;
   $("#filters").innerHTML = G.map(([k, l, o]) => `<label class="fsel${String(F[k]) !== String(o[0][0]) ? " on" : ""}"><span class="lbl">${l}</span><select data-k="${k}" aria-label="${l}">${o.map(([v, t]) => `<option value="${esc(v)}"${String(F[k]) === String(v) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`).join("");
 }
 
 function list() {
   const F = S.F;
-  const s = pool().filter((p) => (F.pos === "ALL" || p.position === F.pos || p.secondary_position === F.pos) &&
+  const q = F.q.trim().toLowerCase();
+  const s = pool().filter((p) => (!q || [p.full_name, p.current_club, p.league, p.nationality, p.club_country].join(" ").toLowerCase().includes(q)) && (F.pos === "ALL" || p.position === F.pos || p.secondary_position === F.pos) &&
       (num(p.height_cm) || 0) >= F.minH && (num(p.ppg) || 0) >= F.minP &&
       (F.nat === "ALL" || p.nationality === F.nat) &&
       (F.eu === "ALL" || (F.eu === "EU") === (p.passport_eu === true)) &&
@@ -174,10 +177,12 @@ function confirmBox() {
   s.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
     const ph = s.querySelector("#ph").value.trim(), tm = s.querySelector("#tm").value.trim(); if (!ph) return;
-    const btn = s.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Emailing your player profiles…";
+    const btn = s.querySelector("button[type=submit]");
+    const pr = progress(btn, "Emailing your player profiles…", { eta: Math.min(8000, 2500 + 900 * sl.length) });
     let r;
     try { r = await callFn("send-profiles", { ids: sl.map((p) => p.id), phone: ph, time: tm }); }
-    catch (err) { btn.disabled = false; btn.textContent = "Try again"; ptoast(err.message || "Could not send. Try again."); return; }
+    catch (err) { pr.fail(); btn.textContent = "Try again"; ptoast(err.message || "Could not send. Try again."); return; }
+    await pr.done("Sent");
     s.remove(); await refresh(true).catch(() => {});
     const by = new Date(r.call_by + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" });
     sentBox(r.emailed ? `Check your inbox: we emailed ${sl.length === 1 ? "the player profile" : sl.length + " player profiles"} to ${r.to}.` : "Thank you. Our team will email you the player profiles shortly.", `Full Court will call you by ${by}.`);
@@ -244,7 +249,16 @@ function slOpen(on) { const b = $("#slbox"), t = $("#slbtn"); b.hidden = !on; t.
 $("#slbtn").onclick = () => slOpen($("#slbox").hidden);
 document.addEventListener("click", (e) => { const b = $("#slbox"); if (!b.hidden && !e.target.closest(".slw")) slOpen(false); }, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#slbox").hidden) { slOpen(false); $("#slbtn").focus(); } });
-$("#reset").onclick = () => { S.F = { ...FDEF }; filters(); list(); };
+$("#reset").onclick = () => { S.F = { ...FDEF }; $("#cq").value = ""; $("#cq").dispatchEvent(new Event("blur")); filters(); list(); };
+$("#posp").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pos]"); if (!b) return;
+  S.F.pos = b.dataset.pos;
+  document.querySelectorAll("#posp [data-pos]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  list();
+});
+$("#cq").addEventListener("input", () => { S.F.q = $("#cq").value; list(); });
+glide($("#posp"));
+searchExpand($("#cq"), { label: "Search players" });
 
 let photosAt = 0;
 async function refresh(quiet) {
@@ -265,6 +279,6 @@ async function refresh(quiet) {
   if (quiet) { const y = window.scrollY; if (S.open) await page(); else list(); window.scrollTo({ top: y }); } else show();
 }
 
-$("#grid").innerHTML = '<div class="empty" style="grid-column:1/-1">Loading players…</div>';
-try { await refresh(); } catch { $("#grid").innerHTML = '<div class="empty" style="grid-column:1/-1">Could not load the players. Reload the page.</div>'; }
+$("#grid").innerHTML = skCards(8, "dark");
+try { await refresh(); handoff($("#grid"), ":scope > .card"); } catch { $("#grid").innerHTML = '<div class="empty" style="grid-column:1/-1">Could not load the players. Reload the page.</div>'; }
 setInterval(() => { if (document.visibilityState === "visible" && !document.querySelector(".modal-bg, .scrim")) refresh(true).catch(() => {}); }, 60000);

@@ -160,3 +160,20 @@ body:has(#demobar) .dock { bottom: 120px; }
 .cap .av { margin: 0 14px 8px; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--black); font: 800 .66rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
 .cap .av.eu { background: rgba(247, 243, 234, .16); color: var(--chalk); }
 @media (max-width: 700px) { .cap .nm { padding-bottom: 5px; } .cap .av { margin: 0 10px 6px; } }
+
+/* Position pills + search (motion.js) */
+.ctools { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 1.2rem; }
+.posp { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(247, 243, 234, .07); border: 1px solid rgba(232, 220, 196, .22); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.posp button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 46px; height: 40px; padding: 0 14px; text-align: center; border-radius: 999px; font: 800 14px var(--display); letter-spacing: .06em; color: rgba(247, 243, 234, .78); transition: color .25s; }
+.posp button:hover { color: var(--chalk); }
+.posp button[aria-pressed="true"] { color: var(--black); }
+.posp > .mx-glide { background: var(--sand); }
+.posp button:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
+.ctools .mx-search { background: rgba(247, 243, 234, .06); border-color: rgba(232, 220, 196, .3); }
+.ctools .mx-search.open { border-color: var(--sand); }
+.ctools .mx-search .mx-sbtn, .ctools .mx-search input { color: var(--chalk); }
+.ctools .mx-search input::placeholder { color: rgba(247, 243, 234, .5); }
+.mx-skcard.dark { background: var(--black); border: 0; border-radius: var(--r); }
+.mx-skcard.dark .mx-skimg, .mx-skcard.dark i { background: #1d4a39; }
+.mx-skcard.dark .mx-skimg::after, .mx-skcard.dark i::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent); }
+@media (max-width: 600px) { .ctools .mx-search.open { width: 100%; } }

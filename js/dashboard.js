@@ -1,4 +1,5 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
+import { progress, hold, collapse, glide, searchExpand, skCards, skRows, handoff } from "./motion.js?v=1";
 import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181642";
 
 await requireRole("admin");
@@ -40,6 +41,12 @@ async function loadAll() {
   autoFrame();
 }
 loadRate();
+// PDF buttons fill up while the PDF is made, then show a check.
+async function pdfWithProgress(btn, id) {
+  const pr = progress(btn, "Creating PDF…", { eta: 3500 });
+  try { await openPlayerPdf(id); await pr.done("Downloaded", 1200); pr.reset(); }
+  catch (err) { pr.fail(); toast(err.message, "err"); }
+}
 function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); }
 
 const playerName = (id) => state.players.find((p) => p.id === id)?.full_name ?? "—";
@@ -113,7 +120,7 @@ function renderWaiting() {
 }
 $("#waiting").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.pdf) { busy(b, true, "…"); try { await openPlayerPdf(b.dataset.pdf); } catch (err) { toast(err.message, "err"); } busy(b, false); return; }
+  if (b.dataset.pdf) { await pdfWithProgress(b, b.dataset.pdf); return; }
   if (b.dataset.view) { location.hash = "players"; openPlayer(b.dataset.view); return; }
   const p = state.players.find((x) => x.id === b.dataset.publish);
   busy(b, true, "…");
@@ -143,7 +150,7 @@ function renderRequests() {
         </dl>
       </div>
       <div class="actions">
-        ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Reject</button>` : ""}
+        ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Hold to reject</button>` : ""}
         ${r.status === "approved" && r.kind === "player" && r.player_id ? `<button class="btn btn-ghost btn-sm" data-open="${r.player_id}">Open player</button>` : ""}
         ${r.status === "approved" && r.kind === "coach" ? `<button class="btn btn-ghost btn-sm" data-resend="${r.id}">Resend access email</button>` : ""}
         ${r.status === "rejected" ? `<button class="btn btn-ghost btn-sm" data-approve="${r.id}">Approve anyway</button>` : ""}
@@ -151,17 +158,22 @@ function renderRequests() {
     </div>`).join("") : `<div class="empty">No requests here.</div>`;
 }
 ["#aStatus", "#aKind"].forEach((s) => $(s).addEventListener("input", renderRequests));
+// "Hold to reject": wired after each render, the click handler below skips these buttons.
+new MutationObserver(() => $$("#requests [data-reject]").forEach((b) => hold(b, () => review(b, { id: b.dataset.reject, action: "reject" }), { doneText: "Rejected" })))
+  .observe($("#requests"), { childList: true });
 $("#requests").addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.open) { location.hash = "players"; openPlayer(b.dataset.open); return; }
-  const id = b.dataset.approve || b.dataset.reject || b.dataset.resend;
-  const r = state.requests.find((x) => x.id === id);
-  let body;
-  if (b.dataset.approve) body = { id, action: "approve" };
-  else if (b.dataset.resend) body = { id, action: "approve", resend: true };
-  else { if (!confirm(`Reject ${r.full_name}'s request?`)) return; body = { id, action: "reject" }; }
-  busy(b, true, "…");
+  if (b.dataset.reject) return; // hold to reject (see above)
+  const id = b.dataset.approve || b.dataset.resend;
+  if (!id) return;
+  await review(b, b.dataset.approve ? { id, action: "approve" } : { id, action: "approve", resend: true });
+});
+async function review(b, body) {
+  const r = state.requests.find((x) => x.id === body.id);
+  const rejecting = body.action === "reject";
+  if (!rejecting) busy(b, true, "…");
   try {
     const res = await callFn("review-request", body);
     if (res.status === "approved" && res.playerId) {
@@ -171,9 +183,10 @@ $("#requests").addEventListener("click", async (e) => {
         openModal(`<h2>Approved, but the email failed</h2><p class="muted">Send this link to ${esc(r.full_name)} yourself (it works once):</p><input readonly value="${esc(res.link)}" onclick="this.select()">`);
       } else toast(`${r.full_name} approved. Access email sent.`);
     } else toast(`${r.full_name} rejected.`);
+    if (rejecting) await collapse(b.closest(".req") || b);
     await loadAll();
-  } catch (err) { toast(err.message, "err"); busy(b, false); }
-});
+  } catch (err) { toast(err.message, "err"); if (rejecting) b.mxReset?.(); else busy(b, false); }
+}
 
 // ---------- Offers ----------
 function renderOffers() {
@@ -226,7 +239,7 @@ function offerModal(o) {
       <div class="span-2"><label>Private notes <span class="opt">(only you see these)</span></label><textarea name="admin_notes">${esc(o.admin_notes || "")}</textarea></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">${isNew ? "Add offer" : "Save changes"}</button>
-        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delOffer">Delete offer</button>`}
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delOffer">Hold to delete offer</button>`}
       </div>
     </form>`);
   $("#of", m).addEventListener("submit", async (e) => {
@@ -244,10 +257,10 @@ function offerModal(o) {
     if (res.error) { busy(btn, false); return toast(res.error.message, "err"); }
     closeModal(); toast("Offer saved."); loadAll();
   });
-  $("#delOffer", m)?.addEventListener("click", async () => {
-    if (!confirm("Delete this offer permanently?")) return;
+  const delOfferB = $("#delOffer", m);
+  if (delOfferB) hold(delOfferB, async () => {
     const { error } = await sb.from("offers").delete().eq("id", o.id);
-    if (error) return toast(error.message, "err");
+    if (error) { delOfferB.mxReset(); return toast(error.message, "err"); }
     closeModal(); toast("Offer deleted."); loadAll();
   });
 }
@@ -317,7 +330,7 @@ function txModal(t) {
       <div class="span-2"><label>Notes <span class="opt">(private)</span></label><textarea name="notes" rows="2">${esc(t.notes || "")}</textarea></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">Save</button>
-        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delTx">Delete</button>`}
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delTx">Hold to delete</button>`}
       </div>
     </form>`);
   $("#tx", m).addEventListener("submit", async (e) => {
@@ -329,10 +342,10 @@ function txModal(t) {
     if (res.error) return toast(res.error.message, "err");
     closeModal(); toast("Saved."); loadAll();
   });
-  $("#delTx", m)?.addEventListener("click", async () => {
-    if (!confirm("Delete this entry?")) return;
+  const delTxB = $("#delTx", m);
+  if (delTxB) hold(delTxB, async () => {
     const { error } = await sb.from("transactions").delete().eq("id", t.id);
-    if (error) return toast(error.message, "err");
+    if (error) { delTxB.mxReset(); return toast(error.message, "err"); }
     closeModal(); toast("Deleted."); loadAll();
   });
 }
@@ -429,7 +442,7 @@ async function openPlayer(id) {
       <button class="btn btn-sm" id="vis">${p.published ? "Hide from coaches" : "Show to coaches"}</button>
       <button class="btn btn-ghost btn-sm" id="pdfP">PDF profile</button>
     </div>`;
-  $("#pdfP", m).onclick = async (e) => { busy(e.target, true, "…"); try { await openPlayerPdf(p.id); } catch (err) { toast(err.message, "err"); } busy(e.target, false); };
+  $("#pdfP", m).onclick = (e) => pdfWithProgress(e.currentTarget, p.id);
   $("#editP", m).onclick = () => playerModal(p);
   $("#vis", m).onclick = async () => {
     const { error } = await sb.from("players").update({ published: !p.published }).eq("id", p.id);
@@ -527,7 +540,7 @@ function playerModal(p) {
         <div id="photoPrev" class="photo-prev" hidden><img alt=""><div><b>Framed automatically</b><span class="muted small">White background, head and face lined up with every other player.</span></div></div></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">Save</button>
-        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delP">Delete player</button>`}
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delP">Hold to delete player</button>`}
       </div>
     </form>`, { wide: true });
   // Video slots: highlights and full games, each with its own "+ Add" button.
@@ -630,10 +643,10 @@ function playerModal(p) {
     }
     busy(btn, false); closeModal(); toast("Player saved."); loadAll();
   });
-  $("#delP", m)?.addEventListener("click", async () => {
-    if (!confirm(`Delete ${p.full_name}? This removes the player, their videos and contacts.`)) return;
+  const delPB = $("#delP", m);
+  if (delPB) hold(delPB, async () => {
     const { error } = await sb.from("players").delete().eq("id", p.id);
-    if (error) return toast(error.message.includes("foreign key") ? "This player has offers or billing entries linked, so they can't be deleted. Hide them instead." : error.message, "err");
+    if (error) { delPB.mxReset(); return toast(error.message.includes("foreign key") ? "This player has offers or billing entries linked, so they can't be deleted. Hide them instead." : error.message, "err"); }
     closeModal(); toast("Player deleted."); loadAll();
   });
 }
@@ -667,7 +680,7 @@ function coachModal(c) {
       ${isNew ? `<p class="span-2 muted small">Adding a coach here only adds them to your list. To give them a login, they request access on the site and you approve it.</p>` : ""}
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">Save</button>
-        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delCoach">Delete</button>`}
+        ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delCoach">Hold to delete coach</button>`}
       </div>
     </form>`);
   $("#coachF", m).addEventListener("submit", async (e) => {
@@ -678,10 +691,10 @@ function coachModal(c) {
     if (res.error) return toast(res.error.message, "err");
     closeModal(); toast("Coach saved."); loadAll();
   });
-  $("#delCoach", m)?.addEventListener("click", async () => {
-    if (!confirm(`Delete ${c.full_name} from your coaches?`)) return;
+  const delCoachB = $("#delCoach", m);
+  if (delCoachB) hold(delCoachB, async () => {
     const { error } = await sb.from("coaches").delete().eq("id", c.id);
-    if (error) return toast(error.message.includes("foreign key") ? "This coach has offers linked to them, so they can't be deleted." : error.message, "err");
+    if (error) { delCoachB.mxReset(); return toast(error.message.includes("foreign key") ? "This coach has offers linked to them, so they can't be deleted." : error.message, "err"); }
     closeModal(); toast("Coach deleted."); loadAll();
   });
 }
@@ -724,5 +737,14 @@ sb.channel("dash").on("postgres_changes", { event: "*", schema: "public", table:
   .on("postgres_changes", { event: "*", schema: "public", table: "profile_requests" }, loadAll).subscribe();
 
 showTab(location.hash.slice(1));
-loadAll();
+glide($(".tabs"));
+glide($(".viewseg"));
+searchExpand($("#pq"), { label: "Search players" });
+$("#plist").className = pview === "list" ? "player-list" : "player-grid";
+$("#plist").innerHTML = pview === "list" ? skRows(8) : skCards(10);
+$("#requests").innerHTML = skRows(4);
+loadAll().then(() => {
+  handoff($("#plist"), pview === "list" ? "tbody > tr" : ":scope > *");
+  handoff($("#requests"), ":scope > *");
+});
 
