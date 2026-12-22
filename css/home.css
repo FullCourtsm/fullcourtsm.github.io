@@ -595,3 +595,10 @@
 .b-fly .b-in.fade { opacity: 0; }
 .b-fly.b-stat .b-in { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: reduce) { .bento > .b-fly, .b-fly .b-in { transition: none; } }
+
+/* WhatsApp floating button */
+.wa-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: var(--green, #2E6B4F); color: #F7F3EA; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(15,46,36,.35); transition: transform .2s; }
+.wa-fab:hover { transform: translateY(-2px); }
+.wa-fab svg { width: 30px; height: 30px; }
+.home .hf-mail svg path { fill: none; }
+@media (max-width: 760px) { .home .hf-row { padding-bottom: 72px; } }
