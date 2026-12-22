@@ -177,3 +177,6 @@ body:has(#demobar) .dock { bottom: 120px; }
 .mx-skcard.dark .mx-skimg, .mx-skcard.dark i { background: #1d4a39; }
 .mx-skcard.dark .mx-skimg::after, .mx-skcard.dark i::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent); }
 @media (max-width: 600px) { .ctools .mx-search.open { width: 100%; } }
+
+.req-link { color: #2E6B4F; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.req-link:hover { color: #0F2E24; }

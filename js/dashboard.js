@@ -128,6 +128,15 @@ $("#waiting").addEventListener("click", async (e) => {
   if (error) { busy(b, false); return toast(error.message, "err"); }
   toast(`${p.full_name} is now visible to coaches.`); loadAll();
 });
+// Turns every web address in a request's text into a link that opens in a new tab.
+function linkify(t) {
+  return String(t).split(/(\s+)/).map((w) => {
+    const m = w.match(/^((?:https?:\/\/|www\.)[^\s<>"]+?)([.,;:)]*)$/i);
+    if (!m) return esc(w);
+    const url = /^www\./i.test(m[1]) ? `https://${m[1]}` : m[1];
+    return `<a class="req-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(m[1])}</a>${esc(m[2])}`;
+  }).join("");
+}
 function renderRequests() {
   renderWaiting();
   const st = $("#aStatus").value, k = $("#aKind").value;
@@ -145,7 +154,7 @@ function renderRequests() {
           ${row("Height", r.height_cm ? `${r.height_cm} cm (${cmToFeet(r.height_cm)})` : "")}${row("Weight", r.weight_kg ? `${r.weight_kg} kg` : "")}
           ${row("Availability", r.availability)}${row("Salary expectation", r.salary_band != null ? salaryLabel(r.salary_band) : "")}
           ${row("Born", r.date_of_birth ? `${fmtDate(r.date_of_birth)} (${age(r.date_of_birth)})` : "")}
-          ${row("Role", r.title)}${row("Links", r.links)}${row("Message", r.message)}
+          ${row("Role", r.title)}${r.links ? `<dt>Links</dt><dd>${linkify(r.links)}</dd>` : ""}${row("Message", r.message)}
           ${row("Received", fmtDate(r.created_at))}
         </dl>
       </div>
