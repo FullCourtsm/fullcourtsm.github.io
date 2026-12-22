@@ -100,15 +100,25 @@
         <span class="eyebrow">Our approach</span>
         <h2 id="apTitle" class="d-title">The whole court, <span class="outline-dark">not just the next deal.</span></h2>
       </div>
-      <ol class="svc svc-mosaic" aria-label="What you get with Full Court">
-        <li class="svc-card"><div class="svc-top"><span class="svc-num">01</span><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="12" cy="50" r="5"/><circle cx="32" cy="30" r="5"/><circle cx="52" cy="12" r="5"/><path d="M16 46l12-12M36 26l12-11" stroke-dasharray="3 5"/></svg></div><h3>Career Planning</h3><p>Strategic planning of your career: development, and clear short- and long-term goals.</p></li>
-        <li class="svc-ph b-photo b-hs" aria-hidden="true"><img src="img/tiles/rodrigo-almeida.webp?v=4" alt="" loading="lazy" decoding="async"></li>
-        <li class="svc-card"><div class="svc-top"><span class="svc-num">02</span><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="4"/><path d="M32 12v40"/><circle cx="32" cy="32" r="7"/><path d="M6 24h8v16H6M58 24h-8v16h8"/></svg></div><h3>Club Placement</h3><p>We find the right opportunities and place you in clubs that fit your profile and ambitions.</p></li>
-        <li class="svc-ph b-photo b-hs svc-tall" aria-hidden="true"><img src="img/tiles/xavier-griffith.webp?v=4" alt="" loading="lazy" decoding="async"></li>
-        <li class="svc-ph b-photo b-hs" aria-hidden="true"><img src="img/tiles/brandon-adelman.webp?v=4" alt="" loading="lazy" decoding="async"></li>
-        <li class="svc-card"><div class="svc-top"><span class="svc-num">03</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 6h24l10 10v42H16z"/><path d="M40 6v10h10M23 26h20M23 34h20M23 42h10"/><path d="M36 52l14-14 4 4-14 14h-4z"/></svg></div><h3>Contract Negotiation</h3><p>Contracts, financial terms and professional conditions, negotiated for you by a FIBA-licensed agent.</p></li>
-        <li class="svc-card"><div class="svc-top"><span class="svc-num">04</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 38l52-20-8 30-16-8-8 12v-16z"/><path d="M26 44l32-26"/></svg></div><h3>On &amp; Off the Court</h3><p>Support beyond the contract: settling in, guidance and managing your career season after season.</p></li>
-      </ol>
+      <div class="ptabs" role="tablist" aria-label="How we work">
+        <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Career Planning</button>
+        <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Club Placement</button>
+        <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Contract Negotiation</button>
+        <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">On &amp; Off the Court</button>
+      </div>
+      <div class="bento">
+        <div class="b-panel">
+          <div role="tabpanel" id="p1" aria-labelledby="t1"><span class="b-num">01</span><h3>Career Planning</h3><p>Strategic planning of your career: development, and clear short- and long-term goals.</p></div>
+          <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><span class="b-num">02</span><h3>Club Placement</h3><p>We find the right opportunities and place you in clubs that fit your profile and ambitions.</p></div>
+          <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><span class="b-num">03</span><h3>Contract Negotiation</h3><p>Contracts, financial terms and professional conditions, negotiated for you by a FIBA-licensed agent.</p></div>
+          <div role="tabpanel" id="p4" aria-labelledby="t4" hidden><span class="b-num">04</span><h3>On &amp; Off the Court</h3><p>Support beyond the contract: settling in, guidance and managing your career season after season.</p></div>
+        </div>
+        <div class="b-tile" data-slot="0"></div>
+        <div class="b-tile" data-slot="1"></div>
+        <div class="b-tile b-tall" data-slot="2"></div>
+        <div class="b-tile" data-slot="3"></div>
+        <div class="b-tile" data-slot="4"></div>
+      </div>
     </div>
   </section>
 

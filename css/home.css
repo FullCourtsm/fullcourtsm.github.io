@@ -609,34 +609,3 @@
 .x-why svg { flex: none; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: var(--ink); stroke: var(--sand); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 640px) { .x-why { grid-template-columns: 1fr; gap: .45rem; margin: -.4rem 0 1.4rem; } .x-why li { padding: .55rem .7rem; } .x-why svg { width: 28px; height: 28px; padding: 6px; } }
 
-/* The whole court: four services, all visible */
-.svc { list-style: none; margin: clamp(1.8rem, 3vw, 2.6rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: none; }
-.svc-card { display: flex; flex-direction: column; gap: .7rem; min-height: 300px; padding: 1.6rem 1.5rem 1.7rem; border-radius: var(--r-lg); background: var(--sand); color: var(--ink); }
-.svc-card:nth-child(odd) { background: var(--ink); color: var(--chalk); }
-.svc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: auto; padding-bottom: 2.2rem; }
-.svc-num { font-family: var(--cond); font-weight: 800; font-size: clamp(2.6rem, 3.6vw, 3.4rem); line-height: .85; color: currentColor; opacity: .9; }
-.svc-card:nth-child(odd) .svc-num { color: var(--sand); }
-.svc-top svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-.svc-card h3 { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: clamp(1.35rem, 1.8vw, 1.65rem); line-height: 1; margin: 0; }
-.svc-card p { margin: 0; font-size: 1rem; line-height: 1.5; opacity: .85; }
-@media (max-width: 1000px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .svc { grid-template-columns: 1fr; gap: .7rem; } .svc-card { min-height: 0; padding: 1.3rem 1.25rem; } .svc-top { padding-bottom: 1rem; } .svc-top svg { width: 40px; height: 40px; } }
-
-/* Services mosaic: the four service cards between the player photos */
-.svc-mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 270px 270px; gap: 14px; }
-.svc-mosaic .svc-card { min-height: 0; padding: 1.4rem 1.4rem 1.5rem; gap: .5rem; background: var(--sand); color: var(--ink); }
-.svc-mosaic .svc-card:nth-child(odd) { background: var(--sand); color: var(--ink); }
-.svc-mosaic .svc-card .svc-num { color: var(--ink); }
-.svc-mosaic .svc-top { padding-bottom: .8rem; }
-.svc-mosaic .svc-num { font-size: 2.6rem; }
-.svc-mosaic .svc-top svg { width: 44px; height: 44px; }
-.svc-mosaic .svc-card h3 { font-size: 1.35rem; }
-.svc-mosaic .svc-card p { font-size: .95rem; line-height: 1.45; }
-.svc-ph { position: relative; overflow: hidden; border-radius: var(--r-lg); }
-.svc-tall { grid-column: 4; grid-row: 1 / span 2; }
-@media (max-width: 1100px) { .svc-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(250px, auto); } .svc-tall { grid-column: auto; grid-row: span 2; } }
-@media (max-width: 560px) {
-  .svc-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 10px; }
-  .svc-mosaic .svc-card { grid-column: 1 / -1; }
-  .svc-ph, .svc-tall { grid-column: auto; grid-row: auto; order: 5; aspect-ratio: 3 / 4; border-radius: var(--r-md); }
-}
