@@ -1,4 +1,5 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, cmToFeet, signedUrl, videoHtml, POSITIONS, safeLink, salaryOptions } from "./app.js";
+import { setPhone } from "./dial.js?v=1";
 
 const { session } = await requireRole("player");
 const uid = session.user.id;
@@ -27,7 +28,7 @@ async function load() {
     ? `<span class="pill pill-approved">Visible to coaches</span>`
     : `<span class="pill pill-pending">Under review</span> Complete your profile and save it: Full Court checks it and then makes it visible to coaches.`;
   const { data: contact } = await sb.from("player_contacts").select("phone, whatsapp").eq("player_id", uid).maybeSingle();
-  form.elements.phone.value = contact?.phone ?? "";
+  setPhone(form.elements.phone, contact?.phone ?? "");
   form.elements.whatsapp.checked = !!contact?.whatsapp;
   const { data: sal } = await sb.from("player_salary").select("band").eq("player_id", uid).maybeSingle();
   $("#salaryBand").innerHTML = salaryOptions(sal?.band ?? "");

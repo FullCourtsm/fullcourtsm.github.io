@@ -3,6 +3,7 @@ import { $, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, f
 import { photoUrls, availableLabel } from "./player-view.js";
 import { flag } from "./flags.js";
 import { progress, glide, searchExpand, skCards, handoff } from "./motion.js?v=1";
+import { enhancePhone, phoneValue } from "./dial.js?v=1";
 
 // ?view = "Coach view": the admin sees the portal exactly as a coach does, read-only (nothing is saved or sent).
 const PREVIEW = new URLSearchParams(location.search).has("view");
@@ -172,11 +173,12 @@ function confirmBox() {
    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button class="btn btn-light" type="button" data-close>Cancel</button><button class="get" type="submit">Send me the info &amp; call me (${sl.length})</button></div></form>`;
   document.body.append(s);
   s.addEventListener("click", (e) => { if (e.target === s || e.target.closest("[data-close]")) s.remove(); });
+  enhancePhone(s.querySelector("#ph"));
   const chg = s.querySelector("#chg");
   if (chg) chg.onclick = () => { s.querySelector("#known").hidden = true; s.querySelector("#more").hidden = false; s.querySelector("#ph").required = true; s.querySelector("#ph").focus(); };
   s.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
-    const ph = s.querySelector("#ph").value.trim(), tm = s.querySelector("#tm").value.trim(); if (!ph) return;
+    const ph = phoneValue(s.querySelector("#ph")), tm = s.querySelector("#tm").value.trim(); if (!ph) return;
     const btn = s.querySelector("button[type=submit]");
     const pr = progress(btn, "Emailing your player profiles…", { eta: Math.min(8000, 2500 + 900 * sl.length) });
     let r;

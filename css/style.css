@@ -490,3 +490,22 @@ label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3);
 .fc-consent div { display: flex; gap: .5rem; }
 .fc-consent button { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font: 700 .88rem var(--body, sans-serif); cursor: pointer; border: 1.5px solid rgba(232, 220, 196, .5); background: transparent; color: #F7F3EA; }
 .fc-consent button[data-v="yes"] { background: #E8DCC4; border-color: #E8DCC4; color: #0F2E24; }
+
+/* Country calling code picker beside phone fields */
+.tel-wa { position: relative; }
+.dial { position: relative; flex: none; display: flex; }
+.dial-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .55rem 0 .65rem; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--black); font: 600 .92rem var(--body); cursor: pointer; }
+.dial-btn:focus-visible { outline: none; border-color: var(--burnt); box-shadow: 0 0 0 3px rgba(46, 107, 79, .18); }
+.dial-btn img, .dial-pop img { width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); object-fit: cover; }
+.dial-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.dial-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(320px, 86vw); background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgba(15, 46, 36, .18); padding: .5rem; }
+.dial-q { width: 100%; margin-bottom: .4rem; }
+.dial-pop ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.dial-pop li { display: flex; align-items: center; gap: .6rem; padding: .55rem .6rem; border-radius: 8px; cursor: pointer; font-size: .9rem; color: var(--black); }
+.dial-pop li span { flex: 1; }
+.dial-pop li b { color: var(--ink-2); font-weight: 600; }
+.dial-pop li.hi, .dial-pop li:hover { background: #f1ece0; }
+.dial-pop li[aria-selected="true"] b { color: var(--burnt); }
+.dial-pop li.sep { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: .25rem; }
+.dial-pop li.none { color: var(--ink-2); cursor: default; }
+.tel-wa > input[type="tel"] { flex: 1 1 140px; }

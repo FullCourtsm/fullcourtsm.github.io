@@ -1,5 +1,6 @@
 import { $, callFn, formData, toast, salaryOptions } from "./app.js";
 import { progress } from "./motion.js?v=1";
+import "./dial.js?v=1";
 
 // A YouTube video link (watch, youtu.be, shorts, live or embed).
 const isYouTube = (url) => {
