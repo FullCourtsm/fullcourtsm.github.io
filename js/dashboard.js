@@ -139,11 +139,11 @@ function renderRequests() {
         <span class="${pillCls(r.kind)}">${r.kind}</span> <span class="${pillCls(r.status)}">${r.status}</span>
         <h3 style="margin:.6rem 0 0">${esc(r.full_name)}</h3>
         <dl>
-          ${row("Email", r.email)}${row("Phone", r.phone)}
+          ${row("Email", r.email)}${r.phone ? `<dt>Phone</dt><dd>${phoneHtml(r.phone, r.whatsapp)}</dd>` : ""}
           ${row(r.kind === "player" ? "Nationality" : "Country", r.country)}
           ${row("Club", r.club)}${row("League", r.league)}${row("Position", r.position)}
           ${row("Height", r.height_cm ? `${r.height_cm} cm (${cmToFeet(r.height_cm)})` : "")}${row("Weight", r.weight_kg ? `${r.weight_kg} kg` : "")}
-          ${row("Availability", r.availability)}${row("Salary expectation", r.salary_band != null ? salaryLabel(r.salary_band) : "")}${row("WhatsApp", r.whatsapp ? "Yes" : "")}
+          ${row("Availability", r.availability)}${row("Salary expectation", r.salary_band != null ? salaryLabel(r.salary_band) : "")}
           ${row("Born", r.date_of_birth ? `${fmtDate(r.date_of_birth)} (${age(r.date_of_birth)})` : "")}
           ${row("Role", r.title)}${row("Links", r.links)}${row("Message", r.message)}
           ${row("Received", fmtDate(r.created_at))}
@@ -652,12 +652,15 @@ function playerModal(p) {
 }
 
 // ---------- Coaches ----------
+// Phone with a WhatsApp chat link when the person ticked WhatsApp.
+const waHref = (p) => { const d = String(p || "").replace(/[^\d+]/g, "").replace(/^00/, "+").replace(/^\+/, ""); return d.length >= 8 ? `https://wa.me/${d}` : ""; };
+const phoneHtml = (p, wa) => !p ? "—" : `<a href="tel:${esc(p)}">${esc(p)}</a>${wa && waHref(p) ? ` <a class="wa-link" href="${waHref(p)}" target="_blank" rel="noopener" title="Open WhatsApp chat">WhatsApp</a>` : ""}`;
 function renderCoaches() {
   const q = $("#cq").value.trim().toLowerCase();
   const list = state.coaches.filter((c) => !q || [c.full_name, c.club, c.country, c.title, c.email].some((v) => (v || "").toLowerCase().includes(q)));
   $("#clist").innerHTML = list.length ? list.map((c) => `<tr class="clickable" data-coach="${c.id}">
     <td><b>${esc(c.full_name)}</b></td><td>${esc(c.title || "—")}</td><td>${esc(c.club || "—")}</td><td>${esc(c.country || "—")}</td>
-    <td>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "—"}</td><td>${esc(c.phone || "—")}</td>
+    <td>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "—"}</td><td>${phoneHtml(c.phone, c.whatsapp)}</td>
     <td class="num">${state.offers.filter((o) => o.coach_id === c.id).length}</td></tr>`).join("")
     : `<tr><td colspan="7" class="empty">${state.coaches.length ? "No coaches match." : "No coaches yet. Approve coach requests or add one."}</td></tr>`;
 }
@@ -710,7 +713,7 @@ function renderCoachReqs() {
     return `<tr>
       <td><b>${esc(c.full_name || "—")}</b><div class="muted small">${esc([c.title, c.club, c.country].filter(Boolean).join(" · "))}</div></td>
       <td><b>${esc(playerName(r.player_id))}</b></td>
-      <td>${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : "—"}<div class="muted small">${esc(r.call_time || "")}</div></td>
+      <td>${phoneHtml(r.phone, r.whatsapp)}<div class="muted small">${esc(r.call_time || "")}</div></td>
       <td${late ? ' style="color:var(--bad);font-weight:600"' : ""}>${r.call_by ? fmtDate(r.call_by) : "—"}${late ? " · late" : ""}<div class="muted small">asked ${fmtDate(r.created_at)}</div></td>
       <td class="small">${r.emailed_at ? `PDF sent ${fmtDate(r.emailed_at)}` : `<span style="color:var(--bad)">PDF not sent</span>`}</td>
       <td><select data-preq="${r.id}">${Object.entries(PREQ).map(([k, l]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></td>

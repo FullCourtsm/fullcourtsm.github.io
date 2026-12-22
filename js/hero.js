@@ -58,41 +58,45 @@ const HERO_PLAYERS = [
     ["l", "i", "p", "t", "p"],
     ["p", "p", "t", "l", "i"],
   ];
-  const fillSlot = (el, kind, k, pi) => {
+  // The five tiles are fixed grid cells; what sits on them (players, text card, icon card, logo) are cards that
+  // slide from cell to cell when the tab changes, so nothing blinks out and back in.
+  const bento = document.querySelector(".bento");
+  const mkCard = (cls, html) => { const el = document.createElement("div"); el.className = "b-tile b-fly " + cls; el.setAttribute("aria-hidden", "true"); el.innerHTML = html; bento.append(el); return el; };
+  const cards = { t: mkCard("b-stat b-text", '<div class="b-in"></div>'), i: mkCard("b-court", '<span class="b-ico-wrap b-in"></span>'), l: mkCard("b-court", '<img src="img/logo.svg" alt="">') };
+  TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard("b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
+  const setInner = (k, animate) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
-    const tall = el.classList.contains("b-tall") ? " b-tall" : "";
-    if (kind === "p") {
-      const p = TILE_PLAYERS[pi % TILE_PLAYERS.length];
-      el.className = "b-tile b-photo b-hs" + tall;
-      el.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`;
-    } else if (kind === "t" || kind === "p") {
-      el.className = "b-tile b-stat b-text" + tall;
-      el.innerHTML = `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`;
-    } else if (kind === "l") {
-      el.className = "b-tile b-court" + tall;
-      el.innerHTML = '<img src="img/logo.svg" alt="">';
-    } else {
-      el.className = "b-tile b-court" + tall;
-      el.innerHTML = `<span class="b-ico-wrap">${x.icon}</span>`;
+    const html = { t: `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
+    for (const id of ["t", "i"]) {
+      const inn = cards[id].querySelector(".b-in");
+      if (!animate) { inn.innerHTML = html[id]; continue; }
+      inn.classList.add("fade");
+      setTimeout(() => { inn.innerHTML = html[id]; inn.classList.remove("fade"); }, 260);
     }
   };
-  const showTiles = (k, animate) => {
-    const still = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let tabNow = -1;
+  const place = (k, animate) => {
+    const layout = LAYOUTS[k] || LAYOUTS[0], used = new Set();
     let n = 0;
-    slots.forEach((el, s) => {
-      const kind = (LAYOUTS[k] || LAYOUTS[0])[s];
-      const pi = kind === "p" ? k + n++ : 0;
-      const go = () => fillSlot(el, kind, k, pi);
-      if (still) { go(); return; }
-      el.classList.add("swap");
-      setTimeout(() => { go(); el.classList.remove("swap"); }, 280 + s * 70);
+    slots.forEach((slot, s) => {
+      const kind = layout[s], id = kind === "p" ? "p" + ((k + n++) % TILE_PLAYERS.length) : kind, el = cards[id];
+      const fresh = !el.classList.contains("on");
+      if (fresh || !animate) el.style.transition = "none";
+      Object.assign(el.style, { left: slot.offsetLeft + "px", top: slot.offsetTop + "px", width: slot.offsetWidth + "px", height: slot.offsetHeight + "px" });
+      el.classList.toggle("b-tall", slot.classList.contains("b-tall"));
+      if (fresh || !animate) { void el.offsetWidth; el.style.transition = ""; }
+      el.classList.add("on"); used.add(id);
     });
+    for (const [id, el] of Object.entries(cards)) if (!used.has(id)) el.classList.remove("on");
+    if (k !== tabNow) setInner(k, animate && tabNow >= 0);
+    tabNow = k;
   };
+  const showTiles = (k, animate) => place(k, animate && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   showTiles(0, false);
+  new ResizeObserver(() => place(tabNow < 0 ? 0 : tabNow, false)).observe(bento);
   // preload the photos the tabs will show
   TILE_PLAYERS.forEach((p) => { const im = new Image(); im.src = p.photo; });
   // Phones: the four steps are stacked one under the other, with the roster photos in a row underneath.
-  const bento = document.querySelector(".bento");
   if (bento && !document.querySelector(".b-mstrip")) {
     const strip = document.createElement("div");
     strip.className = "b-mstrip";
@@ -122,14 +126,21 @@ const HERO_PLAYERS = [
     box.classList.add("on"); imgs[i].classList.add("on"); dots[i].setAttribute("aria-current", "true");
   }
   const tick = () => { clearTimeout(timer); if (!paused && !hold && order.length > 1) timer = setTimeout(() => { show((cur + 1) % order.length); tick(); }, 7000); };
-  const setPaused = (v) => { paused = v; const b = $("hqPause"); b.classList.toggle("paused", v); b.setAttribute("aria-label", v ? "Play rotation" : "Pause rotation"); tick(); };
-  $("hqPause").onclick = () => setPaused(!paused);
-  if (order.length < 2) $("hqPause").parentElement.hidden = true;
+  if (order.length < 2) $("hqDots").parentElement.hidden = true;
   const card = document.querySelector(".x-card");
+  // Swipe left / right on the card to change player (phones).
+  let sx = null, sy = 0;
+  card.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; hold = true; tick(); }, { passive: true });
+  card.addEventListener("touchend", (e) => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; hold = false;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3 && order.length > 1) show((cur + (dx < 0 ? 1 : -1) + order.length) % order.length);
+    tick();
+  }, { passive: true });
   card.addEventListener("mouseenter", () => { hold = true; tick(); });
   card.addEventListener("mouseleave", () => { hold = false; tick(); });
   box.addEventListener("focusin", () => { hold = true; tick(); });
   box.addEventListener("focusout", () => { hold = false; tick(); });
   document.addEventListener("visibilitychange", () => { hold = document.hidden; tick(); });
-  show(0); setPaused(paused);
+  show(0); tick();
 })();

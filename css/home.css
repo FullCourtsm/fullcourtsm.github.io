@@ -575,3 +575,23 @@
 .pn-brand .wm-logo { display: block; width: 150px; height: auto; border-radius: 0; }
 .pn-brand small { margin-top: .35rem; }
 @media (max-width: 560px) { .pn-brand .wm-logo { width: 118px; } }
+
+/* Phones: the player quote card swipes, the signings strip scrolls by finger (no auto-run) */
+@media (max-width: 860px) {
+  .home .x-card { touch-action: pan-y; }
+  .home .sg-run { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; padding-bottom: 4px; }
+  .home .sg-run::-webkit-scrollbar { display: none; }
+  .home .sg-row { animation: none; padding-left: 2px; }
+  .home .sg-row .sg-dup { display: none; }
+  .home .sg-k { scroll-snap-align: start; }
+}
+
+/* Approach tiles: cards slide between the grid cells when the tab changes */
+.bento { position: relative; }
+.bento > [data-slot] { visibility: hidden; }
+.bento > .b-fly { position: absolute; z-index: 1; transition: left .7s var(--ease), top .7s var(--ease), width .7s var(--ease), height .7s var(--ease), opacity .4s ease, transform .4s ease; }
+.bento > .b-fly:not(.on) { opacity: 0; transform: scale(.92); pointer-events: none; }
+.b-fly .b-in { transition: opacity .25s ease; }
+.b-fly .b-in.fade { opacity: 0; }
+.b-fly.b-stat .b-in { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .bento > .b-fly, .b-fly .b-in { transition: none; } }

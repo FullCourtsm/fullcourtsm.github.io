@@ -467,3 +467,26 @@ tr.mx-gone > td { padding-top: 0 !important; padding-bottom: 0 !important; borde
   .mx-in, .mx-check path, .mx-hold.mx-nudge, .mx-sk i::after, .mx-skimg::after, .mx-skav::after { animation: none !important; }
   .mx-check path { stroke-dashoffset: 0; }
 }
+
+/* Phone + WhatsApp tick */
+.tel-wa { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.tel-wa > input { flex: 1 1 150px; min-width: 0; }
+label.wa { min-height: 44px; }
+label.wa { position: relative; display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: 0 .8rem; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: .85rem; cursor: pointer; white-space: nowrap; user-select: none; transition: background .2s, border-color .2s, color .2s; }
+label.wa input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+label.wa svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+label.wa .wa-ok { width: 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: width .2s; }
+label.wa:has(input:checked) { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+label.wa:has(input:checked) .wa-ok { width: 16px; }
+label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3); border-color: var(--burnt); }
+.wa-hint { display: block; margin-top: .35rem; font-size: .78rem; color: var(--ink-2); }
+@media (max-width: 380px) { label.wa span { display: none; } }
+.wa-link { display: inline-block; margin-left: .3rem; padding: .05rem .45rem; border-radius: 999px; background: #1f9d55; color: #fff !important; font-size: .72rem; font-weight: 700; text-decoration: none !important; vertical-align: 1px; }
+
+/* Cookie choice (Google Analytics) */
+.fc-consent { position: fixed; z-index: 9999; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1rem 1.1rem; border-radius: 16px; background: #0F2E24; color: #F7F3EA; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); font: 500 .9rem/1.45 var(--body, sans-serif); }
+.fc-consent p { margin: 0; flex: 1 1 280px; }
+.fc-consent a { color: #E8DCC4; }
+.fc-consent div { display: flex; gap: .5rem; }
+.fc-consent button { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font: 700 .88rem var(--body, sans-serif); cursor: pointer; border: 1.5px solid rgba(232, 220, 196, .5); background: transparent; color: #F7F3EA; }
+.fc-consent button[data-v="yes"] { background: #E8DCC4; border-color: #E8DCC4; color: #0F2E24; }

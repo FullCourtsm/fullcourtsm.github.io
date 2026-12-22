@@ -166,7 +166,7 @@ function confirmBox() {
    ${tel ? `<div id="known" style="display:grid;gap:4px;font-size:15px">${email ? `<div>We'll email the profiles to <b>${esc(email)}</b></div>` : ""}<div>and call you on <b>${esc(tel)}</b> within 1–2 business days.</div>
      <button type="button" class="linkbtn" id="chg">Use another number or add a time to call</button></div>` : ""}
    <div id="more" style="display:grid;gap:12px" ${tel ? "hidden" : ""}>
-     <label>Best phone number to reach you<input id="ph" type="tel" ${tel ? "" : "required"} placeholder="+351 900 000 000" value="${esc(tel)}"></label>
+     <div><label for="ph">Best phone number to reach you</label><div class="tel-wa"><input id="ph" type="tel" ${tel ? "" : "required"} placeholder="+351 900 000 000" value="${esc(tel)}"><label class="wa" title="This number has WhatsApp"><input type="checkbox" id="wa" ${S.coach?.whatsapp ? "checked" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 17l-1.4 4.8 4.9-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg><span>WhatsApp</span><svg class="wa-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></label></div></div>
      <label>Best time to call (optional)<input id="tm" type="text" placeholder="e.g. weekdays after 3 pm"></label>
      ${tel ? "" : `<p class="hint">We email you one PDF profile per player${email ? " at " + esc(email) : ""}. Full Court calls you within 1–2 business days.</p>`}</div>
    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button class="btn btn-light" type="button" data-close>Cancel</button><button class="get" type="submit">Send me the info &amp; call me (${sl.length})</button></div></form>`;
@@ -180,7 +180,7 @@ function confirmBox() {
     const btn = s.querySelector("button[type=submit]");
     const pr = progress(btn, "Emailing your player profiles…", { eta: Math.min(8000, 2500 + 900 * sl.length) });
     let r;
-    try { r = await callFn("send-profiles", { ids: sl.map((p) => p.id), phone: ph, time: tm }); }
+    try { r = await callFn("send-profiles", { ids: sl.map((p) => p.id), phone: ph, time: tm, whatsapp: !!s.querySelector("#wa")?.checked }); }
     catch (err) { pr.fail(); btn.textContent = "Try again"; ptoast(err.message || "Could not send. Try again."); return; }
     await pr.done("Sent");
     s.remove(); await refresh(true).catch(() => {});
