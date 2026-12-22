@@ -509,3 +509,6 @@ label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3);
 .dial-pop li.sep { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: .25rem; }
 .dial-pop li.none { color: var(--ink-2); cursor: default; }
 .tel-wa > input[type="tel"] { flex: 1 1 140px; }
+
+.req-link { color: #2E6B4F; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.req-link:hover { color: #0F2E24; }
