@@ -37,8 +37,9 @@ const HERO_PLAYERS = [
   // brings in the next players and changes the text and icon to match the tab.
   const slots = [...document.querySelectorAll("[data-slot]")];
   // Roster players for these tiles (different from the quote players in the hero)
-  const TILE_PLAYERS = ["rodrigo-almeida:Rodrigo Almeida", "xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
-    .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=4`, name }; });
+  // ":full" = an action photo shown whole (not a cut-out)
+  const TILE_PLAYERS = ["rodrigo-almeida:Rodrigo Almeida", "triston-wennersten:Triston Wennersten:full", "xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
+    .map((s) => { const [f, name, kind] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=4`, name, full: kind === "full" }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
     { big: "Long game.", small: "We plan the next seasons with you, not only the next contract.",
@@ -63,7 +64,7 @@ const HERO_PLAYERS = [
   const bento = document.querySelector(".bento");
   const mkCard = (cls, html) => { const el = document.createElement("div"); el.className = "b-tile b-fly " + cls; el.setAttribute("aria-hidden", "true"); el.innerHTML = html; bento.append(el); return el; };
   const cards = { t: mkCard("b-stat b-text", '<div class="b-in"></div>'), i: mkCard("b-court", '<span class="b-ico-wrap b-in"></span>'), l: mkCard("b-court", '<img src="img/logo.svg" alt="">') };
-  TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard("b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
+  TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard(p.full ? "b-photo b-full" : "b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
   const setInner = (k, animate) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
     const html = { t: `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
@@ -101,7 +102,7 @@ const HERO_PLAYERS = [
     const strip = document.createElement("div");
     strip.className = "b-mstrip";
     strip.setAttribute("aria-hidden", "true");
-    strip.innerHTML = TILE_PLAYERS.map((p) => `<span><img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"></span>`).join("");
+    strip.innerHTML = TILE_PLAYERS.filter((p) => !p.full).slice(0, 3).map((p) => `<span><img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"></span>`).join("");
     bento.after(strip);
   }
   document.addEventListener("fc-tab", (e) => showTiles(e.detail, true));
