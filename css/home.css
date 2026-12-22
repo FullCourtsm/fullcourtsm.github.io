@@ -621,3 +621,22 @@
 .svc-card p { margin: 0; font-size: 1rem; line-height: 1.5; opacity: .85; }
 @media (max-width: 1000px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .svc { grid-template-columns: 1fr; gap: .7rem; } .svc-card { min-height: 0; padding: 1.3rem 1.25rem; } .svc-top { padding-bottom: 1rem; } .svc-top svg { width: 40px; height: 40px; } }
+
+/* Services mosaic: the four service cards between the player photos */
+.svc-mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 270px 270px; gap: 14px; }
+.svc-mosaic .svc-card { min-height: 0; padding: 1.4rem 1.4rem 1.5rem; gap: .5rem; background: var(--sand); color: var(--ink); }
+.svc-mosaic .svc-card:nth-child(odd) { background: var(--sand); color: var(--ink); }
+.svc-mosaic .svc-card .svc-num { color: var(--ink); }
+.svc-mosaic .svc-top { padding-bottom: .8rem; }
+.svc-mosaic .svc-num { font-size: 2.6rem; }
+.svc-mosaic .svc-top svg { width: 44px; height: 44px; }
+.svc-mosaic .svc-card h3 { font-size: 1.35rem; }
+.svc-mosaic .svc-card p { font-size: .95rem; line-height: 1.45; }
+.svc-ph { position: relative; overflow: hidden; border-radius: var(--r-lg); }
+.svc-tall { grid-column: 4; grid-row: 1 / span 2; }
+@media (max-width: 1100px) { .svc-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(250px, auto); } .svc-tall { grid-column: auto; grid-row: span 2; } }
+@media (max-width: 560px) {
+  .svc-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 10px; }
+  .svc-mosaic .svc-card { grid-column: 1 / -1; }
+  .svc-ph, .svc-tall { grid-column: auto; grid-row: auto; order: 5; aspect-ratio: 3 / 4; border-radius: var(--r-md); }
+}
