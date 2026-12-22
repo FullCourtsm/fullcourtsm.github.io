@@ -37,7 +37,7 @@ const HERO_PLAYERS = [
   // brings in the next players and changes the text and icon to match the tab.
   const slots = [...document.querySelectorAll("[data-slot]")];
   // Roster players for these tiles (different from the quote players in the hero)
-  const TILE_PLAYERS = ["rodrigo-almeida:Rodrigo Almeida", "xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
+  const TILE_PLAYERS = ["rodrigo-almeida:Rodrigo Almeida", "brandon-adelman:Brandon Adelman", "xavier-griffith:Xavier Griffith", "ernesto-fortes:Ernesto Fortes"]
     .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=4`, name }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
