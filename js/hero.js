@@ -61,6 +61,7 @@ const HERO_PLAYERS = [
   // The five tiles are fixed grid cells; what sits on them (players, text card, icon card, logo) are cards that
   // slide from cell to cell when the tab changes, so nothing blinks out and back in.
   const bento = document.querySelector(".bento");
+  if (bento) {
   const mkCard = (cls, html) => { const el = document.createElement("div"); el.className = "b-tile b-fly " + cls; el.setAttribute("aria-hidden", "true"); el.innerHTML = html; bento.append(el); return el; };
   const cards = { t: mkCard("b-stat b-text", '<div class="b-in"></div>'), i: mkCard("b-court", '<span class="b-ico-wrap b-in"></span>'), l: mkCard("b-court", '<img src="img/logo.svg" alt="">') };
   TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard("b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
@@ -105,6 +106,7 @@ const HERO_PLAYERS = [
     bento.after(strip);
   }
   document.addEventListener("fc-tab", (e) => showTiles(e.detail, true));
+  }
   // Quote cards
   const g = $("vGrid");
   if (g && !quoted.length) g.closest("section").hidden = true;

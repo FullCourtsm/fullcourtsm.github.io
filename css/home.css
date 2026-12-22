@@ -608,3 +608,16 @@
 .x-why li { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border: 1px solid rgba(15, 46, 36, .14); border-radius: 14px; background: rgba(255, 255, 255, .45); font-weight: 600; font-size: .92rem; line-height: 1.2; color: var(--ink); }
 .x-why svg { flex: none; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: var(--ink); stroke: var(--sand); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 640px) { .x-why { grid-template-columns: 1fr; gap: .45rem; margin: -.4rem 0 1.4rem; } .x-why li { padding: .55rem .7rem; } .x-why svg { width: 28px; height: 28px; padding: 6px; } }
+
+/* The whole court: four services, all visible */
+.svc { list-style: none; margin: clamp(1.8rem, 3vw, 2.6rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: none; }
+.svc-card { display: flex; flex-direction: column; gap: .7rem; min-height: 300px; padding: 1.6rem 1.5rem 1.7rem; border-radius: var(--r-lg); background: var(--sand); color: var(--ink); }
+.svc-card:nth-child(odd) { background: var(--ink); color: var(--chalk); }
+.svc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: auto; padding-bottom: 2.2rem; }
+.svc-num { font-family: var(--cond); font-weight: 800; font-size: clamp(2.6rem, 3.6vw, 3.4rem); line-height: .85; color: currentColor; opacity: .9; }
+.svc-card:nth-child(odd) .svc-num { color: var(--sand); }
+.svc-top svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.svc-card h3 { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: clamp(1.35rem, 1.8vw, 1.65rem); line-height: 1; margin: 0; }
+.svc-card p { margin: 0; font-size: 1rem; line-height: 1.5; opacity: .85; }
+@media (max-width: 1000px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .svc { grid-template-columns: 1fr; gap: .7rem; } .svc-card { min-height: 0; padding: 1.3rem 1.25rem; } .svc-top { padding-bottom: 1rem; } .svc-top svg { width: 40px; height: 40px; } }
