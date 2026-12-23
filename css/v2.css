@@ -1,0 +1,51 @@
+/* ===== New identity for the inner pages (same language as the homepage) =====
+   Loaded after style.css on pages with <body class="v2">. Flat ink bar, poster head, square corners, no pills. */
+.v2 { background: var(--chalk); }
+/* Header: one bar from edge to edge */
+.v2 .site-header { position: sticky; top: 0; padding: 0; background: rgba(15, 46, 36, .94); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid rgba(232, 220, 196, .12); }
+.v2 .site-header .wrap { width: auto; max-width: none; margin: 0; padding: 12px max(4vw, calc((100vw - 1640px) / 2)); min-height: 64px; background: none; border-radius: 0; box-shadow: none; }
+.v2 .brand .wm small { color: var(--sand); }
+.v2 .nav a { color: var(--chalk); font-weight: 600; }
+.v2 .nav a:hover { color: var(--chalk); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+/* Poster head */
+.v2 .page-head { width: auto; margin: 0; border-radius: 0; overflow: hidden; position: relative;
+  background: var(--black) radial-gradient(ellipse 44vw 70% at 78% 100%, rgba(46, 107, 79, .85), rgba(46, 107, 79, 0) 70%);
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.6rem, 5vw, 4.4rem); }
+.v2 .page-head::after { display: none; }
+.v2 .page-head .wrap { width: auto; max-width: none; margin: 0; padding: 0 max(4vw, calc((100vw - 1640px) / 2)); position: relative; z-index: 1; }
+.v2 .page-head .eyebrow { color: var(--sand) !important; letter-spacing: .28em; font-size: .78rem; }
+.v2 .page-head h1 { font-size: clamp(3rem, 8.4vw, 7.6rem); line-height: .9; margin: .9rem 0 1.4rem; max-width: 13ch; color: var(--chalk); }
+.v2 .page-head h1 .o { display: block; color: transparent; -webkit-text-stroke: 2px var(--sand); }
+.v2 .page-head p { color: rgba(247, 243, 234, .78); font-size: 1.08rem; max-width: 34rem; }
+.v2 .ph-photo { position: absolute; right: max(3vw, calc((100vw - 1640px) / 2)); bottom: 0; height: calc(100% - 28px); max-height: 640px; width: auto; z-index: 0; filter: grayscale(1) contrast(1.06); pointer-events: none; }
+@media (max-width: 860px) { .v2 .ph-photo { opacity: .28; right: -18%; height: 100%; } }
+/* Form: two columns, the steps on the left, the form flat on the right */
+.v2 .form-page { padding: clamp(2.6rem, 6vw, 5rem) 0 clamp(3rem, 7vw, 6rem); }
+.v2 .form-page .mid { width: auto; max-width: none; margin: 0; padding: 0 max(4vw, calc((100vw - 1640px) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.v2 .fp-side { position: sticky; top: 100px; }
+.v2 .fp-side h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); margin: 0 0 1.4rem; }
+.v2 .fp-side ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.v2 .fp-side li { counter-increment: s; display: grid; grid-template-columns: 3rem 1fr; padding: 1.1rem 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .98rem; }
+.v2 .fp-side li::before { content: "0" counter(s); font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--burnt); }
+.v2 .fp-side li b { display: block; color: var(--black); font-weight: 700; margin-bottom: .15rem; }
+@media (max-width: 900px) { .v2 .form-page .mid { grid-template-columns: 1fr; } .v2 .fp-side { position: static; } }
+.v2 .card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.v2 fieldset { margin: 0 0 2.6rem; padding-top: 1.4rem; border-top: 2px solid var(--black); }
+.v2 legend { float: left; width: 100%; font-size: 1.25rem; margin-bottom: 1.2rem; }
+.v2 legend::before { display: none; }
+.v2 fieldset > .grid { clear: both; }
+.v2 label { font-weight: 600; }
+.v2 input, .v2 select, .v2 textarea { border-radius: 4px; border: 1px solid #cfc8b6; background: #fff; min-height: 48px; transition: border-color .15s, box-shadow .15s; }
+.v2 textarea { min-height: 120px; }
+.v2 input:focus, .v2 select:focus, .v2 textarea:focus { outline: none; border-color: var(--black); box-shadow: 0 0 0 3px rgba(46, 107, 79, .18); }
+.v2 .pos-picker span { border-radius: 4px; border-width: 1px; min-width: 60px; min-height: 48px; }
+.v2 label.wa { border-radius: 4px; border-width: 1px; border-color: #cfc8b6; min-height: 48px; }
+.v2 label.wa:has(input:checked) { background: var(--black); border-color: var(--black); color: var(--chalk); }
+.v2 .btn { border-radius: 4px; font-weight: 600; }
+.v2 .btn-big, .v2 form .btn[type="submit"] { min-height: 56px; padding: 0 2rem; font-size: 1.02rem; gap: .7rem; }
+.v2 form .btn[type="submit"]::after { content: "\2192"; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) { .v2 form .btn[type="submit"]:hover { transform: none; background: var(--burnt); border-color: var(--burnt); } .v2 form .btn[type="submit"]:hover::after { transform: translateX(4px); } }
+.v2 a { text-underline-offset: 3px; }
+/* Short pages (login, set password): the card stays a plain panel with square corners */
+.v2 .narrow .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: clamp(1.6rem, 4vw, 2.6rem); }
+@media (max-width: 560px) { .v2 .grid { grid-template-columns: 1fr; } .v2 .grid > * { grid-column: auto; } .v2 .page-head h1 { font-size: 3.1rem; } }
