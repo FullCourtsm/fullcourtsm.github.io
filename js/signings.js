@@ -17,7 +17,9 @@ const PHOTOS = {
   "Claudino Capangala": "img/signings/claudino-capangala.webp?v=3",
   "Cooper Witt": "img/signings/cooper-witt.webp?v=3",
   "Elves Mavunda": "img/signings/elves-mavunda.webp?v=3",
+  "Gérson Monteiro": "img/signings/gerson-monteiro.webp?v=1",
   "Giorgi Gogua": "img/signings/giorgi-gogua.webp?v=3",
+  "Guilherme Amaral do Nascimento": "img/signings/guilherme-amaral-do-nascimento.webp?v=1",
   "Gustavo Rodrigues": "img/signings/gustavo-rodrigues.webp?v=3",
   "Henry Bloomfield": "img/signings/henry-bloomfield.webp?v=3",
   "Iaia Camará": "img/signings/iaia-camara.webp?v=4",
@@ -32,6 +34,7 @@ const PHOTOS = {
   "Rodrigo Jorge": "img/signings/rodrigo-jorge.webp?v=3",
   "Rubinho Mendes": "img/signings/rubinho-mendes.webp?v=3",
   "Tiago Pereira": "img/signings/tiago-pereira.webp?v=3",
+  "Triston Wennersten": "img/signings/triston-wennersten.webp?v=1",
   "Tyson Oghene": "img/signings/tyson-oghene.webp?v=3",
   "Vasco d'Oliveira": "img/signings/vasco-d-oliveira.webp?v=3",
   "Wagner Oliveira": "img/signings/wagner-oliveira.webp?v=3",
@@ -39,7 +42,7 @@ const PHOTOS = {
   "Zekiah Owens": "img/signings/zekiah-owens.webp?v=3",
 };
 // passport photos: all aligned to the same head line, fill the photo box
-const PASSPORT = new Set(["Afonso Guedes", "Afonso Ruas", "Amiraldo Guilherme", "Andrii Butko", "Brandon Adelman", "Cam Clardy", "Cameron Walker", "Claudino Capangala", "Cooper Witt", "Elves Mavunda", "Giorgi Gogua", "Gustavo Rodrigues", "Henry Bloomfield", "Iaia Camará", "Jalen Jordan", "Jared Franklin", "Myles Thompson", "Paul Johnson", "Pedro Silva", "Quinton Hamilton", "Rafael Oliveira", "Rodrigo Almeida", "Rodrigo Jorge", "Rubinho Mendes", "Tiago Pereira", "Tyson Oghene", "Vasco d'Oliveira", "Wagner Oliveira", "Xavier Griffith", "Zekiah Owens"]);
+const PASSPORT = new Set(["Gérson Monteiro", "Guilherme Amaral do Nascimento", "Triston Wennersten", "Afonso Guedes", "Afonso Ruas", "Amiraldo Guilherme", "Andrii Butko", "Brandon Adelman", "Cam Clardy", "Cameron Walker", "Claudino Capangala", "Cooper Witt", "Elves Mavunda", "Giorgi Gogua", "Gustavo Rodrigues", "Henry Bloomfield", "Iaia Camará", "Jalen Jordan", "Jared Franklin", "Myles Thompson", "Paul Johnson", "Pedro Silva", "Quinton Hamilton", "Rafael Oliveira", "Rodrigo Almeida", "Rodrigo Jorge", "Rubinho Mendes", "Tiago Pereira", "Tyson Oghene", "Vasco d'Oliveira", "Wagner Oliveira", "Xavier Griffith", "Zekiah Owens"]);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 (async () => {
@@ -51,7 +54,7 @@ const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").
     if (r.ok) list = await r.json();
   } catch (_) { /* leave hidden */ }
   // players not to show in this strip
-  const HIDE = new Set(["Carlos Sanda", "Quinton Hamilton"]);
+  const HIDE = new Set(["Carlos Sanda", "Quinton Hamilton", "Domingos Júnior Chantre Pereira", "Edgar Simão", "Víctor Revenga Martínez"]);
   if (Array.isArray(list)) list = list.filter((p) => !HIDE.has(p.full_name));
   if (!Array.isArray(list) || !list.length) return;
   // players with a photo first, the rest at the end
