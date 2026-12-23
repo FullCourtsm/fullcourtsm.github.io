@@ -717,3 +717,4 @@
 .home .x-hero .x-scroll { left: max(4vw, calc((100vw - 1640px) / 2)); bottom: 18px; transform: none; }
 .home .x-hero .x-scroll.gone { transform: translateY(8px); }
 @media (max-width: 860px) { .home .x-hero .x-scroll { display: none; } }
+@media (min-width: 861px) { .home .x-hero .x-quote { top: 41%; } }
