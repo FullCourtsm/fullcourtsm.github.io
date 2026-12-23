@@ -41,13 +41,13 @@ const HERO_PLAYERS = [
     .map((s) => { const [f, name] = s.split(":"); return { photo: `img/tiles/${f}.webp?v=4`, name }; });
   const ICON = (d) => `<svg class="b-ico" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
   const TAB_EXTRA = [
-    { big: "Long game.", small: "We plan the next seasons with you, not only the next contract.",
+    { n: "01", big: "Career Planning", small: "Strategic planning of your career: development, and clear short- and long-term goals.",
       icon: ICON('<circle cx="12" cy="50" r="5"/><circle cx="32" cy="30" r="5"/><circle cx="52" cy="12" r="5"/><path d="M16 46l12-12M36 26l12-11" stroke-dasharray="3 5"/>') },
-    { big: "Right fit.", small: "Players matched to the coach's system, position and budget.",
+    { n: "02", big: "Club Placement", small: "We find the right opportunities and place you in clubs that fit your profile and ambitions.",
       icon: ICON('<rect x="6" y="12" width="52" height="40" rx="4"/><path d="M32 12v40"/><circle cx="32" cy="32" r="7"/><circle cx="16" cy="24" r="3" class="f"/><circle cx="16" cy="40" r="3" class="f"/><circle cx="46" cy="22" r="3" class="f"/><circle cx="46" cy="42" r="3" class="f"/><circle cx="50" cy="32" r="3" class="f"/>') },
-    { big: "Every offer tracked.", small: "Received → Under review → Negotiating → Accepted.",
+    { n: "03", big: "Contract Negotiation", small: "Contracts, financial terms and professional conditions, negotiated for you by a FIBA-licensed agent.",
       icon: ICON('<path d="M16 6h24l10 10v42H16z"/><path d="M40 6v10h10M23 26h20M23 34h20M23 42h10"/><path d="M36 52l14-14 4 4-14 14h-4z"/>') },
-    { big: "Day one.", small: "Travel, arrival and the first weeks at the new club, planned with you.",
+    { n: "04", big: "On & Off the Court", small: "Support beyond the contract: settling in, guidance and managing your career season after season.",
       icon: ICON('<path d="M6 38l52-20-8 30-16-8-8 12v-16z"/><path d="M26 44l32-26"/>') },
   ];
   // What each tile shows per tab (tiles in order: top-left, top-middle, tall right, bottom-left, bottom-middle).
@@ -67,7 +67,7 @@ const HERO_PLAYERS = [
   TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard("b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
   const setInner = (k, animate) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
-    const html = { t: `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
+    const html = { t: `<em class="b-n">${esc(x.n)}</em><b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
     for (const id of ["t", "i"]) {
       const inn = cards[id].querySelector(".b-in");
       if (!animate) { inn.innerHTML = html[id]; continue; }
