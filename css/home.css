@@ -1038,3 +1038,29 @@
 .mp.on-ie .mp-dots .c-ie { fill: var(--sand, #E8DCC4); }
 .mp.on-ie .mp-clubs .c-ie { opacity: 1; transform: scale(1); }
 .mp.on-ie .mp-list .c-ie { color: var(--chalk, #F7F3EA); }
+/* ---------- World map v2: stats in one row, the map full width under them ---------- */
+.home #markets .mp { display: block; padding: clamp(1.5rem, 3vw, 2.5rem) 0; }
+.home #markets .mp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: clamp(1.2rem, 2.5vw, 2rem); }
+.home #markets .mp-stats > div { padding: 0 clamp(1rem, 2vw, 2rem); border-top: 0; border-left: 1px solid rgba(232,220,196,.16); }
+.home #markets .mp-stats > div:first-child { padding-left: 0; border-left: 0; }
+.home #markets .mp-stats b { font-size: clamp(2.6rem, 5vw, 4.6rem); }
+.home #markets .mp-op .mp-lb i { background: #E5482F; }
+.home #markets .mp-fig { min-height: 120px; }
+.home #markets .mp-fig svg.mp-map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 560; max-width: none; }
+.home #markets .mp-map circle { stroke: none; fill: rgba(232,220,196,.16); transition: fill .5s var(--ease, ease); }
+.home #markets .mp-map circle.pl.on { fill: var(--sand, #E8DCC4); }
+.home #markets .mp-map circle.op { fill: #E5482F; animation: mpGlow 2.4s ease-in-out infinite; }
+@keyframes mpGlow { 50% { fill: #FF7A5C; } }
+@media (prefers-reduced-motion: reduce) { .home #markets .mp-map circle.op { animation: none; } }
+.home #markets .mp-legend { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; font: 600 .78rem/1.2 var(--body, Manrope), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(247,243,234,.7); }
+.home #markets .mp-legend li { display: flex; align-items: center; gap: .55rem; }
+.home #markets .mp-legend li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sand, #E8DCC4); }
+.home #markets .mp-legend .lg-op::before { background: #E5482F; }
+@media (max-width: 860px) {
+  .home #markets .mp-stats { grid-template-columns: 1fr 1fr; gap: 1.2rem 0; }
+  .home #markets .mp-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .home #markets .mp-legend { font-size: .66rem; letter-spacing: .1em; }
+}
+/* No offers received right now: hide the red count and its legend line */
+.home #markets .mp:not(.has-op) .mp-op, .home #markets .mp:not(.has-op) .lg-op { display: none; }
+.home #markets .mp:not(.has-op) .mp-stats { grid-template-columns: repeat(3, 1fr); }
