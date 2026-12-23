@@ -1078,3 +1078,8 @@
   .home #markets .mp-fig { margin-top: 1.2rem; }
 }
 .home #markets .mp { border-top: 0; margin-top: 0; }
+/* No legend: the figures underneath explain the colours */
+@media (min-width: 861px) {
+  .home #markets .mp { grid-template-areas: "head fig" "stats stats"; align-items: end; }
+  .home #markets .mp-stats { margin-top: 1.6rem; }
+}
