@@ -2,7 +2,7 @@ import { bosman } from "./bosman.js?v=202612231110";
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
 import { placeFields, wirePlaces, placeValues } from "./places.js?v=202612231110";
 import { progress, hold, collapse, glide, searchExpand, skCards, skRows, handoff } from "./motion.js?v=1";
-import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612231110";
+import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612231239";
 
 await requireRole("admin");
 $("#out").onclick = signOut;

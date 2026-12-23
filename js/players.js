@@ -1,7 +1,7 @@
 // Coach Portal: filters, "I'm interested", shortlist, "Send me the info & call me" (PDFs by email), my requests, offers.
 import { placeFields, wirePlaces, placeValues } from "./places.js?v=202612231110";
 import { $, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, age, callFn, embedUrl, signedUrl, statsLabel, withChosenStats } from "./app.js";
-import { photoUrls, availableLabel } from "./player-view.js?v=202612231110";
+import { photoUrls, availableLabel } from "./player-view.js?v=202612231239";
 import { flag } from "./flags.js";
 import { progress, glide, searchExpand, skCards, handoff } from "./motion.js?v=1";
 import { enhancePhone, phoneValue } from "./dial.js?v=1";
