@@ -612,11 +612,12 @@
 
 /* Approach on computers: the service text sits in the sand text card; the side panel stays for screen readers only */
 @media (min-width: 861px) {
-  .home #approach .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 250px 250px; }
+  .home #approach .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 260px 260px; }
   .home #approach .b-panel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .home #approach .b-text { justify-content: flex-end; padding: 1.5rem 1.6rem 1.6rem; }
-  .home #approach .b-text .b-in { height: 100%; }
-  .home #approach .b-text .b-n { font-style: normal; font-family: var(--cond); font-weight: 800; font-size: 2.4rem; line-height: 1; color: var(--ink); opacity: .35; margin-bottom: auto; }
-  .home #approach .b-text b { font-size: clamp(1.7rem, 2.3vw, 2.3rem); line-height: 1; margin-bottom: .6rem; }
-  .home #approach .b-text span { max-width: 34ch; font-size: 1.05rem; line-height: 1.45; }
+  .home #approach .b-text { justify-content: stretch; padding: 1.6rem 1.8rem 1.7rem; }
+  .home #approach .b-text .b-in { height: 100%; display: flex; flex-direction: column; }
+  .home #approach .b-text .b-n { display: flex; align-items: baseline; gap: .35rem; font-style: normal; font-family: var(--cond); font-weight: 800; font-size: 3rem; line-height: .9; color: transparent; -webkit-text-stroke: 1.5px var(--ink); margin-bottom: auto; }
+  .home #approach .b-text .b-n::after { content: "/ 04"; font-size: .95rem; letter-spacing: .08em; -webkit-text-stroke: 0; color: var(--ink); opacity: .45; }
+  .home #approach .b-text b { font-size: clamp(1.6rem, 2.1vw, 2.15rem); line-height: 1; letter-spacing: .01em; margin: 0 0 .7rem; padding-top: .9rem; border-top: 1.5px solid rgba(15, 46, 36, .18); }
+  .home #approach .b-text span { max-width: 36ch; font-size: 1.02rem; line-height: 1.5; font-weight: 500; color: var(--ink-2); }
 }
