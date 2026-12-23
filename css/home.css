@@ -1101,3 +1101,7 @@
 .mp-tip.on { opacity: 1; transform: translate(-50%, calc(-100% - 10px)) scale(1); }
 .mp-tip .flag { width: 22px; height: 16px; border-radius: 2px; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { .mp-tip { transition: opacity .12s linear; transform: translate(-50%, calc(-100% - 10px)); } }
+/* Faster player swap in the hero: photo in about half the time, quote follows sooner */
+.home .x-poster .x-photo img { transition: opacity .55s var(--ease), transform .7s var(--ease); }
+.home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: xqSlow .7s var(--ease) .45s both; }
+@media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: none; } }
