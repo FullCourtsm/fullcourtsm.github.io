@@ -948,3 +948,20 @@
   .home .x-poster .x-ctas { margin: 0; }
 }
 @media (min-width: 861px) { .home .x-poster .x-base > .x-copy, .home .x-poster .x-base > .x-ctas { align-self: flex-start; margin-left: 0; margin-right: 0; } }
+/* Hero on computers: everything sized from the screen height too, so wide or short screens keep the same composition */
+@media (min-width: 861px) {
+  .home .x-poster { --ww: min(94vw, 165vh); --wt: 3vh; }
+  .home .x-poster .x-word { top: var(--wt); width: var(--ww); left: calc((100vw - var(--ww)) / 2); right: auto; }
+  .home .x-poster .x-photo { inset: calc(var(--wt) + var(--ww) * .15) 0 0; }
+  .home .x-poster .x-quote { top: calc(var(--wt) * 2 + var(--ww) * .225); right: calc((100vw - var(--ww)) / 2 + 1vw); width: min(330px, 21vw); }
+  .home .x-poster .x-title { font-size: min(4.6vw, 7vh, 4.6rem); }
+  .home .x-poster .x-base { bottom: clamp(2.2rem, 6vh, 4.5rem); gap: min(2rem, 3.5vh); }
+  .home .x-poster .x-base > .x-copy, .home .x-poster .x-base > .x-ctas { margin-left: calc((100vw - var(--ww)) / 2 - 3vw); }
+}
+@media (min-width: 861px) {
+  .home .x-poster .x-copy { max-width: none; }
+  .home .x-poster .x-title { white-space: nowrap; }
+  .home .x-poster .x-title .x-accent, .home .x-poster .x-title .x-ol, .home .x-poster .x-title .outline-dark { display: block; }
+  .home .x-poster .x-lead { max-width: 460px; }
+}
+@media (min-width: 861px) { .home .x-poster .x-photo img { left: calc(50% + var(--ww) * .07); } }
