@@ -67,7 +67,7 @@ const HERO_PLAYERS = [
   TILE_PLAYERS.forEach((p, j) => { cards["p" + j] = mkCard("b-photo b-hs", `<img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async">`); });
   const setInner = (k, animate) => {
     const x = TAB_EXTRA[k] || TAB_EXTRA[0];
-    const html = { t: `<em class="b-n">${esc(x.n)}</em><b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
+    const html = { t: `<b>${esc(x.big)}</b><span>${esc(x.small)}</span>`, i: x.icon };
     for (const id of ["t", "i"]) {
       const inn = cards[id].querySelector(".b-in");
       if (!animate) { inn.innerHTML = html[id]; continue; }

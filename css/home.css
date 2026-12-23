@@ -631,3 +631,27 @@
   .pick-row:hover h2, .pick-row:hover .pick-arrow { transform: none; }
   .b-photo:hover img, .home .b-hs:hover img { transform: translateX(-50%); }
 }
+
+/* ===== Redesign preview: less template, more Full Court ===== */
+.x-proof { max-width: 46ch; margin: 1.1rem 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.55; padding-left: 0; }
+.x-title { letter-spacing: -.01em; }
+.x-title .x-accent { color: var(--green); }
+.x-card, .bento > *, .pick-row, .sg-box { border-radius: 14px; }
+.x-tag { display: none; }
+.b-text .b-n { display: none; }
+.b-text b { border-top: 0; padding-top: 0; }
+/* Where our players play */
+.lg { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0; margin-top: 2.4rem; border-top: 1px solid rgba(247,243,234,.22); }
+.lg-c { padding: 1.4rem 1.6rem 1.4rem 0; }
+.lg-c + .lg-c { padding-left: 1.6rem; border-left: 1px solid rgba(247,243,234,.14); }
+.lg-c h3 { margin: 0 0 .9rem; font-family: var(--display, inherit); font-size: 1.5rem; text-transform: uppercase; color: var(--chalk); }
+.lg-c ul { list-style: none; margin: 0; padding: 0; }
+.lg-c li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid rgba(247,243,234,.1); color: rgba(247,243,234,.82); }
+.lg-c li b { font-variant-numeric: tabular-nums; color: var(--sand); font-weight: 700; }
+.lg-note { margin-top: 1rem; font-size: .85rem; color: rgba(247,243,234,.6); }
+@media (max-width: 860px) { .lg { grid-template-columns: 1fr 1fr; } .lg-c:nth-child(3) { padding-left: 0; border-left: 0; } }
+@media (max-width: 520px) { .lg { grid-template-columns: 1fr; } .lg-c + .lg-c { padding-left: 0; border-left: 0; } }
+/* Finished details */
+::selection { background: var(--green); color: var(--chalk); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.home { font-variant-numeric: tabular-nums; }
