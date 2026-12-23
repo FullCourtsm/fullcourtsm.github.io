@@ -64,12 +64,13 @@ export async function playerDetailHtml(p, { showContact = false } = {}) {
         ${fact("Wingspan", p.wingspan_cm ? `${p.wingspan_cm} cm` : "")}
         ${fact("Nationality", [p.nationality, p.second_nationality].filter(Boolean).join(" / "))}
         ${fact("EU passport", p.passport_eu == null ? "" : p.passport_eu ? "Yes" : "No")}
+        ${/^(portugal|pt)$/i.test(String(p.club_country || "").trim()) ? fact("FPB status", p.fpb_status == null ? "" : p.fpb_status ? "Yes" : "No") : ""}
         ${fact("Availability", [p.availability, availableLabel(p.available_from)].filter(Boolean).join(" · "))}
         ${showContact ? fact("Email", p.email) + fact("Phone", p.phone ? p.phone + (p.whatsapp ? " · WhatsApp" : "") : "") + fact("Salary expectation", salaryLabel(p.salary_band)) : ""}
       </div>
     </div>
   </div>
-  ${statsLine ? `<h3>Stats ${statsLabel(p) ? `<span class="muted small">${esc(statsLabel(p))}</span>` : ""}</h3><div class="statline">${statsLine}</div>${unmarked ? `<p class="hint">Not shown to coaches or in the PDF: choose Last season or Mid-season in Edit player.</p>` : ""}` : ""}
+  ${statsLine ? `<h3>Stats ${statsLabel(p) ? `<span class="muted small">${esc(statsLabel(p))}</span>` : ""}</h3><div class="statline">${statsLine}</div>${/^https:\/\//i.test(p.stats_url || "") ? `<p><a href="${esc(p.stats_url)}" target="_blank" rel="noopener">Full stats &rarr;</a></p>` : ""}${unmarked ? `<p class="hint">Not shown to coaches or in the PDF: choose Last season or Mid-season in Edit player.</p>` : ""}` : ""}
   ${p.bio ? `<h3>Profile</h3><p style="white-space:pre-line">${esc(p.bio)}</p>` : ""}
   ${p.career ? `<h3>Career</h3><p style="white-space:pre-line">${esc(p.career)}</p>` : ""}
   ${["highlights", "full_game", "practice"].map((cat) => {

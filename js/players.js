@@ -122,12 +122,12 @@ async function page() {
       : `<button class="cta" type="button" data-short="${esc(p.id)}">I’m interested</button>`}
      <button class="cta2" type="button" data-offer="${esc(p.id)}">Make an offer</button></div></div>
    <div class="tiles">${t("PPG", f1(p.ppg), 1)}${t("RPG", f1(p.rpg))}${t("APG", f1(p.apg))}${t("MPG", f1(p.mpg))}${t("Games", num(p.games) ?? "—")}${t("FG %", num(p.fg_pct) != null ? p.fg_pct + "%" : "—")}${t("3PT %", num(p.three_pct) != null ? p.three_pct + "%" : "—")}</div>
-   ${statsLabel(p) ? `<p class="hint" style="margin-top:-10px">${esc(statsLabel(p))}</p>` : ""}
+   ${statsLabel(p) || /^https:\/\//i.test(p.stats_url || "") ? `<p class="hint" style="margin-top:-10px">${esc(statsLabel(p))}${/^https:\/\//i.test(p.stats_url || "") ? `${statsLabel(p) ? " · " : ""}<a href="${esc(p.stats_url)}" target="_blank" rel="noopener">Full stats &rarr;</a>` : ""}</p>` : ""}
    ${p.bio ? `<section class="box"><h2>About</h2><p style="margin:0;white-space:pre-line">${esc(p.bio)}</p></section>` : ""}
    <div class="cols">
     <section class="box"><h2>Measurements</h2><dl class="dl">${row("Height", hgt(p.height_cm))}${row("Wingspan", hgt(p.wingspan_cm))}${row("Weight", num(p.weight_kg) ? p.weight_kg + " kg" : "")}${row("Age", a)}</dl></section>
     <section class="box"><h2>Basketball</h2><dl class="dl">${row("Current team", p.current_club ? p.current_club + (p.league ? ` (${p.league})` : "") : "")}${row("Country", p.club_country)}${row("Second position", p.secondary_position ? L[p.secondary_position] || p.secondary_position : "")}</dl></section>
-    <section class="box"><h2>Status</h2><dl class="dl">${row("Passport", p.passport_eu ? "EU passport" : p.passport_eu === false ? "Non-EU" : "")}${row("Nationality", [p.nationality, p.second_nationality].filter(Boolean).join(" / "))}${row("Availability", p.availability)}${row("Available from", avOf(p))}${row("Contract until", p.contract_end ? fmtDate(p.contract_end) : "")}</dl></section>
+    <section class="box"><h2>Status</h2><dl class="dl">${row("Passport", p.passport_eu ? "EU passport" : p.passport_eu === false ? "Non-EU" : "")}${/^(portugal|pt)$/i.test(String(p.club_country || "").trim()) ? row("FPB status", p.fpb_status == null ? "" : p.fpb_status ? "Yes" : "No") : ""}${row("Nationality", [p.nationality, p.second_nationality].filter(Boolean).join(" / "))}${row("Availability", p.availability)}${row("Available from", avOf(p))}${row("Contract until", p.contract_end ? fmtDate(p.contract_end) : "")}</dl></section>
    </div>
    ${pastTeams(p)}
    ${p.career ? `<section class="box"><h2>Career</h2><p style="margin:0;white-space:pre-line">${esc(p.career)}</p></section>` : ""}

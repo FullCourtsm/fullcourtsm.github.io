@@ -13,8 +13,21 @@ const state = { requests: [], offers: [], players: [], coaches: [], txs: [], pre
 const TABS = ["overview", "approvals", "players", "coaches", "clubs", "offers", "billing"];
 $$(".tabs button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+// Filters go back to how they started when you leave a tab.
+const FILTER_START = new Map();
+document.addEventListener("focusin", (e) => { const el = e.target; if (el.matches?.("[data-panel] .toolbar input, [data-panel] .toolbar select") && !FILTER_START.has(el)) FILTER_START.set(el, el.value); });
+let curTab = null;
+function resetFilters(t) {
+  const panel = document.querySelector(`[data-panel="${t}"]`); if (!panel) return;
+  panel.querySelectorAll(".toolbar input, .toolbar select").forEach((el) => {
+    if (!FILTER_START.has(el) || el.value === FILTER_START.get(el)) return;
+    el.value = FILTER_START.get(el); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
 function showTab(t) {
   if (!TABS.includes(t)) t = "overview";
+  if (curTab && curTab !== t) resetFilters(curTab);
+  curTab = t;
   $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t));
 }
@@ -382,6 +395,7 @@ async function loadPhotos() {
   photos = await photoUrls(state.players);
   renderPlayers();
 }
+const isPT = (c) => /^(portugal|pt)$/i.test(String(c || "").trim());
 const bosTag = (p) => { const b = bosman(p); return b ? `<span class="bos bos-${b === "Non-Bosman" ? "n" : b.toLowerCase()}">${b === "Non-Bosman" ? "Non-Bosman" : "Bosman " + b}</span>` : ""; };
 function renderPlayers() {
   // Signed photo links last 1 hour: fetch them once, then refresh before they expire.
@@ -419,7 +433,7 @@ function renderPlayers() {
   }
   $("#plist").innerHTML = list.length ? list.map((p) => {
     const n = state.offers.filter((o) => o.player_id === p.id).length;
-    const flags = `<span class="flags">${bosman(p) === "A" ? `<span class="pill pill-approved">Bosman A</span>` : ""}${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
+    const flags = `<span class="flags">${bosman(p) === "A" ? `<span class="pill pill-approved">Bosman A</span>` : ""}${isPT(p.club_country) && p.fpb_status ? `<span class="pill pill-approved">FPB</span>` : ""}${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
     return playerCard(p, photos[p.photo_path])
       .replace('<button class="pcard"', `<button class="pcard${p.published ? "" : " is-hidden"}"`)
       .replace(/(<div class="ph"[^>]*>)/, `$1${flags}`);
@@ -527,6 +541,7 @@ function playerModal(p) {
       <div><label>Gender</label><select name="gender">${opt([["M", "Men"], ["F", "Women"]], p.gender)}</select></div>
       ${inp("nationality", "Nationality")}${inp("second_nationality", "Second nationality")}
       <div><label>EU passport</label><select name="passport_eu">${opt([["true", "Yes"], ["false", "No"]], p.passport_eu)}</select></div>
+      <div data-fpb ${isPT(p.club_country) ? "" : "hidden"}><label>FPB status <span class="opt">(Portugal)</span></label><select name="fpb_status">${opt([["true", "Yes"], ["false", "No"]], p.fpb_status)}</select></div>
       <div><label>Availability</label><select name="availability">${opt(["Available now", "Available next season", "Under contract", "Open to offers"], p.availability)}</select></div>
       ${inp("current_club", "Current club")}${inp("league", "League")}${inp("club_country", "Club country")}${inp("contract_end", "Contract ends", "date")}
       <div class="span-2"><label>Salary expectation <span class="opt">(net per month · coaches never see it, they can only filter by budget)</span></label><select name="salary_band">${salaryOptions(p.salary_band ?? "")}</select></div>
@@ -537,6 +552,7 @@ function playerModal(p) {
           <label class="check"><input type="radio" name="stats_kind" value="mid" ${p.stats_kind === "mid" ? "checked" : ""}> Mid-season (this season so far)</label>
         </div>
       </div>
+      <div class="span-2"><label>Stats link <span class="opt">(FPB, Eurobasket or league page · coaches see it)</span></label><input name="stats_url" type="url" placeholder="https://…" value="${v("stats_url")}"></div>
       ${inp("stats_season", `Competition / season (e.g. "Proliga ${lastSeason()}")`)}${inp("games", "Games", "number", 'min="0"')}
       ${inp("ppg", "PPG", "number", 'step="0.1" min="0"')}${inp("rpg", "RPG", "number", 'step="0.1" min="0"')}${inp("apg", "APG", "number", 'step="0.1" min="0"')}${inp("mpg", "MPG", "number", 'step="0.1" min="0"')}
       <div class="span-2"><label>Profile</label><textarea name="bio" rows="3">${v("bio")}</textarea></div>
@@ -601,6 +617,7 @@ function playerModal(p) {
     const res = await Promise.all(ops);
     return res.find((x) => x.error)?.error || null;
   };
+  m.querySelector("[name=club_country]")?.addEventListener("input", (e) => { const r = m.querySelector("[data-fpb]"); if (r) r.hidden = !isPT(e.target.value); });
   const badLink = () => [...m.querySelectorAll(".vs-u")].find((i) => { const v = i.value.trim(); if (!v) return false; try { const u = new URL(v); return !/^https?:$/.test(u.protocol); } catch { return true; } });
 
   // Photos are framed automatically (same head line and face size for every player).
@@ -633,7 +650,10 @@ function playerModal(p) {
       current_club: txt("current_club"), league: txt("league"), club_country: txt("club_country"), contract_end: txt("contract_end"),
       stats_season: txt("stats_season"), stats_kind: d.stats_kind || null, games: num("games"), ppg: num("ppg"), rpg: num("rpg"), apg: num("apg"), mpg: num("mpg"),
       bio: txt("bio"), career: txt("career"), past_teams: txt("past_teams"),
+      fpb_status: isPT(d.club_country) && d.fpb_status !== "" && d.fpb_status != null ? d.fpb_status === "true" : null,
+      stats_url: txt("stats_url"),
     };
+    if (row.stats_url && !/^https:\/\/\S+\.\S+/i.test(row.stats_url)) { f.querySelector("[name=stats_url]").focus(); return toast("The stats link must start with https://", "err"); }
     const btn = f.querySelector("button[type=submit]"); busy(btn, true);
     const res = isNew ? await sb.from("players").insert({ ...row, published: true }).select().single() : await sb.from("players").update(row).eq("id", p.id).select().single();
     if (res.error) { busy(btn, false); return toast(res.error.message.includes("check") ? "Some values are out of range. Please check the numbers." : res.error.message, "err"); }
