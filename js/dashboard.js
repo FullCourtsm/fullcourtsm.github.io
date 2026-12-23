@@ -522,8 +522,8 @@ async function autoFrame() {
   if (done) { photosAt = 0; loadAll(); }
 }
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-function playerModal(p) {
-  const isNew = !p;
+function playerModal(p, opts = {}) {
+  const isNew = !p?.id;
   p = p || { published: true };
   const v = (k) => esc(p[k] ?? "");
   const inp = (k, label, type = "text", extra = "") => `<div><label>${label}</label><input name="${k}" type="${type}" value="${v(k)}" ${extra}></div>`;
@@ -663,7 +663,7 @@ function playerModal(p) {
     };
     if (row.stats_url && !/^https:\/\/\S+\.\S+/i.test(row.stats_url)) { f.querySelector("[name=stats_url]").focus(); return toast("The stats link must start with https://", "err"); }
     const btn = f.querySelector("button[type=submit]"); busy(btn, true);
-    const res = isNew ? await sb.from("players").insert({ ...row, published: true }).select().single() : await sb.from("players").update(row).eq("id", p.id).select().single();
+    const res = isNew ? await sb.from("players").insert({ ...row, published: !opts.hidden }).select().single() : await sb.from("players").update(row).eq("id", p.id).select().single();
     if (res.error) { busy(btn, false); return toast(res.error.message.includes("check") ? "Some values are out of range. Please check the numbers." : res.error.message, "err"); }
     const sb_ = d.salary_band === "" || d.salary_band == null
       ? await sb.from("player_salary").delete().eq("player_id", res.data.id)
@@ -683,7 +683,8 @@ function playerModal(p) {
       await sb.from("players").update({ photo_path: path }).eq("id", res.data.id);
       photosAt = 0;
     }
-    busy(btn, false); closeModal(); toast("Player saved."); loadAll();
+    if (opts.onSaved) await opts.onSaved(res.data);
+    busy(btn, false); closeModal(); toast(opts.savedMsg || "Player saved."); loadAll();
   });
   const delPB = $("#delP", m);
   if (delPB) hold(delPB, async () => {
@@ -942,6 +943,7 @@ function targetModal(t, kind) {
       <div><label>Stage</label><select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}" ${t.stage === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Priority</label><select name="priority">${[[3, "High"], [2, "Medium"], [1, "Low"]].map(([k, v]) => `<option value="${k}" ${+t.priority === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="span-2"><label>Note</label><textarea name="note" placeholder="Why this target, what is next">${esc(t.note || "")}</textarea></div>
+      ${!isNew && t.kind === "player" ? `<div class="span-2 tg-sign"><div><b>Signed with us?</b><span class="muted small">Create his player profile. He leaves the board and goes to Players, hidden from coaches until you make him visible.</span></div><button class="btn btn-orange btn-sm" type="button" id="tgSign">Sign up this player</button></div>` : ""}
       <div class="span-2 form-actions">${isNew ? "" : `<button class="btn btn-ghost" type="button" id="tgDel">Remove from board</button>`}<button class="btn btn-orange" type="submit">${isNew ? "Pin it" : "Save changes"}</button></div>
     </form>
     <datalist id="tgMk">${MARKETS.map((x) => `<option value="${x}">`).join("")}</datalist>
@@ -954,6 +956,12 @@ function targetModal(t, kind) {
     const c = state.clubs.find((x) => x.name === name.value); if (!c) return;
     const f = (n, v) => { const el = $(`[name="${n}"]`, m); if (!el.value && v) el.value = v; };
     f("market", c.country); f("detail", [c.league, c.city].filter(Boolean).join(" · "));
+  });
+  $("#tgSign", m)?.addEventListener("click", () => {
+    playerModal({ full_name: t.name }, {
+      hidden: true, savedMsg: `${t.name} is now in Players.`,
+      onSaved: async () => { const r = await sb.from("strategy_targets").delete().eq("id", t.id); if (r.error) toast("Player saved, but the card stayed on the board: " + r.error.message, "err"); },
+    });
   });
   $("#tgDel", m)?.addEventListener("click", async (e) => {
     if (!confirm(`Remove ${t.name} from the board?`)) return;

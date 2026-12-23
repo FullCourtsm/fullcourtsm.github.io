@@ -150,3 +150,5 @@
 @media (max-width: 520px) { .v2 .notes { grid-template-columns: 1fr; } }
 .v2 .st-tools select { height: 38px; padding: 0 34px 0 12px; font-size: .9rem; width: auto; }
 .v2 .st-tools .btn { white-space: nowrap; height: 38px; }
+.v2 .tg-sign { display: flex; gap: 14px; align-items: center; justify-content: space-between; background: #E8DCC4; border-radius: 8px; padding: 12px 14px; }
+.v2 .tg-sign b { display: block; color: #0F2E24; } .v2 .tg-sign .btn { white-space: nowrap; }
