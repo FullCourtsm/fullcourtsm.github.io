@@ -28,6 +28,7 @@
       <button role="tab" data-tab="clubs">Clubs</button>
       <button role="tab" data-tab="offers">Offers</button>
       <button role="tab" data-tab="billing">Billing</button>
+      <button role="tab" data-tab="strategy">Strategy</button>
     </div>
 
     <!-- Overview -->
@@ -115,6 +116,13 @@
     </section>
 
     <!-- Clubs -->
+    <!-- Strategy -->
+    <section data-panel="strategy" class="hidden">
+      <div class="st-h"><div><h2>Wish board</h2><p>Pin the players you want and the clubs you want to reach.</p></div>
+        <div class="st-tools"><select id="smk"><option value="">All markets</option></select><button class="btn btn-orange btn-sm" id="addTarget">+ Add target</button></div></div>
+      <div class="board" id="board"></div>
+    </section>
+
     <section data-panel="clubs" class="hidden">
       <div class="toolbar"><input class="grow" id="kq" placeholder="Search clubs, cities, coaches…"><select id="kc"><option value="">All countries</option></select><select id="kg"><option value="">Men &amp; women</option><option>Men</option><option>Women</option></select><button class="btn btn-orange btn-sm" id="addClub">+ Add club</button></div>
       <p class="muted small" id="kcount"></p>

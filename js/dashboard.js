@@ -7,10 +7,10 @@ import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } fro
 await requireRole("admin");
 $("#out").onclick = signOut;
 
-const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [], clubs: [], kcontacts: [] };
+const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [], clubs: [], kcontacts: [], targets: [] };
 
 // ---------- Tabs ----------
-const TABS = ["overview", "approvals", "players", "coaches", "clubs", "offers", "billing"];
+const TABS = ["overview", "approvals", "players", "coaches", "clubs", "offers", "billing", "strategy"];
 $$(".tabs button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 // Filters go back to how they started when you leave a tab.
@@ -46,7 +46,8 @@ async function loadAll() {
     sb.from("player_salary").select("*"),
     sb.from("clubs").select("*").order("name"),
     sb.from("club_contacts").select("*").order("sort"),
-  ]).then((a) => { kc = a.pop(); return a; });
+    sb.from("strategy_targets").select("*").order("priority", { ascending: false }).order("created_at"),
+  ]).then((a) => { const st = a.pop(); state.targets = st.data ?? []; if (st.error) toast(st.error.message, "err"); kc = a.pop(); return a; });
   state.preqs = pr.data ?? []; state.clubs = cl.data ?? []; state.kcontacts = kc.data ?? [];
   const contacts = new Map((pc.data ?? []).map((x) => [x.player_id, x]));
   for (const pl of p.data ?? []) Object.assign(pl, { email: contacts.get(pl.id)?.email ?? null, phone: contacts.get(pl.id)?.phone ?? null, whatsapp: !!contacts.get(pl.id)?.whatsapp });
@@ -65,7 +66,7 @@ async function pdfWithProgress(btn, id) {
   try { await openPlayerPdf(id); await pr.done("Downloaded", 1200); pr.reset(); }
   catch (err) { pr.fail(); toast(err.message, "err"); }
 }
-function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); renderClubs(); renderBell(); }
+function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); renderClubs(); renderBell(); renderBoard(); }
 
 const playerName = (id) => state.players.find((p) => p.id === id)?.full_name ?? "—";
 const offerTitle = (o) => o.player_id ? playerName(o.player_id) : `Open: ${o.position || "player"} wanted`;
@@ -896,5 +897,80 @@ function clubModal(c) {
       for (const r of rows) { const { id: rid, ...v } = r; const r4 = rid ? await sb.from("club_contacts").update(v).eq("id", rid) : await sb.from("club_contacts").insert(v); if (r4.error) throw r4.error; }
       closeModal(); toast(isNew ? "Club added." : "Club saved."); loadAll();
     } catch (err) { busy(btn, false); toast(err.message, "err"); }
+  });
+}
+
+
+// ---------- Strategy (wish board) ----------
+const STAGES = { wishlist: "Wishlist", contacted: "Contacted", talking: "Talking", won: "Won", parked: "Parked" };
+const MARKETS = ["Portugal", "Ireland", "Germany", "Ukraine", "USA"];
+const prio = (n) => `<span class="prio" role="img" aria-label="Priority ${n} of 3">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const TILT = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
+function renderBoard() {
+  const sel = $("#smk"), was = sel.value;
+  const mk = [...new Set([...MARKETS, ...state.targets.map((t) => t.market).filter(Boolean)])];
+  sel.innerHTML = `<option value="">All markets</option>` + mk.map((m) => `<option ${m === was ? "selected" : ""}>${esc(m)}</option>`).join("");
+  const list = state.targets.filter((t) => !sel.value || t.market === sel.value);
+  const pin = (t, i) => `<button type="button" class="pin ${t.kind} ${t.stage}" data-target="${t.id}" style="transform:rotate(${TILT[i % 6]}deg)">
+      <span class="pin-top"><span class="muted small">${esc(t.market || "")}</span>${prio(t.priority)}</span>
+      <b>${esc(t.name)}</b>${t.detail ? `<span class="muted small">${esc(t.detail)}</span>` : ""}
+      ${t.note ? `<span class="pin-note">${esc(t.note)}</span>` : ""}
+      <span class="stamp ${t.stage}">${STAGES[t.stage]}</span></button>`;
+  const col = (kind, title) => {
+    const l = list.filter((t) => t.kind === kind);
+    return `<div><h4>${title} <small>${l.length} pinned</small></h4><div class="notes">${l.map(pin).join("")}
+      <button type="button" class="pin pin-add" data-add="${kind}">+ Pin a ${kind}</button></div></div>`;
+  };
+  $("#board").innerHTML = col("player", "Players I want") + col("club", "Clubs to approach") +
+    `<div class="legend"><span><i class="lg-player"></i>Player</span><span><i class="lg-club"></i>Club</span><span>Red squares: priority</span></div>`;
+}
+$("#smk").addEventListener("input", renderBoard);
+$("#addTarget").onclick = () => targetModal(null, "player");
+$("#board").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-add]"); if (a) return targetModal(null, a.dataset.add);
+  const p = e.target.closest("[data-target]"); if (p) targetModal(state.targets.find((t) => t.id === p.dataset.target));
+});
+function targetModal(t, kind) {
+  const isNew = !t; t = t || { kind, stage: "wishlist", priority: 2 };
+  const m = openModal(`
+    <span class="eyebrow">Strategy</span><h2>${isNew ? "Pin a target" : esc(t.name)}</h2>
+    <form id="tgF" class="grid">
+      <div><label>Type</label><select name="kind">${["player", "club"].map((k) => `<option value="${k}" ${t.kind === k ? "selected" : ""}>${k === "player" ? "Player" : "Club"}</option>`).join("")}</select></div>
+      <div><label>Market</label><input name="market" list="tgMk" autocomplete="off" value="${esc(t.market || "")}"></div>
+      <div class="span-2"><label>Name</label><input name="name" required list="tgClubs" autocomplete="off" value="${esc(t.name || "")}"></div>
+      <div class="span-2"><label>Details</label><input name="detail" placeholder="Position, height, league, Instagram…" value="${esc(t.detail || "")}"></div>
+      <div><label>Stage</label><select name="stage">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}" ${t.stage === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>Priority</label><select name="priority">${[[3, "High"], [2, "Medium"], [1, "Low"]].map(([k, v]) => `<option value="${k}" ${+t.priority === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div class="span-2"><label>Note</label><textarea name="note" placeholder="Why this target, what is next">${esc(t.note || "")}</textarea></div>
+      <div class="span-2 form-actions">${isNew ? "" : `<button class="btn btn-ghost" type="button" id="tgDel">Remove from board</button>`}<button class="btn btn-orange" type="submit">${isNew ? "Pin it" : "Save changes"}</button></div>
+    </form>
+    <datalist id="tgMk">${MARKETS.map((x) => `<option value="${x}">`).join("")}</datalist>
+    <datalist id="tgClubs">${state.clubs.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>`);
+  const name = $('[name="name"]', m), kindSel = $('[name="kind"]', m);
+  const syncList = () => name.setAttribute("list", kindSel.value === "club" ? "tgClubs" : "");
+  kindSel.addEventListener("change", syncList); syncList();
+  name.addEventListener("change", () => {
+    if (kindSel.value !== "club") return;
+    const c = state.clubs.find((x) => x.name === name.value); if (!c) return;
+    const f = (n, v) => { const el = $(`[name="${n}"]`, m); if (!el.value && v) el.value = v; };
+    f("market", c.country); f("detail", [c.league, c.city].filter(Boolean).join(" · "));
+  });
+  $("#tgDel", m)?.addEventListener("click", async (e) => {
+    if (!confirm(`Remove ${t.name} from the board?`)) return;
+    busy(e.target, true);
+    const r = await sb.from("strategy_targets").delete().eq("id", t.id);
+    if (r.error) { busy(e.target, false); return toast(r.error.message, "err"); }
+    closeModal(); toast("Removed from the board."); loadAll();
+  });
+  $("#tgF", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = formData(e.target), btn = e.target.querySelector("button[type=submit]");
+    busy(btn, true);
+    const club = d.kind === "club" ? state.clubs.find((c) => c.name === d.name.trim()) : null;
+    const row = { kind: d.kind, name: d.name.trim(), market: d.market.trim() || null, detail: d.detail.trim() || null, stage: d.stage,
+      priority: +d.priority, note: d.note.trim() || null, club_id: club?.id ?? null, updated_at: new Date().toISOString() };
+    const r = isNew ? await sb.from("strategy_targets").insert(row) : await sb.from("strategy_targets").update(row).eq("id", t.id);
+    if (r.error) { busy(btn, false); return toast(r.error.message, "err"); }
+    closeModal(); toast(isNew ? "Pinned to the board." : "Saved."); loadAll();
   });
 }
