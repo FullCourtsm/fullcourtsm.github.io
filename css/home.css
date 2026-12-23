@@ -1066,3 +1066,15 @@
 .home #markets .mp:not(.has-op) .mp-stats { grid-template-columns: repeat(3, 1fr); }
 .home #markets .mp-map circle.op, .home #markets .mp-map circle.pl.on.op { fill: #E5482F; }
 .home #markets .mp-map circle.op { r: 2.7px; }
+/* Map beside the heading: text left, smaller map right, figures underneath */
+.home #markets .mp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "head fig" "head legend" "stats stats"; column-gap: clamp(2rem, 4vw, 4rem); row-gap: .4rem; align-items: center; padding-top: 0; }
+.home #markets .mp-head { grid-area: head; align-self: center; }
+.home #markets .mp-head .lead-dark { margin-bottom: 0; }
+.home #markets .mp-fig { grid-area: fig; align-self: end; }
+.home #markets .mp-legend { grid-area: legend; align-self: start; margin-top: .2rem; font-size: .7rem; }
+.home #markets .mp-stats { grid-area: stats; margin: clamp(2rem, 4vw, 3rem) 0 0; padding-top: clamp(1.5rem, 3vw, 2.2rem); border-top: 1px solid rgba(232,220,196,.16); }
+@media (max-width: 860px) {
+  .home #markets .mp { grid-template-columns: 1fr; grid-template-areas: "head" "fig" "legend" "stats"; }
+  .home #markets .mp-fig { margin-top: 1.2rem; }
+}
+.home #markets .mp { border-top: 0; margin-top: 0; }
