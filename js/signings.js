@@ -5,7 +5,7 @@ const API = "https://ryunpcdbcnylsmjtytib.supabase.co/rest/v1/rpc/public_signing
 const KEY = "sb_publishable_HUwuQ-vKXCbMrtaWo9pooQ_GSH86L9u";
 const PHOTOS = {
   // action photos (not passport-style), shown whole
-  "Javion May": "img/hero/javion-may.webp?v=2", "Agostinho Alberto": "img/hero/agostinho-alberto.webp?v=2",
+  "Javion May": "img/hero/javion-may.webp?v=2", "Agostinho Alberto": "img/hero/agostinho-alberto.webp?v=3",
   "Ernesto Fortes": "img/tiles/ernesto-fortes.webp?v=4",
   "Afonso Guedes": "img/signings/afonso-guedes.webp?v=3",
   "Afonso Ruas": "img/signings/afonso-ruas.webp?v=3",
