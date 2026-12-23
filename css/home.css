@@ -621,3 +621,4 @@
   .home #approach .b-text b { font-size: clamp(1.6rem, 2.1vw, 2.15rem); line-height: 1; letter-spacing: .01em; margin: 0 0 .7rem; padding-top: .9rem; border-top: 1.5px solid rgba(15, 46, 36, .18); }
   .home #approach .b-text span { max-width: 36ch; font-size: 1.02rem; line-height: 1.5; font-weight: 500; color: var(--ink-2); }
 }
+
