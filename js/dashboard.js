@@ -1,11 +1,12 @@
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
+import { placeFields, wirePlaces, placeValues } from "./places.js?v=1";
 import { progress, hold, collapse, glide, searchExpand, skCards, skRows, handoff } from "./motion.js?v=1";
 import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612181642";
 
 await requireRole("admin");
 $("#out").onclick = signOut;
 
-const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [] };
+const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [], clubs: [] };
 
 // ---------- Tabs ----------
 const TABS = ["overview", "approvals", "players", "coaches", "offers", "billing"];
@@ -19,7 +20,7 @@ function showTab(t) {
 
 // ---------- Data ----------
 async function loadAll() {
-  const [r, o, p, c, t, pc, pr, ps] = await Promise.all([
+  const [r, o, p, c, t, pc, pr, ps, cl] = await Promise.all([
     sb.from("access_requests").select("*").order("created_at", { ascending: false }),
     sb.from("offers").select("*").order("created_at", { ascending: false }),
     sb.from("players").select("*").order("full_name"),
@@ -28,8 +29,9 @@ async function loadAll() {
     sb.from("player_contacts").select("*"),
     sb.from("profile_requests").select("*").order("created_at", { ascending: false }),
     sb.from("player_salary").select("*"),
+    sb.from("clubs").select("*").order("name"),
   ]);
-  state.preqs = pr.data ?? [];
+  state.preqs = pr.data ?? []; state.clubs = cl.data ?? [];
   const contacts = new Map((pc.data ?? []).map((x) => [x.player_id, x]));
   for (const pl of p.data ?? []) Object.assign(pl, { email: contacts.get(pl.id)?.email ?? null, phone: contacts.get(pl.id)?.phone ?? null, whatsapp: !!contacts.get(pl.id)?.whatsapp });
   const sal = new Map((ps.data ?? []).map((x) => [x.player_id, x.band]));
@@ -231,9 +233,7 @@ function offerModal(o) {
       <div class="span-2"><label>Status</label><div class="pos-picker">${OFFER_STATUSES.map((s) => `<label><input type="radio" name="status" value="${s}" ${o.status === s ? "checked" : ""}><span style="font-family:var(--body);font-weight:600;font-size:.85rem">${s}</span></label>`).join("")}</div></div>
       <div><label>Player <span class="opt">(empty = open position)</span></label><select name="player_id"><option value="">No player yet</option>${state.players.map((p) => `<option value="${p.id}" ${o.player_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></div>
       <div><label>Position wanted</label><select name="position"><option value="">—</option>${["PG", "SG", "SF", "PF", "C"].map((x) => `<option ${o.position === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
-      <div><label>Club</label><input name="club" required value="${esc(o.club || "")}"></div>
-      <div><label>League</label><input name="league" value="${esc(o.league || "")}"></div>
-      <div><label>Country</label><input name="country" value="${esc(o.country || "")}"></div>
+${placeFields(o)}
       <div><label>Start date</label><input name="start_date" type="date" value="${esc(o.start_date || "")}"></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
         <div><label>Salary (net)</label><input name="salary" type="number" min="0" value="${o.salary ?? ""}"></div>
@@ -244,18 +244,19 @@ function offerModal(o) {
         <div><label>Per</label><select name="salary_period">${["month", "season"].map((c) => `<option value="${c}" ${o.salary_period === c ? "selected" : ""}>${c[0].toUpperCase() + c.slice(1)}</option>`).join("")}</select></div>
       </div>
       <div><label>Contract length</label><input name="duration" value="${esc(o.duration || "")}"></div>
-      <div><label>Benefits</label><input name="benefits" value="${esc(o.benefits || "")}"></div>
+      <div><label>Other benefits</label><input name="benefits" placeholder="Car, flights, insurance, bonuses…" value="${esc(o.benefits || "")}"></div>
       <div class="span-2"><label>Private notes <span class="opt">(only you see these)</span></label><textarea name="admin_notes">${esc(o.admin_notes || "")}</textarea></div>
       <div class="span-2 form-actions" style="justify-content:space-between">
         <button class="btn btn-orange" type="submit">${isNew ? "Add offer" : "Save changes"}</button>
         ${isNew ? "" : `<button class="btn btn-danger btn-sm" type="button" id="delOffer">Hold to delete offer</button>`}
       </div>
     </form>`);
+  wirePlaces($("#of", m), state.clubs);
   $("#of", m).addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = formData(e.target);
     const row = {
-      status: d.status || "Received", club: d.club, league: d.league || null, country: d.country || null,
+      status: d.status || "Received", ...placeValues(e.target), club_id: null,
       start_date: d.start_date || null, salary: d.salary === "" ? null : Number(d.salary), currency: d.currency,
       salary_period: d.salary_period, duration: d.duration || null, benefits: d.benefits || null, admin_notes: d.admin_notes || null,
       player_id: d.player_id || null, position: d.position || null, salary_max: d.salary_max === "" ? null : Number(d.salary_max),

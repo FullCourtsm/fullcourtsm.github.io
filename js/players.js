@@ -1,4 +1,5 @@
 // Coach Portal: filters, "I'm interested", shortlist, "Send me the info & call me" (PDFs by email), my requests, offers.
+import { placeFields, wirePlaces, placeValues } from "./places.js?v=1";
 import { $, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, age, callFn, embedUrl, signedUrl, statsLabel, withChosenStats } from "./app.js";
 import { photoUrls, availableLabel } from "./player-view.js";
 import { flag } from "./flags.js";
@@ -203,9 +204,7 @@ function offerForm(p) {
     <span class="eyebrow">New offer</span>
     <h2>${esc(p.full_name)}</h2>
     <form id="offer" class="grid">
-      <div><label>Club</label><input name="club" required value="${esc(me?.club || "")}"></div>
-      <div><label>League</label><input name="league"></div>
-      <div><label>Country</label><input name="country" value="${esc(me?.country || "")}"></div>
+${placeFields({ club: me?.club || "", country: me?.country || "" })}
       <div><label>Start date</label><input name="start_date" type="date"></div>
       <div><label>Salary (net)</label><input name="salary" type="number" min="0" step="1"></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
@@ -213,15 +212,17 @@ function offerForm(p) {
         <div><label>Per</label><select name="salary_period"><option value="month">Month</option><option value="season">Season</option></select></div>
       </div>
       <div class="span-2"><label>Contract length</label><input name="duration" placeholder="e.g. 1 season, 1+1"></div>
-      <div class="span-2"><label>Benefits <span class="opt">(optional)</span></label><input name="benefits" placeholder="Housing, car, flights, insurance, bonuses…"></div>
+      <div class="span-2"><label>Other benefits <span class="opt">(optional)</span></label><input name="benefits" placeholder="Car, flights, insurance, bonuses…"></div>
       <div class="span-2"><label>Message <span class="opt">(optional)</span></label><textarea name="message" placeholder="Role in the team, minutes, why this player…"></textarea></div>
       <div class="span-2 form-actions" style="margin-top:.2rem"><button class="btn btn-orange" type="submit">Send offer</button><button class="btn btn-ghost" type="button" id="cancel">Cancel</button></div>
     </form>`);
   $("#cancel", m).onclick = closeModal;
+  const setClubs = wirePlaces($("#offer", m), []);
+  sb.from("clubs").select("name,country,league").order("name").then(({ data }) => setClubs(data ?? []));
   $("#offer", m).addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = formData(e.target);
-    const row = { player_id: p.id, coach_id: uid, club: d.club, league: d.league || null, country: d.country || null,
+    const row = { player_id: p.id, coach_id: uid, ...placeValues(e.target),
       start_date: d.start_date || null, salary: d.salary === "" ? null : Number(d.salary), currency: d.currency, salary_period: d.salary_period,
       duration: d.duration || null, benefits: d.benefits || null, message: d.message || null };
     const btn = e.target.querySelector("button[type=submit]");
