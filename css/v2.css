@@ -29,7 +29,7 @@
 .v2 .fp-side li::before { content: "0" counter(s); font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--burnt); }
 .v2 .fp-side li b { display: block; color: var(--black); font-weight: 700; margin-bottom: .15rem; }
 @media (max-width: 900px) { .v2 .form-page .mid { grid-template-columns: 1fr; } .v2 .fp-side { position: static; } }
-.v2 .card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.v2 .form-page .mid > .card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
 .v2 fieldset { margin: 0 0 2.6rem; padding-top: 1.4rem; border-top: 2px solid var(--black); }
 .v2 legend { float: left; width: 100%; font-size: 1.25rem; margin-bottom: 1.2rem; }
 .v2 legend::before { display: none; }
@@ -88,3 +88,11 @@
 .v2.portal .sr-band { margin-top: 0; margin-bottom: 1.4rem; }
 .v2 .desk { border-radius: 6px; }
 .v2 .sr-band::after { display: none; }
+/* Coach view: "I'm interested" fills the bottom of the player card */
+.v2.portal #grid .card { display: flex; flex-direction: column; }
+.v2.portal .pick { margin: 0; min-height: 52px; border: 0; border-top: 1px solid rgba(232, 220, 196, .18); border-radius: 0 0 6px 6px; background: var(--sand); color: var(--black); font-size: 15px; }
+.v2.portal .pick:hover { background: #F2EAD8; color: var(--black); }
+.v2.portal .pick.on { background: var(--chalk); color: var(--black); }
+.v2.portal .pick.done { background: rgba(232, 220, 196, .16); color: var(--sand); }
+@media (max-width: 760px) { .v2.portal .pick { margin: 0; } }
+.v2.portal #grid .card { border-radius: 6px; overflow: hidden; } .v2.portal .pick { border-radius: 0; }
