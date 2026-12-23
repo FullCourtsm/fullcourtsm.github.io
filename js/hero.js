@@ -1,7 +1,7 @@
 // Homepage: player cut-outs with their real quotes (hero rotator, photo tiles and quote cards).
 // The list lives in the database (table home_quotes; Claude edits it on request). The entries below are only a fallback
 // for when the database can't be reached. Players without a quote show with name and club only.
-const HOME_API = "https://ryunpcdbcnylsmjtytib.supabase.co/rest/v1/home_quotes?select=name,meta,photo,quote&shown=eq.true&order=sort";
+const HOME_API = "https://ryunpcdbcnylsmjtytib.supabase.co/rest/v1/home_quotes?select=name,meta,photo,quote,first&shown=eq.true&order=sort";
 const HOME_KEY = "sb_publishable_HUwuQ-vKXCbMrtaWo9pooQ_GSH86L9u";
 const HERO_PLAYERS = [
   // { photo: "img/hero/name.webp?v=2", name: "Player Name", meta: "SG · Club", quote: "Their real quote." },
@@ -112,8 +112,9 @@ const HERO_PLAYERS = [
   if (g && !quoted.length) g.closest("section").hidden = true;
   if (g && quoted.length) g.innerHTML = quoted.map((p) => `<figure class="vcard"><div class="v-img"><img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"></div><div class="v-body"><span class="v-mark" aria-hidden="true">“</span><blockquote>${esc(p.quote)}</blockquote><figcaption><b>${esc(p.name)}</b><small>${esc(p.meta)}</small></figcaption></div></figure>`).join("");
 
-  // Hero rotator: random order, 7 s each, pauses on hover/focus, pause button, reduced motion = no auto play
-  const order = list.slice().sort(() => Math.random() - 0.5);
+  // Hero rotator: the player marked "first" always opens, the rest in random order, 7 s each,
+  // pauses on hover/focus, pause button, reduced motion = no auto play
+  const order = [...list.filter((p) => p.first), ...list.filter((p) => !p.first).sort(() => Math.random() - 0.5)];
   const box = $("hQuote"), ph = $("hPhoto");
   box.hidden = false;
     const hb = $("hBadge"); if (hb) { $("hbAv").innerHTML = list.map((p) => `<img src="${esc(p.photo)}" alt="">`).join(""); hb.hidden = false; }
