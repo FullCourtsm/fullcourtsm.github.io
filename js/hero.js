@@ -127,7 +127,7 @@ const HERO_PLAYERS = [
     $("hqText").textContent = p.quote || ""; $("hqText").hidden = !p.quote; $("hqName").textContent = p.name; $("hqMeta").textContent = p.meta || "";
     box.classList.add("on"); imgs[i].classList.add("on"); dots[i].setAttribute("aria-current", "true");
   }
-  const tick = () => { clearTimeout(timer); if (!paused && !hold && order.length > 1) timer = setTimeout(() => { show((cur + 1) % order.length); tick(); }, 7000); };
+  const tick = () => { clearTimeout(timer); if (!paused && !hold && order.length > 1) timer = setTimeout(() => { show((cur + 1) % order.length); tick(); }, 5000); };
   if (order.length < 2) $("hqDots").parentElement.hidden = true;
   const card = document.querySelector(".x-card");
   // Swipe left / right on the card to change player (phones).

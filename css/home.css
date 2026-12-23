@@ -1095,3 +1095,9 @@
 .pn-brand small.spread { display: flex; justify-content: space-between; letter-spacing: 0; width: 100%; }
 .pn-brand small.spread i { font-style: normal; }
 .pn-brand small.spread i.sp { width: .5em; }
+/* Map hover label: flag + country name, sits just above the country */
+.home #markets .mp-fig { position: relative; }
+.mp-tip { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .45rem .8rem .45rem .5rem; background: var(--chalk, #F7F3EA); color: var(--ink, #0F2E24); border-radius: 4px; font: 600 .85rem/1 var(--body, Manrope), sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; transform: translate(-50%, calc(-100% - 6px)) scale(.96); transform-origin: 50% 100%; transition: opacity .18s ease, transform .18s ease; }
+.mp-tip.on { opacity: 1; transform: translate(-50%, calc(-100% - 10px)) scale(1); }
+.mp-tip .flag { width: 22px; height: 16px; border-radius: 2px; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .mp-tip { transition: opacity .12s linear; transform: translate(-50%, calc(-100% - 10px)); } }
