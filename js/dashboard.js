@@ -7,10 +7,10 @@ import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } fro
 await requireRole("admin");
 $("#out").onclick = signOut;
 
-const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [], clubs: [] };
+const state = { requests: [], offers: [], players: [], coaches: [], txs: [], preqs: [], clubs: [], kcontacts: [] };
 
 // ---------- Tabs ----------
-const TABS = ["overview", "approvals", "players", "coaches", "offers", "billing"];
+const TABS = ["overview", "approvals", "players", "coaches", "clubs", "offers", "billing"];
 $$(".tabs button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 function showTab(t) {
@@ -20,6 +20,7 @@ function showTab(t) {
 }
 
 // ---------- Data ----------
+let kc;
 async function loadAll() {
   const [r, o, p, c, t, pc, pr, ps, cl] = await Promise.all([
     sb.from("access_requests").select("*").order("created_at", { ascending: false }),
@@ -31,8 +32,9 @@ async function loadAll() {
     sb.from("profile_requests").select("*").order("created_at", { ascending: false }),
     sb.from("player_salary").select("*"),
     sb.from("clubs").select("*").order("name"),
-  ]);
-  state.preqs = pr.data ?? []; state.clubs = cl.data ?? [];
+    sb.from("club_contacts").select("*").order("sort"),
+  ]).then((a) => { kc = a.pop(); return a; });
+  state.preqs = pr.data ?? []; state.clubs = cl.data ?? []; state.kcontacts = kc.data ?? [];
   const contacts = new Map((pc.data ?? []).map((x) => [x.player_id, x]));
   for (const pl of p.data ?? []) Object.assign(pl, { email: contacts.get(pl.id)?.email ?? null, phone: contacts.get(pl.id)?.phone ?? null, whatsapp: !!contacts.get(pl.id)?.whatsapp });
   const sal = new Map((ps.data ?? []).map((x) => [x.player_id, x.band]));
@@ -50,7 +52,7 @@ async function pdfWithProgress(btn, id) {
   try { await openPlayerPdf(id); await pr.done("Downloaded", 1200); pr.reset(); }
   catch (err) { pr.fail(); toast(err.message, "err"); }
 }
-function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); }
+function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); renderClubs(); renderBell(); }
 
 const playerName = (id) => state.players.find((p) => p.id === id)?.full_name ?? "—";
 const offerTitle = (o) => o.player_id ? playerName(o.player_id) : `Open: ${o.position || "player"} wanted`;
@@ -210,7 +212,7 @@ function renderOffers() {
     return `<div class="lane"><h3>${s} <span class="badge" style="background:var(--black);color:var(--chalk)">${items.length}</span></h3>
       ${items.map((o) => `<div class="offer-card" data-offer="${o.id}">
         <b>${esc(offerTitle(o))}</b>${o.player_id && o.position ? ` <span class="muted small">${esc(o.position)}</span>` : ""}
-        <span class="muted">${esc(o.club)}${o.country ? ` · ${esc(o.country)}` : ""}</span>
+        <span class="muted">${o.club_pending ? `<span class="club-later">Club to fill in</span>` : esc(o.club)}${o.country ? ` · ${esc(o.country)}` : ""}</span>
         <div class="amt">${offerMoney(o)}${o.salary != null ? `<span class="muted small" style="font-family:var(--body)"> /${esc(o.salary_period || "month")}</span>` : ""}</div>
         <div class="muted small">${esc(coachById(o.coach_id)?.full_name ?? "Added by staff")} · ${fmtDate(o.created_at)}</div>
       </div>`).join("") || `<p class="muted small">—</p>`}
@@ -234,7 +236,7 @@ function offerModal(o) {
       <div class="span-2"><label>Status</label><div class="pos-picker">${OFFER_STATUSES.map((s) => `<label><input type="radio" name="status" value="${s}" ${o.status === s ? "checked" : ""}><span style="font-family:var(--body);font-weight:600;font-size:.85rem">${s}</span></label>`).join("")}</div></div>
       <div><label>Player <span class="opt">(empty = open position)</span></label><select name="player_id"><option value="">No player yet</option>${state.players.map((p) => `<option value="${p.id}" ${o.player_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></div>
       <div><label>Position wanted</label><select name="position"><option value="">—</option>${["PG", "SG", "SF", "PF", "C"].map((x) => `<option ${o.position === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
-${placeFields(o)}
+${placeFields(o, { later: true })}
       <div><label>Start date</label><input name="start_date" type="date" value="${esc(o.start_date || "")}"></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
         <div><label>Salary (net)</label><input name="salary" type="number" min="0" value="${o.salary ?? ""}"></div>
@@ -409,7 +411,7 @@ function renderPlayers() {
           <td class="num">${p.date_of_birth ? esc(age(p.date_of_birth)) : ""}</td>
           <td>${p.height_cm ? `${esc(cmToFeet(p.height_cm))} (${esc(p.height_cm)} cm)` : ""}</td>
           <td>${esc([p.current_club, p.league].filter(Boolean).join(" · "))}</td>
-          <td>${p.available_from ? `Available ${esc(availableLabel(p.available_from))}` : esc(p.availability || "")}</td>
+          <td>${p.available_from ? esc(availableLabel(p.available_from)) : esc(p.availability || "")}</td>
           <td class="num">${n || ""}</td>
           <td>${p.published ? "Visible" : '<span class="pill pill-rejected">Hidden</span>'}</td></tr>`;
       }).join("")}</tbody></table></div>` : `<p class="empty">No players match these filters.</p>`;
@@ -763,3 +765,106 @@ loadAll().then(() => {
   handoff($("#requests"), ":scope > *");
 });
 
+
+
+// ---------- Bell: offers whose club is still to be filled in ----------
+function renderBell() {
+  const list = state.offers.filter((o) => o.club_pending);
+  const n = $("#bellN"), b = $("#bell");
+  n.hidden = !list.length; n.textContent = list.length;
+  b.classList.toggle("has", !!list.length);
+  b.setAttribute("aria-label", list.length ? `${list.length} offer${list.length > 1 ? "s" : ""} waiting for a club` : "No offers waiting for a club");
+  $("#bellPop").innerHTML = `<p class="bell-h">Club to fill in</p>` + (list.length
+    ? list.map((o) => `<button type="button" class="bell-i" data-offer="${o.id}"><b>${esc(offerTitle(o))}</b><span>${esc([o.position, o.league, o.country].filter(Boolean).join(" · ") || "Offer")} · ${fmtDate(o.created_at)}</span></button>`).join("")
+    : `<p class="bell-e">Nothing to fill in.</p>`);
+}
+$("#bell").addEventListener("click", (e) => { e.stopPropagation(); const p = $("#bellPop"); p.hidden = !p.hidden; $("#bell").setAttribute("aria-expanded", String(!p.hidden)); });
+$("#bellPop").addEventListener("click", (e) => { const i = e.target.closest("[data-offer]"); if (!i) return; $("#bellPop").hidden = true; offerModal(state.offers.find((o) => o.id === i.dataset.offer)); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".bellw")) { $("#bellPop").hidden = true; $("#bell").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#bellPop").hidden = true; });
+
+// ---------- Clubs ----------
+const logoUrl = (p) => !p ? "" : /^img\//.test(p) ? p : sb.storage.from("club-logos").getPublicUrl(p).data.publicUrl;
+const clubInitials = (n) => String(n || "").split(/\s+/).filter((w) => /^[A-Za-zÀ-ÿ]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const contactsOf = (id) => state.kcontacts.filter((k) => k.club_id === id);
+function renderClubs() {
+  const cs = [...new Set(state.clubs.map((c) => c.country).filter(Boolean))].sort();
+  const sel = $("#kc"), was = sel.value;
+  sel.innerHTML = `<option value="">All countries</option>` + cs.map((c) => `<option ${c === was ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const q = $("#kq").value.trim().toLowerCase(), co = sel.value, g = $("#kg").value;
+  const list = state.clubs.filter((c) => (!co || c.country === co) && (!g || c.gender === g) &&
+    (!q || [c.name, c.city, c.league, c.country, ...contactsOf(c.id).map((k) => k.name)].some((v) => (v || "").toLowerCase().includes(q))));
+  $("#kcount").textContent = `${list.length} of ${state.clubs.length} clubs`;
+  $("#klist").innerHTML = list.length ? list.map((c) => {
+    const k = contactsOf(c.id), head = k.find((x) => /head|principal/i.test(x.role || "")) || k[0];
+    return `<button type="button" class="kcard" data-club="${c.id}">
+      <span class="klogo">${c.logo_path ? `<img src="${esc(logoUrl(c.logo_path))}" alt="" loading="lazy">` : `<i>${esc(clubInitials(c.name))}</i>`}</span>
+      <span class="kbody"><b>${esc(c.name)}</b><span class="muted small">${esc([c.league, c.city || c.country].filter(Boolean).join(" · "))}${c.gender === "Women" ? " · Women" : ""}</span>
+      <span class="small kstaff">${head ? `${esc(head.name)}${head.role ? ` <span class="muted">· ${esc(head.role)}</span>` : ""}` : `<span class="muted">No staff yet</span>`}${k.length > 1 ? ` <span class="muted">+${k.length - 1}</span>` : ""}</span></span>
+    </button>`;
+  }).join("") : `<p class="empty">${state.clubs.length ? "No clubs match." : "No clubs yet."}</p>`;
+}
+["#kq", "#kc", "#kg"].forEach((s) => $(s).addEventListener("input", renderClubs));
+$("#addClub").onclick = () => clubModal(null);
+$("#klist").addEventListener("click", (e) => { const c = e.target.closest("[data-club]"); if (c) clubModal(state.clubs.find((x) => x.id === c.dataset.club)); });
+function clubModal(c) {
+  const isNew = !c;
+  c = c || {};
+  const ks = isNew ? [] : contactsOf(c.id);
+  const f = (name, label, type = "text", extra = "") => `<div><label>${label}</label><input name="${name}" type="${type}" ${extra} value="${esc(c[name] || "")}"></div>`;
+  const krow = (k = {}) => `<div class="krow" data-id="${esc(k.id || "")}">
+      <input name="k_role" placeholder="Role (Head coach…)" value="${esc(k.role || "")}"><input name="k_name" placeholder="Name" value="${esc(k.name || "")}">
+      <input name="k_phone" placeholder="Phone" value="${esc(k.phone || "")}"><input name="k_email" type="email" placeholder="Email" value="${esc(k.email || "")}">
+      <button type="button" class="krm" aria-label="Remove this person">×</button></div>`;
+  const offers = isNew ? [] : state.offers.filter((o) => o.club_id === c.id);
+  const m = openModal(`
+    <span class="eyebrow">Clubs</span>
+    <div class="khead"><label class="klogo klogo-lg" title="Change the logo">${c.logo_path ? `<img src="${esc(logoUrl(c.logo_path))}" alt="">` : `<i>${esc(clubInitials(c.name) || "+")}</i>`}<input type="file" accept="image/*" id="klogoF" hidden></label>
+      <div><h2>${isNew ? "New club" : esc(c.name)}</h2><p class="muted small">Click the logo to add or change it.</p></div></div>
+    <form id="clubF" class="grid">
+      <div class="span-2"><label>Club name</label><input name="name" required value="${esc(c.name || "")}"></div>
+      ${f("country", "Country", "text", 'list="kcList" autocomplete="off"')}${f("league", "League")}
+      ${f("city", "City")}
+      <div><label>Team</label><select name="gender"><option value="">—</option>${["Men", "Women"].map((x) => `<option ${c.gender === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+      ${f("website", "Website", "url")}
+      <div class="span-2"><label>Notes</label><textarea name="notes">${esc(c.notes || "")}</textarea></div>
+      <div class="span-2"><label>Coaches &amp; staff</label><div id="krows">${ks.map(krow).join("")}</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="kadd">+ Add person</button></div>
+      ${offers.length ? `<div class="span-2"><label>Offers from this club</label><div class="muted small">${offers.map((o) => `${esc(offerTitle(o))} · ${esc(o.status)}`).join("<br>")}</div></div>` : ""}
+      <div class="span-2 form-actions"><button class="btn btn-orange" type="submit">${isNew ? "Add club" : "Save changes"}</button></div>
+    </form>
+    <datalist id="kcList">${[...new Set(state.clubs.map((x) => x.country).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join("")}</datalist>`);
+  let file = null;
+  $("#klogoF", m).addEventListener("change", (e) => {
+    file = e.target.files[0]; if (!file) return;
+    const box = e.target.closest(".klogo"); box.querySelector("img, i")?.remove();
+    const im = document.createElement("img"); im.src = URL.createObjectURL(file); im.alt = ""; box.prepend(im);
+  });
+  $("#kadd", m).onclick = () => { $("#krows", m).insertAdjacentHTML("beforeend", krow()); $("#krows", m).lastElementChild.querySelector('[name="k_role"]').focus(); };
+  $("#krows", m).addEventListener("click", (e) => { const r = e.target.closest(".krm"); if (r) r.closest(".krow").remove(); });
+  $("#clubF", m).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = formData(e.target), btn = e.target.querySelector("button[type=submit]");
+    busy(btn, true);
+    try {
+      const row = { name: d.name.trim(), country: d.country.trim() || null, league: d.league.trim() || null, city: d.city.trim() || null,
+        gender: d.gender || null, website: d.website.trim() || null, notes: d.notes.trim() || null, updated_at: new Date().toISOString() };
+      const res = isNew ? await sb.from("clubs").insert(row).select().single() : await sb.from("clubs").update(row).eq("id", c.id).select().single();
+      if (res.error) throw res.error;
+      const id = res.data.id;
+      if (file) {
+        const path = `${id}/${Date.now()}.${(file.name.split(".").pop() || "png").toLowerCase()}`;
+        const up = await sb.storage.from("club-logos").upload(path, file, { upsert: true, contentType: file.type });
+        if (up.error) throw up.error;
+        const r2 = await sb.from("clubs").update({ logo_path: path }).eq("id", id); if (r2.error) throw r2.error;
+      }
+      const rows = $$(".krow", m).map((r, i) => ({ id: r.dataset.id || undefined, club_id: id, sort: i,
+        role: r.querySelector('[name="k_role"]').value.trim() || null, name: r.querySelector('[name="k_name"]').value.trim(),
+        phone: r.querySelector('[name="k_phone"]').value.trim() || null, email: r.querySelector('[name="k_email"]').value.trim() || null })).filter((r) => r.name);
+      const keep = new Set(rows.map((r) => r.id).filter(Boolean)), gone = ks.filter((k) => !keep.has(k.id)).map((k) => k.id);
+      if (gone.length) { const r3 = await sb.from("club_contacts").delete().in("id", gone); if (r3.error) throw r3.error; }
+      for (const r of rows) { const { id: rid, ...v } = r; const r4 = rid ? await sb.from("club_contacts").update(v).eq("id", rid) : await sb.from("club_contacts").insert(v); if (r4.error) throw r4.error; }
+      closeModal(); toast(isNew ? "Club added." : "Club saved."); loadAll();
+    } catch (err) { busy(btn, false); toast(err.message, "err"); }
+  });
+}

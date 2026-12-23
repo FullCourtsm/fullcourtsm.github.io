@@ -85,12 +85,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const uid = () => "pl" + Math.random().toString(36).slice(2, 8);
 
 // HTML for the club / country / league fields and the housing / meals toggles.
-export function placeFields(o = {}) {
-  const id = uid();
+export function placeFields(o = {}, opts = {}) {
+  const id = uid(), later = !!(opts.later && o.club_pending);
   return `
       <div><label>Country</label><input name="country" list="${id}-c" autocomplete="off" placeholder="Start typing…" value="${esc(o.country || "")}"><datalist id="${id}-c">${COUNTRIES.map((c) => `<option value="${esc(c)}">`).join("")}</datalist></div>
       <div><label>League</label><input name="league" list="${id}-l" autocomplete="off" placeholder="Choose a country first" value="${esc(o.league || "")}"><datalist id="${id}-l"></datalist></div>
-      <div class="span-2"><label>Club <span class="opt">(required)</span></label><input name="club" required list="${id}-k" autocomplete="off" placeholder="Pick a club from the list" value="${esc(o.club || "")}"><datalist id="${id}-k"></datalist>
+      <div class="span-2"><label>Club <span class="opt">(required)</span></label><input name="club" ${later ? "disabled" : "required"} list="${id}-k" autocomplete="off" placeholder="${later ? "To fill in later" : "Pick a club from the list"}" value="${esc(o.club || "")}"><datalist id="${id}-k"></datalist>
+        ${opts.later ? `<div class="incl tog-later"><label class="tog"><input type="checkbox" name="club_pending" ${later ? "checked" : ""}><span>Fill in club later</span></label></div>` : ""}
         <p class="club-note small muted" data-note hidden>New club. It will be added to the club list; you can fill in its details later.</p></div>
       <div class="span-2"><label>Included</label><div class="incl">
         <label class="tog"><input type="checkbox" name="housing" ${o.housing ? "checked" : ""}><span>Housing</span></label>
@@ -115,6 +116,8 @@ export function wirePlaces(form, clubs = []) {
     const name = k.value.trim().toLowerCase();
     note.hidden = !name || clubsNow.some((x) => x.name.toLowerCase() === name);
   };
+  const lt = form.querySelector('[name="club_pending"]');
+  if (lt) lt.addEventListener("change", () => { k.disabled = lt.checked; k.required = !lt.checked; k.placeholder = lt.checked ? "To fill in later" : "Pick a club from the list"; if (lt.checked) k.value = ""; sync(); });
   c.addEventListener("change", () => { c.value = countryName(c.value); sync(); });
   c.addEventListener("input", sync); l.addEventListener("input", sync); k.addEventListener("input", sync);
   // picking a known club fills its country and league
@@ -131,6 +134,7 @@ export function wirePlaces(form, clubs = []) {
 export function placeValues(form) {
   const v = (n) => form.querySelector(`[name="${n}"]`);
   const country = countryName(v("country").value);
-  return { club: v("club").value.trim(), country: country || null, league: v("league").value.trim() || null,
+  const pending = !!v("club_pending")?.checked;
+  return { club: pending ? null : v("club").value.trim(), club_pending: pending, country: country || null, league: v("league").value.trim() || null,
     housing: v("housing").checked, meals: v("meals").checked };
 }

@@ -218,7 +218,7 @@ ${placeFields({ club: me?.club || "", country: me?.country || "" })}
     </form>`);
   $("#cancel", m).onclick = closeModal;
   const setClubs = wirePlaces($("#offer", m), []);
-  sb.from("clubs").select("name,country,league").order("name").then(({ data }) => setClubs(data ?? []));
+  sb.rpc("club_names").then(({ data }) => setClubs(data ?? []));
   $("#offer", m).addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = formData(e.target);

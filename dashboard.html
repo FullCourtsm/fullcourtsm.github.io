@@ -14,7 +14,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Full Court Sports Management, home"><span class="wm"><img class="wm-logo" src="img/wordmark-dark.png?v=2" alt="Full Court" width="160" height="29"><small class="spread" aria-hidden="true"><i>S</i><i>P</i><i>O</i><i>R</i><i>T</i><i>S</i><i class="sp"></i><i>M</i><i>A</i><i>N</i><i>A</i><i>G</i><i>E</i><i>M</i><i>E</i><i>N</i><i>T</i></small></span></a>
-    <nav class="nav"><span class="who hide-sm">Staff dashboard</span><a class="btn btn-light btn-sm" href="players.html?view" target="_blank" rel="noopener" title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
+    <nav class="nav"><span class="who hide-sm">Staff dashboard</span><div class="bellw"><button type="button" class="bell" id="bell" aria-haspopup="true" aria-expanded="false" aria-label="Offers waiting for a club"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bell-n" id="bellN" hidden></span></button><div class="bell-pop" id="bellPop" hidden></div></div><a class="btn btn-light btn-sm" href="players.html?view" target="_blank" rel="noopener" title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
   </div>
 </header>
 <main class="app-main">
@@ -24,6 +24,7 @@
       <button role="tab" data-tab="approvals">Approvals <span class="badge" id="badge"></span></button>
       <button role="tab" data-tab="players">Players</button>
       <button role="tab" data-tab="coaches">Coaches</button>
+      <button role="tab" data-tab="clubs">Clubs</button>
       <button role="tab" data-tab="offers">Offers</button>
       <button role="tab" data-tab="billing">Billing</button>
     </div>
@@ -109,6 +110,13 @@
         <thead><tr><th>Coach</th><th>Role</th><th>Club</th><th>Country</th><th>Email</th><th>Phone</th><th class="num">Offers</th></tr></thead>
         <tbody id="clist"></tbody>
       </table></div>
+    </section>
+
+    <!-- Clubs -->
+    <section data-panel="clubs" class="hidden">
+      <div class="toolbar"><input class="grow" id="kq" placeholder="Search clubs, cities, coaches…"><select id="kc"><option value="">All countries</option></select><select id="kg"><option value="">Men &amp; women</option><option>Men</option><option>Women</option></select><button class="btn btn-orange btn-sm" id="addClub">+ Add club</button></div>
+      <p class="muted small" id="kcount"></p>
+      <div class="club-grid" id="klist"></div>
     </section>
 
   </div>
