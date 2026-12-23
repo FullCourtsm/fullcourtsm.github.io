@@ -4,7 +4,7 @@
   --gold: var(--orange);
   --ink: var(--black);
   --r-xl: 34px; --r-lg: 24px; --r-md: 18px;
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(.23, 1, .32, 1);
   background: #F7F3EA;
 }
 .home .wrap { width: min(1240px, 92vw); }
@@ -108,7 +108,7 @@
 /* bento */
 .bento { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; grid-template-rows: 230px 230px; gap: 14px; }
 .b-panel { grid-row: span 2; background: var(--chalk); border-radius: var(--r-lg); padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
-.b-panel [role="tabpanel"] { animation: fadeUp .45s var(--ease); }
+.b-panel [role="tabpanel"] { animation: fadeUp .26s var(--ease); }
 .b-num { font-family: var(--cond); font-weight: 800; font-size: 4rem; line-height: 1; color: var(--burnt); opacity: .35; }
 .b-panel h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
 .b-panel p { color: var(--ink-2); font-size: 1.02rem; margin: 0; }
@@ -589,7 +589,7 @@
 /* Approach tiles: cards slide between the grid cells when the tab changes */
 .bento { position: relative; }
 .bento > [data-slot] { visibility: hidden; }
-.bento > .b-fly { position: absolute; z-index: 1; transition: left .7s var(--ease), top .7s var(--ease), width .7s var(--ease), height .7s var(--ease), opacity .4s ease, transform .4s ease; }
+.bento > .b-fly { position: absolute; z-index: 1; transition: left .45s var(--ease), top .45s var(--ease), width .45s var(--ease), height .45s var(--ease), opacity .3s var(--ease), transform .3s var(--ease); }
 .bento > .b-fly:not(.on) { opacity: 0; transform: scale(.92); pointer-events: none; }
 .b-fly .b-in { transition: opacity .25s ease; }
 .b-fly .b-in.fade { opacity: 0; }
@@ -622,3 +622,12 @@
   .home #approach .b-text span { max-width: 36ch; font-size: 1.02rem; line-height: 1.5; font-weight: 500; color: var(--ink-2); }
 }
 
+
+/* Motion polish (Emil Kowalski standards): press feedback on buttons, no hover motion on touch screens */
+.pbtn, .pn-cta, .pick-arrow, .ptabs [role="tab"], .wa-fab { transition-property: transform, background, color, border-color, box-shadow; transition-duration: .16s; transition-timing-function: var(--ease); }
+.pbtn:active, .pn-cta:active, .ptabs [role="tab"]:active, .wa-fab:active { transform: scale(.97); }
+@media (hover: none) {
+  .pn-cta:hover svg, .pbtn:hover svg, .vcard:hover, .jcard:hover, .jcard:hover .jc-go, .wa-fab:hover,
+  .pick-row:hover h2, .pick-row:hover .pick-arrow { transform: none; }
+  .b-photo:hover img, .home .b-hs:hover img { transform: translateX(-50%); }
+}
