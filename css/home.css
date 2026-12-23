@@ -1105,3 +1105,38 @@
 .home .x-poster .x-photo img { transition: opacity .55s var(--ease), transform .7s var(--ease); }
 .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: xqSlow .7s var(--ease) .45s both; }
 @media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: none; } }
+/* ── Phones: tidy layout (same content, cleaner arrangement, no boxes or bubbles) ── */
+@media (max-width: 860px) {
+  /* Hero: player and quote sit closer to the headline */
+  .home .x-poster .x-photo { height: 46vh; min-height: 300px; max-height: 400px; }
+  .home .x-poster .x-quote { margin-top: .6rem; }
+  /* Signings: first letter of the club no longer cut */
+  .home .sg-cl { padding-left: 3px; margin-left: -3px; }
+  /* Approach: the four services as a plain numbered list (no tabs, no cards) */
+  .home #approach .ptabs { display: none; }
+  .home #approach .b-panel { background: none; border: 0; border-radius: 0; padding: 0; gap: 0; }
+  .home #approach .b-panel [role="tabpanel"], .home #approach .b-panel [role="tabpanel"][hidden] { background: none; border: 0; border-radius: 0; display: grid !important; grid-template-columns: 2.4rem 1fr; column-gap: .6rem; padding: 1.1rem 0; border-top: 1px solid rgba(15, 46, 36, .18); animation: none; }
+  .home #approach .b-panel [role="tabpanel"]:last-child { border-bottom: 1px solid rgba(15, 46, 36, .18); }
+  .home #approach .b-num { grid-row: span 2; font-size: 1rem; color: var(--green, #2E6B4F); padding-top: .25rem; }
+  .home #approach .b-panel h3 { font-size: 1.35rem; margin: 0 0 .35rem; }
+  .home #approach .b-panel p { font-size: .98rem; }
+  /* Photos under it: two by two, square corners */
+  .home #approach .bento { gap: 0; }
+  .home #approach .b-panel [role="tabpanel"] + [role="tabpanel"] { border-top: 1px solid rgba(15, 46, 36, .18); }
+  .home #approach .b-mstrip { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1.4rem; }
+  .home #approach .b-mstrip span { border-radius: 4px; }
+  .home .sg-run { padding-left: 6px; margin-left: -6px; }
+  /* Statement: smaller, darker, easier to read */
+  .home .statement { font-size: 1.45rem; text-align: left; color: #6f685c; }
+  /* I'm a player / I'm a coach: straight lines */
+  .home .pick-row { border-radius: 0; }
+  .home .pick-row h2 { font-size: 2.4rem; }
+  .home .pick-arrow { width: 48px; height: 48px; }
+  /* Where we work: points as a plain list, no boxes or circles */
+  .home #markets { border-radius: 0; }
+  .home .mk { grid-template-columns: 1fr; gap: 0; }
+  .home .mk > div { background: none; border: 0; border-radius: 0; padding: 1rem 0; border-top: 1px solid rgba(232, 220, 196, .18); display: grid; grid-template-columns: 2.4rem 1fr; column-gap: .6rem; }
+  .home .mk > div:last-child { border-bottom: 1px solid rgba(232, 220, 196, .18); }
+  .home .mk span { grid-row: span 2; width: auto; height: auto; border-radius: 0; background: none; color: var(--sand, #E8DCC4); place-items: start; padding-top: .15rem; margin: 0; }
+  .home .mk b { margin: 0 0 .2rem; }
+}
