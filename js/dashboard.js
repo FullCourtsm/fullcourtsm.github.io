@@ -288,7 +288,7 @@ ${placeFields(o, { later: true })}
     busy(btn, true);
     const res = isNew ? await sb.from("offers").insert(row) : await sb.from("offers").update(row).eq("id", o.id);
     if (res.error) { busy(btn, false); return toast(res.error.message, "err"); }
-    closeModal(); toast("Offer saved."); loadAll();
+    closeModal(); toast(row.status === "Accepted" && o.status !== "Accepted" ? "Offer accepted. Player, Billing and the site are updated." : "Offer saved."); loadAll();
   });
   const delOfferB = $("#delOffer", m);
   if (delOfferB) hold(delOfferB, async () => {
@@ -336,7 +336,7 @@ function renderBilling() {
     <td>${esc(t.counterparty || "—")}</td>
     <td>${t.player_id ? esc(playerName(t.player_id)) : "—"}</td>
     <td><span class="pill ${t.status === "paid" ? "pill-paid" : "pill-pending"}">${t.status}</span>${t.status === "pending" && t.due_date ? `<div class="muted small">due ${fmtDate(t.due_date)}</div>` : ""}</td>
-    <td class="num ${t.type === "income" ? "" : ""}">${t.type === "expense" ? "−" : ""}${money(t.amount, t.currency)}</td>
+    <td class="num">${t.needs_amount ? `<span class="club-later">Amount to fill in</span>` : `${t.type === "expense" ? "−" : ""}${money(t.amount, t.currency)}`}</td>
   </tr>`).join("") : `<tr><td colspan="7" class="empty">No entries for these filters.</td></tr>`;
 }
 ["#byear", "#bcur", "#btype", "#bq"].forEach((s) => $(s).addEventListener("input", renderBilling));
@@ -353,7 +353,7 @@ function txModal(t) {
       <div><label>Type</label><select name="type">${["income", "expense"].map((x) => `<option value="${x}" ${t.type === x ? "selected" : ""}>${x === "income" ? "Income" : "Expense"}</option>`).join("")}</select></div>
       <div><label>Date</label><input name="date" type="date" required value="${esc(t.date)}"></div>
       <div class="span-2"><label>Description</label><input name="description" required value="${esc(t.description || "")}"></div>
-      <div><label>Amount</label><input name="amount" type="number" min="0" step="0.01" required value="${t.amount ?? ""}"></div>
+      <div><label>Amount</label><input name="amount" type="number" min="0" step="0.01" required value="${t.needs_amount ? "" : t.amount ?? ""}"></div>
       <div><label>Currency</label><select name="currency">${["EUR", "USD"].map((c) => `<option ${t.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
       <div><label>Category</label><select name="category"><option value="">—</option>${CATEGORIES.map((c) => `<option ${t.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
       <div><label>Client / supplier</label><input name="counterparty" value="${esc(t.counterparty || "")}"></div>
@@ -797,15 +797,18 @@ loadAll().then(() => {
 // ---------- Bell: offers whose club is still to be filled in ----------
 function renderBell() {
   const list = state.offers.filter((o) => o.club_pending);
+  const fees = state.txs.filter((t) => t.needs_amount);
+  const all = list.length + fees.length;
   const n = $("#bellN"), b = $("#bell");
-  n.hidden = !list.length; n.textContent = list.length;
-  b.classList.toggle("has", !!list.length);
-  b.setAttribute("aria-label", list.length ? `${list.length} offer${list.length > 1 ? "s" : ""} waiting for a club` : "No offers waiting for a club");
-  $("#bellPop").innerHTML = `<p class="bell-h">Club to fill in</p>` + (list.length
+  n.hidden = !all; n.textContent = all;
+  b.classList.toggle("has", !!all);
+  b.setAttribute("aria-label", all ? `${all} thing${all > 1 ? "s" : ""} to fill in` : "Nothing to fill in");
+  $("#bellPop").innerHTML = (fees.length ? `<p class="bell-h">Commission to fill in</p>` + fees.map((t) => `<button type="button" class="bell-i" data-tx="${t.id}"><b>${esc(t.player_id ? playerName(t.player_id) : t.description)}</b><span>${esc(t.counterparty || "Club to fill in")} · accepted offer</span></button>`).join("") : "") + (fees.length && !list.length ? "" : `<p class="bell-h">Club to fill in</p>` + (list.length
     ? list.map((o) => `<button type="button" class="bell-i" data-offer="${o.id}"><b>${esc(offerTitle(o))}</b><span>${esc([o.position, o.league, o.country].filter(Boolean).join(" · ") || "Offer")} · ${fmtDate(o.created_at)}</span></button>`).join("")
-    : `<p class="bell-e">Nothing to fill in.</p>`);
+    : `<p class="bell-e">Nothing to fill in.</p>`));
 }
 $("#bell").addEventListener("click", (e) => { e.stopPropagation(); const p = $("#bellPop"); p.hidden = !p.hidden; $("#bell").setAttribute("aria-expanded", String(!p.hidden)); });
+$("#bellPop").addEventListener("click", (e) => { const x = e.target.closest("[data-tx]"); if (x) { $("#bellPop").hidden = true; txModal(state.txs.find((t) => t.id === x.dataset.tx)); return; } });
 $("#bellPop").addEventListener("click", (e) => { const i = e.target.closest("[data-offer]"); if (!i) return; $("#bellPop").hidden = true; offerModal(state.offers.find((o) => o.id === i.dataset.offer)); });
 document.addEventListener("click", (e) => { if (!e.target.closest(".bellw")) { $("#bellPop").hidden = true; $("#bell").setAttribute("aria-expanded", "false"); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#bellPop").hidden = true; });
