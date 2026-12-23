@@ -226,6 +226,7 @@
   if (!w || !h) return; const lg = w.querySelector(".wm-logo"); const f = () => { const sol = scrollY > 40; w.classList.toggle("solid", sol); if (lg) { const want = sol ? "img/wordmark.png?v=2" : "img/wordmark-sand.png?v=1"; if (lg.getAttribute("src") !== want) lg.setAttribute("src", want); } if (c) c.classList.toggle("gone", scrollY > 40); };
   addEventListener("scroll", f, { passive: true }); f(); })();</script>
 <script src="js/hero.js?v=202612221116" defer></script>
+<script src="js/masthead.js?v=1" defer></script>
 <script src="js/fold.js?v=3" defer></script>
 <script src="js/vendor/lenis/lenis.min.js" defer></script>
 <script src="js/vendor/gsap/gsap.min.js" defer></script>
