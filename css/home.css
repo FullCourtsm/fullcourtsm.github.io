@@ -1064,3 +1064,5 @@
 /* No offers received right now: hide the red count and its legend line */
 .home #markets .mp:not(.has-op) .mp-op, .home #markets .mp:not(.has-op) .lg-op { display: none; }
 .home #markets .mp:not(.has-op) .mp-stats { grid-template-columns: repeat(3, 1fr); }
+.home #markets .mp-map circle.op, .home #markets .mp-map circle.pl.on.op { fill: #E5482F; }
+.home #markets .mp-map circle.op { r: 2.7px; }
