@@ -937,3 +937,7 @@
 .home .x-poster .x-tag .x-kick::before { content: "[ "; display: inline; opacity: .55; }
 .home .x-poster .x-tag .x-kick::after { content: " ]"; display: inline; opacity: .55; }
 @media (max-width: 860px) { .home .x-poster .x-tag .x-kick { display: inline; font-size: .68rem; letter-spacing: .12em; white-space: nowrap; } }
+/* quotes up and a little to the left, away from the ball */
+@media (min-width: 861px) { .home .x-poster .x-quote { top: 37%; right: calc(4vw + 28px); } }
+/* Quote further from the player: up and to the right */
+@media (min-width: 861px) { .home .x-poster .x-quote { top: 41%; right: 2.5vw; width: min(310px, 21vw); } }
