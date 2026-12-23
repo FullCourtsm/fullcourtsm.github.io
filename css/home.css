@@ -916,3 +916,5 @@
   .home .pillnav .pn-cta:hover svg { transform: translateX(4px); }
 }
 .hf-court .lines .keyc { stroke: none; }
+/* Hero players in black and white */
+.home .x-poster .x-photo img { filter: grayscale(1) contrast(1.06); }
