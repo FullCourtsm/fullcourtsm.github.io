@@ -815,3 +815,26 @@
   .home .x-poster .x-title { font-size: clamp(2.4rem, 3.75vw, 3.75rem); }
   .home .x-poster .x-photo img { left: 55%; }
 }
+/* Soft green light behind the player, as in the earlier hero */
+.home .x-poster { background: var(--ink) radial-gradient(42% 58% at 55% 70%, #2E6B4F 0%, rgba(46,107,79,.45) 45%, rgba(46,107,79,0) 100%) no-repeat; }
+/* headline a little higher */
+@media (min-width: 861px) { .home .x-poster .x-copy { margin-bottom: 3.5rem; } }
+/* ===== Phone hero: one clean screen — wordmark, headline, player, short quote, buttons ===== */
+@media (max-width: 860px) {
+  .home .x-poster { display: flex; flex-direction: column; padding: 1.6rem 0 2rem; min-height: 0;
+    background: var(--ink) radial-gradient(75% 40% at 50% 62%, #2E6B4F 0%, rgba(46,107,79,.4) 50%, rgba(46,107,79,0) 100%) no-repeat; }
+  .home .x-poster .x-word { order: 1; width: calc(100% - 32px); margin: 0 16px; }
+  .home .x-poster .x-base { display: contents; }
+  .home .x-poster .x-copy { order: 2; max-width: none; margin: 1.4rem 16px 0; }
+  .home .x-poster .x-title { font-size: clamp(2.3rem, 10.5vw, 2.9rem); line-height: .92; margin: 0 0 .7rem; }
+  .home .x-poster .x-lead { font-size: .98rem; line-height: 1.5; margin: 0; color: rgba(247,243,234,.78); }
+  .home .x-poster .x-card { order: 3; height: auto; margin: .6rem 0 0; }
+  .home .x-poster .x-photo { position: relative; inset: auto; height: 330px; }
+  .home .x-poster .x-photo img { height: 100%; }
+  .home .x-poster .x-quote { position: relative; inset: auto; width: auto; margin: 1rem 16px 0; padding: 0; background: none; }
+  .home .x-poster .x-quote blockquote { font-size: .98rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 4.5em; }
+  .home .x-poster .x-quote blockquote::before { display: none; }
+  .home .x-poster .x-quote figcaption { margin-top: .5rem; }
+  .home .x-poster .x-ctas { order: 4; margin: 1.4rem 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home .x-poster .x-ctas .pbtn { justify-content: center; }
+}
