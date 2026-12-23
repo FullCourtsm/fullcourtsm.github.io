@@ -521,3 +521,12 @@ label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3);
 
 .req-link { color: #2E6B4F; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .req-link:hover { color: #0F2E24; }
+.bos { font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.bos-a { color: var(--green, #2E6B4F); }
+.bos-b { color: #8a6a1f; }
+.bos-n { color: #7a7368; font-weight: 500; }
+/* "SPORTS MANAGEMENT" as wide as the logo */
+.brand .wm { width: max-content; }
+.brand .wm small.spread { display: flex; justify-content: space-between; letter-spacing: 0; width: 100%; }
+.brand .wm small.spread i { font-style: normal; }
+.brand .wm small.spread i.sp { width: .5em; }

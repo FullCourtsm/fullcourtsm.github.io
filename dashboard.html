@@ -13,7 +13,7 @@
 <body class="loading dash">
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Full Court Sports Management, home"><span class="wm"><img class="wm-logo" src="img/wordmark-dark.png?v=2" alt="Full Court" width="160" height="29"><small>SPORTS MANAGEMENT</small></span></a>
+    <a class="brand" href="index.html" aria-label="Full Court Sports Management, home"><span class="wm"><img class="wm-logo" src="img/wordmark-dark.png?v=2" alt="Full Court" width="160" height="29"><small class="spread" aria-hidden="true"><i>S</i><i>P</i><i>O</i><i>R</i><i>T</i><i>S</i><i class="sp"></i><i>M</i><i>A</i><i>N</i><i>A</i><i>G</i><i>E</i><i>M</i><i>E</i><i>N</i><i>T</i></small></span></a>
     <nav class="nav"><span class="who hide-sm">Staff dashboard</span><a class="btn btn-light btn-sm" href="players.html?view" target="_blank" rel="noopener" title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><button class="btn btn-light btn-sm" id="out">Sign out</button></nav>
   </div>
 </header>
@@ -82,6 +82,7 @@
         <select id="ppos"><option value="">All positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
         <select id="pav"><option value="">Any availability</option><option>Available now</option><option>Available next season</option><option>Under contract</option><option>Open to offers</option></select>
         <select id="pvis"><option value="">Visible &amp; hidden</option><option value="1">Visible to coaches</option><option value="0">Hidden</option></select>
+        <select id="pbos" aria-label="Passport"><option value="">Any passport</option><option value="A">Bosman A (EU)</option><option value="B">Bosman B (Cotonou)</option><option value="Non-Bosman">Non-Bosman</option></select>
         <div class="viewseg" role="group" aria-label="View">
           <button type="button" class="vbtn" data-view="cards" aria-pressed="true">Cards</button>
           <button type="button" class="vbtn" data-view="list" aria-pressed="false">List</button>

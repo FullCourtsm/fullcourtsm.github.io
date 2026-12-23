@@ -1083,3 +1083,15 @@
   .home #markets .mp { grid-template-areas: "head fig" "stats stats"; align-items: end; }
   .home #markets .mp-stats { margin-top: 1.6rem; }
 }
+/* Map starts level with the top of "International" and sits centred against title + text */
+@media (min-width: 861px) {
+  .home #markets .mp { align-items: stretch; }
+  .home #markets .mp-head { align-self: start; }
+  .home #markets .mp-fig { align-self: stretch; margin-top: 2.1rem; display: flex; align-items: center; }
+  .home #markets .mp-fig svg.mp-map { width: 100%; }
+}
+/* "SPORTS MANAGEMENT" runs exactly as wide as "FULL COURT" */
+.pn-brand span { width: max-content; }
+.pn-brand small.spread { display: flex; justify-content: space-between; letter-spacing: 0; width: 100%; }
+.pn-brand small.spread i { font-style: normal; }
+.pn-brand small.spread i.sp { width: .5em; }

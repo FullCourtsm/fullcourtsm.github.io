@@ -1,3 +1,4 @@
+import { bosman } from "./bosman.js?v=1";
 import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
 import { placeFields, wirePlaces, placeValues } from "./places.js?v=1";
 import { progress, hold, collapse, glide, searchExpand, skCards, skRows, handoff } from "./motion.js?v=1";
@@ -379,12 +380,13 @@ async function loadPhotos() {
   photos = await photoUrls(state.players);
   renderPlayers();
 }
+const bosTag = (p) => { const b = bosman(p); return b ? `<span class="bos bos-${b === "Non-Bosman" ? "n" : b.toLowerCase()}">${b === "Non-Bosman" ? "Non-Bosman" : "Bosman " + b}</span>` : ""; };
 function renderPlayers() {
   // Signed photo links last 1 hour: fetch them once, then refresh before they expire.
   if (state.players.length && Date.now() - photosAt > 50 * 60 * 1000) loadPhotos();
-  const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value;
+  const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value, bos = $("#pbos").value;
   let list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
-    && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis));
+    && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis) && (!bos || bosman(p) === bos));
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   ppage = Math.min(Math.max(1, ppage), pages);
   const from = (ppage - 1) * PER_PAGE, all = list;
@@ -398,12 +400,12 @@ function renderPlayers() {
   $("#plist").className = asList ? "player-list" : "player-grid";
   if (asList) {
     $("#plist").innerHTML = list.length ? `<div class="table-wrap"><table class="ptable">
-      <thead><tr><th></th><th>Player</th><th>Pos</th><th>Nationality</th><th class="num">Age</th><th>Height</th><th>Club · League</th><th>Availability</th><th class="num">Offers</th><th>Coaches</th></tr></thead>
+      <thead><tr><th></th><th>Player</th><th>Pos</th><th>Nationality</th><th>Passport</th><th class="num">Age</th><th>Height</th><th>Club · League</th><th>Availability</th><th class="num">Offers</th><th>Coaches</th></tr></thead>
       <tbody>${list.map((p) => {
         const n = state.offers.filter((o) => o.player_id === p.id).length, ph = photos[p.photo_path];
         return `<tr class="prow${p.published ? "" : " is-hidden"}" data-id="${esc(p.id)}" tabindex="0">
           <td><span class="pthumb"${ph ? ` style="background-image:url('${esc(ph)}')"` : ""}>${ph ? "" : esc(initials(p.full_name))}</span></td>
-          <td><b>${esc(p.full_name)}</b></td><td>${esc(p.position || "")}</td><td>${esc(p.nationality || "")}</td>
+          <td><b>${esc(p.full_name)}</b></td><td>${esc(p.position || "")}</td><td>${esc([p.nationality, p.second_nationality].filter(Boolean).join(" / "))}</td><td>${bosTag(p)}</td>
           <td class="num">${p.date_of_birth ? esc(age(p.date_of_birth)) : ""}</td>
           <td>${p.height_cm ? `${esc(cmToFeet(p.height_cm))} (${esc(p.height_cm)} cm)` : ""}</td>
           <td>${esc([p.current_club, p.league].filter(Boolean).join(" · "))}</td>
@@ -415,13 +417,13 @@ function renderPlayers() {
   }
   $("#plist").innerHTML = list.length ? list.map((p) => {
     const n = state.offers.filter((o) => o.player_id === p.id).length;
-    const flags = `<span class="flags">${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
+    const flags = `<span class="flags">${bosman(p) === "A" ? `<span class="pill pill-approved">Bosman A</span>` : ""}${p.published ? "" : `<span class="pill pill-rejected">Hidden</span>`}${n ? `<span class="pill pill-approved">${n} offer${n > 1 ? "s" : ""}</span>` : ""}</span>`;
     return playerCard(p, photos[p.photo_path])
       .replace('<button class="pcard"', `<button class="pcard${p.published ? "" : " is-hidden"}"`)
       .replace(/(<div class="ph"[^>]*>)/, `$1${flags}`);
   }).join("") : `<p class="empty">No players match these filters.</p>`;
 }
-["#pq", "#ppos", "#pav", "#pvis"].forEach((s) => $(s).addEventListener("input", () => { ppage = 1; renderPlayers(); }));
+["#pq", "#ppos", "#pav", "#pvis", "#pbos"].forEach((s) => $(s).addEventListener("input", () => { ppage = 1; renderPlayers(); }));
 $("#ppager").addEventListener("click", (e) => {
   const b = e.target.closest("[data-page]");
   if (!b || b.disabled) return;
