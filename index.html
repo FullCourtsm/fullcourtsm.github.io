@@ -41,21 +41,19 @@
 
 <main id="main">
   <!-- HERO -->
-  <section class="x-hero" aria-labelledby="hTitle">
-    <svg class="x-court" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="40" y="110" width="1360" height="760"/><line x1="720" y1="110" x2="720" y2="870"/><circle cx="720" cy="490" r="120"/><rect x="40" y="330" width="300" height="320"/><rect x="1100" y="330" width="300" height="320"/><circle cx="340" cy="490" r="120"/><circle cx="1100" cy="490" r="120"/></svg>
-    <div class="wrap x-grid">
-      <div class="x-copy">
-        <h1 id="hTitle" class="x-title"><span>Building</span> <span>careers,</span> <span class="x-accent">not just</span> <span class="x-ol">contracts.</span></h1>
-        <p class="x-lead">Independent basketball representation and career management. From first professional contracts to long-term career opportunities across Europe and beyond.</p>
-        <p class="x-proof">Personal career management, an international club network and long-term development, from a FIBA-licensed agent.</p>
-        <div class="x-ctas">
-          <a class="pbtn pbtn-dark" href="player.html">I'm a player <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="pbtn x-ghost" href="coach.html">I'm a coach <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </div>
-      <div class="x-card">
-        <span class="x-tag">Our players</span>
-        <div class="x-photo" id="hPhoto" aria-hidden="true"></div>
+  <section class="x-hero x-poster" aria-labelledby="hTitle">
+    <svg class="hf-court x-word" aria-hidden="true" viewBox="0 0 1600 360" >
+      <defs><clipPath id="xwClip"><text x="800" y="330" text-anchor="middle" textLength="1580" lengthAdjust="spacingAndGlyphs">FULL COURT</text></clipPath></defs>
+      <g clip-path="url(#xwClip)">
+        <rect x="0" y="0" width="1600" height="360" class="floor"/>
+        <g class="lines">
+          <line x1="10" y1="0" x2="10" y2="360"/><line x1="1590" y1="0" x2="1590" y2="360"/><line x1="800" y1="0" x2="800" y2="360"/><circle cx="800" cy="190" r="101.6"/><rect x="10" y="51.8" width="327.3" height="276.5" class="key"/><circle cx="337.3" cy="190" r="101.6"/><circle cx="98.9" cy="190" r="380.9"/><path d="M98.9 119.5A70.5 70.5 0 0 1 98.9 260.5"/><line x1="77.7" y1="139.2" x2="77.7" y2="240.8"/><circle cx="98.9" cy="190" r="12.7"/><g transform="translate(1600 0) scale(-1 1)"><rect x="10" y="51.8" width="327.3" height="276.5" class="key"/><circle cx="337.3" cy="190" r="101.6"/><circle cx="98.9" cy="190" r="380.9"/><path d="M98.9 119.5A70.5 70.5 0 0 1 98.9 260.5"/><line x1="77.7" y1="139.2" x2="77.7" y2="240.8"/><circle cx="98.9" cy="190" r="12.7"/></g>
+        </g>
+      </g>
+      <text x="800" y="330" text-anchor="middle" textLength="1580" lengthAdjust="spacingAndGlyphs" class="edge">FULL COURT</text>
+    </svg>
+    <div class="x-card">
+      <div class="x-photo" id="hPhoto" aria-hidden="true"></div>
         <figure class="x-quote" id="hQuote" hidden>
           <blockquote id="hqText"></blockquote>
           <figcaption><b id="hqName"></b><small id="hqMeta"></small></figcaption>
@@ -63,7 +61,16 @@
             <div class="hq-dots" id="hqDots" role="group" aria-label="Choose a player"></div>
           </div>
         </figure>
+    </div>
+    <div class="wrap x-base">
+      <div class="x-copy">
+        <h1 id="hTitle" class="x-title"><span>Building</span> <span>careers,</span> <span class="x-accent">not just</span> <span class="x-ol">contracts.</span></h1>
+        <p class="x-lead">Independent basketball representation and career management. From first professional contracts to long-term career opportunities across Europe and beyond.</p>
       </div>
+        <div class="x-ctas">
+          <a class="pbtn pbtn-dark" href="player.html">I'm a player <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="pbtn x-ghost" href="coach.html">I'm a coach <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
     </div>
     <a class="x-scroll" href="#join" aria-label="Scroll down to see more">
       <span>Scroll to see more</span>
@@ -216,7 +223,7 @@
 </footer>
 <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
 <script>(() => { const w = document.querySelector(".pillnav-w"), h = document.querySelector(".x-hero"), c = document.querySelector(".x-scroll");
-  if (!w || !h) return; const lg = w.querySelector(".wm-logo"); const f = () => { const sol = scrollY > h.offsetHeight - 90; w.classList.toggle("solid", sol); if (lg) { const want = sol ? "img/wordmark.png?v=2" : "img/wordmark-sand.png?v=1"; if (lg.getAttribute("src") !== want) lg.setAttribute("src", want); } if (c) c.classList.toggle("gone", scrollY > 40); };
+  if (!w || !h) return; const lg = w.querySelector(".wm-logo"); const f = () => { const sol = scrollY > 40; w.classList.toggle("solid", sol); if (lg) { const want = sol ? "img/wordmark.png?v=2" : "img/wordmark-sand.png?v=1"; if (lg.getAttribute("src") !== want) lg.setAttribute("src", want); } if (c) c.classList.toggle("gone", scrollY > 40); };
   addEventListener("scroll", f, { passive: true }); f(); })();</script>
 <script src="js/hero.js?v=202612221116" defer></script>
 <script src="js/fold.js?v=3" defer></script>
