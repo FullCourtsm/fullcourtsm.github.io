@@ -29,7 +29,7 @@
 
 <header class="pillnav-w">
   <nav class="pillnav" aria-label="Main">
-    <a class="pn-brand" href="index.html" aria-label="Full Court Sports Management, home"><span><img class="wm-logo" src="img/wordmark.png?v=2" alt="Full Court" width="150" height="27"><small>Sports Management</small></span></a>
+    <a class="pn-brand" href="index.html" aria-label="Full Court Sports Management, home"><span><img class="wm-logo" src="img/wordmark-sand.png?v=1" alt="Full Court" width="150" height="27"><small>Sports Management</small></span></a>
     <div class="pn-links">
       <a href="#approach">Approach</a>
       <a href="#markets">Where we work</a>
@@ -98,7 +98,6 @@
           <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><span class="b-num">03</span><h3>Contract Negotiation</h3><p>Contracts, financial terms and professional conditions, negotiated for you by a FIBA-licensed agent.</p></div>
           <div role="tabpanel" id="p4" aria-labelledby="t4" hidden><span class="b-num">04</span><h3>On &amp; Off the Court</h3><p>Support beyond the contract: settling in, guidance and managing your career season after season.</p></div>
         </div>
-        <img class="ap-ph" src="img/tiles/rodrigo-almeida.webp?v=4" alt="" aria-hidden="true">
         <div class="b-tile" data-slot="0"></div>
         <div class="b-tile" data-slot="1"></div>
         <div class="b-tile b-tall" data-slot="2"></div>
@@ -159,16 +158,14 @@
   <!-- WHERE WE WORK -->
   <section class="h-sec h-dark" id="markets" aria-labelledby="mTitle">
     <div class="wrap">
-      <h2 id="mTitle" class="d-title light">Where our players play</h2>
-      <p class="lead-dark">Based in Portugal, focused on Europe and open to the world. This season our players are under contract in these leagues.</p>
-      <div class="lg">
-        <div class="lg-c"><h3>Portugal</h3><ul>
-          <li><span>Liga Betclic</span><b>1</b></li><li><span>Proliga</span><b>5</b></li><li><span>CN1</span><b>21</b></li><li><span>CN2</span><b>5</b></li></ul></div>
-        <div class="lg-c"><h3>Ukraine</h3><ul><li><span>Superliga</span><b>3</b></li></ul></div>
-        <div class="lg-c"><h3>Spain</h3><ul><li><span>Tercera FEB</span><b>2</b></li></ul></div>
-        <div class="lg-c"><h3>Germany</h3><ul><li><span>2. Regionalliga Süd</span><b>1</b></li></ul></div>
+      <span class="eyebrow">Where we work</span>
+      <h2 id="mTitle" class="d-title light">International placements. <span class="outline">European focus.</span></h2>
+      <p class="lead-dark">We place players in the international market, with a strong focus on Europe, where we are based. Every move is about the right club and the right league, wherever that is.</p>
+      <div class="mk">
+        <div><span>01</span><b>Based in Portugal</b><small>Our home and the heart of our network.</small></div>
+        <div><span>02</span><b>Focus on Europe</b><small>Most of our placements are in European leagues.</small></div>
+        <div><span>03</span><b>Open to the world</b><small>We follow the opportunity, inside or outside Europe.</small></div>
       </div>
-      <p class="lg-note">Players under contract, season 2026/27.</p>
     </div>
   </section>
 
@@ -219,11 +216,8 @@
 </footer>
 <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
 <script>(() => { const w = document.querySelector(".pillnav-w"), h = document.querySelector(".x-hero"), c = document.querySelector(".x-scroll");
-  if (!w || !h) return; const f = () => { w.classList.toggle("solid", scrollY > h.offsetHeight - 90); if (c) c.classList.toggle("gone", scrollY > 40); };
+  if (!w || !h) return; const lg = w.querySelector(".wm-logo"); const f = () => { const sol = scrollY > h.offsetHeight - 90; w.classList.toggle("solid", sol); if (lg) { const want = sol ? "img/wordmark.png?v=2" : "img/wordmark-sand.png?v=1"; if (lg.getAttribute("src") !== want) lg.setAttribute("src", want); } if (c) c.classList.toggle("gone", scrollY > 40); };
   addEventListener("scroll", f, { passive: true }); f(); })();</script>
-<script>document.addEventListener("fc-tab", (e) => { const im = document.querySelector(".ap-ph"); if (!im) return;
-  const f = ["rodrigo-almeida", "brandon-adelman", "xavier-griffith", "ernesto-fortes"][e.detail] || "rodrigo-almeida";
-  im.classList.remove("on"); void im.offsetWidth; im.src = `img/tiles/${f}.webp?v=4`; im.classList.add("on"); });</script>
 <script src="js/hero.js?v=202612221116" defer></script>
 <script src="js/fold.js?v=3" defer></script>
 <script src="js/vendor/lenis/lenis.min.js" defer></script>
