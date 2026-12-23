@@ -1035,3 +1035,6 @@
 .home #approach .b-panel [role="tabpanel"] h3 { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1; }
 .home #markets .mp-map circle { stroke: none; }
 .home #markets .mp-map .mp-clubs circle { stroke: var(--ink, #0F2E24); stroke-width: 2.5; }
+.mp.on-ie .mp-dots .c-ie { fill: var(--sand, #E8DCC4); }
+.mp.on-ie .mp-clubs .c-ie { opacity: 1; transform: scale(1); }
+.mp.on-ie .mp-list .c-ie { color: var(--chalk, #F7F3EA); }

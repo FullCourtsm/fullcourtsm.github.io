@@ -2,7 +2,7 @@
 (() => {
   const box = document.getElementById("mpMap");
   if (!box) return;
-  const order = ["pt", "es", "de", "ua"];
+  const order = ["pt", "es", "ie", "de", "ua"];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const set = (n) => order.forEach((c, i) => box.classList.toggle("on-" + c, i < n));
   if (calm) { set(order.length); return; }
