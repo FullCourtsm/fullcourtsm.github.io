@@ -929,3 +929,11 @@
 @media (max-width: 860px) { .home .x-poster .x-tag { margin-top: .2rem; font-size: .72rem; } }
 .home .x-poster .x-tag { background: none; border: 0; padding: 0; border-radius: 0; }
 @media (min-width: 861px) { .home .x-poster .x-copy { margin-bottom: 10.5rem; } }
+/* FIBA + Worldwide as on the original layout (stacked), without the pill */
+.home .x-poster .x-tag { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; margin: 0 0 1.2rem; letter-spacing: 0; text-transform: none; font: inherit; }
+.home .x-poster .x-tag .x-fiba { gap: .55rem; font: 700 .95rem/1.2 Manrope, sans-serif; letter-spacing: .01em; text-transform: none; color: var(--chalk); }
+.home .x-poster .x-tag .x-fiba svg { width: 22px; height: 22px; stroke: var(--sand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.home .x-poster .x-tag .x-kick { font: 600 .78rem/1.2 Manrope, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--sand); }
+.home .x-poster .x-tag .x-kick::before { content: "[ "; display: inline; opacity: .55; }
+.home .x-poster .x-tag .x-kick::after { content: " ]"; display: inline; opacity: .55; }
+@media (max-width: 860px) { .home .x-poster .x-tag .x-kick { display: inline; font-size: .68rem; letter-spacing: .12em; white-space: nowrap; } }
