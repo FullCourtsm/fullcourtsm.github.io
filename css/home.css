@@ -941,3 +941,10 @@
 @media (min-width: 861px) { .home .x-poster .x-quote { top: 37%; right: calc(4vw + 28px); } }
 /* Quote further from the player: up and to the right */
 @media (min-width: 861px) { .home .x-poster .x-quote { top: 41%; right: 2.5vw; width: min(310px, 21vw); } }
+/* Option A: buttons under the text on computers, no empty gap below "contracts." */
+@media (min-width: 861px) {
+  .home .x-poster .x-base { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2rem; bottom: clamp(3rem, 8vh, 5.5rem); }
+  .home .x-poster .x-copy { margin-bottom: 0; }
+  .home .x-poster .x-ctas { margin: 0; }
+}
+@media (min-width: 861px) { .home .x-poster .x-base > .x-copy, .home .x-poster .x-base > .x-ctas { align-self: flex-start; margin-left: 0; margin-right: 0; } }
