@@ -889,3 +889,30 @@
 .home .x-poster .x-ctas .pbtn:focus-visible { outline: 2px solid var(--sand); outline-offset: 4px; }
 @media (max-width: 860px) { .home .x-poster .x-ctas { margin-left: 16px; } }
 .home .x-poster .x-ctas .pbtn svg { stroke: currentColor; color: inherit; }
+/* Key (paint) in a clearly different tone, the same in every letter it touches */
+.home .x-poster .x-word .lines .key { fill: #D9CCB0; stroke: #2E6B4F; }
+.home .x-poster .x-word .lines .keyc { stroke: none; }
+/* Logo never changes colour */
+.home .x-poster .x-word.docked .floor { fill: #EFE6D2; }
+.home .x-poster .x-word.docked .lines { stroke: #2E6B4F; }
+/* ===== Header: one bar from edge to edge, dark green, no pill ===== */
+.home .pillnav-w { padding: 0; top: 0; }
+.home .pillnav, .home .pillnav-w.solid .pillnav { max-width: none; width: 100%; margin: 0; border-radius: 0; border: 0;
+  padding: 12px max(4vw, calc((100vw - 1640px) / 2)); box-shadow: none;
+  background: rgba(15, 46, 36, .9); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(232, 220, 196, .12); }
+.home .pillnav .pn-brand small, .home .pillnav-w.solid .pn-brand small { color: var(--sand); }
+.home .pillnav .pn-links a, .home .pillnav-w.solid .pn-links a { color: var(--chalk); }
+.home .pillnav .pn-links a:hover { background: none; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.home .pillnav .pn-links .pn-staff, .home .pillnav-w.solid .pn-links .pn-staff { color: rgba(247, 243, 234, .7); }
+/* Get started: same underline-to-button as the hero */
+.home .pillnav .pn-cta, .home .pillnav-w.solid .pn-cta { position: relative; isolation: isolate; background: none; color: var(--chalk); border-radius: 3px; padding: 0 14px; min-height: 44px; transition: color .2s var(--ease); }
+.home .pillnav .pn-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 3px; background: var(--sand);
+  clip-path: inset(calc(100% - 9px) 14px 8px 14px); transition: clip-path .32s var(--ease); }
+.home .pillnav .pn-cta svg { color: inherit; stroke: currentColor; transition: transform .25s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .home .pillnav .pn-cta:hover::before { clip-path: inset(0 0 0 0); }
+  .home .pillnav .pn-cta:hover { color: var(--ink); }
+  .home .pillnav .pn-cta:hover svg { transform: translateX(4px); }
+}
+.hf-court .lines .keyc { stroke: none; }

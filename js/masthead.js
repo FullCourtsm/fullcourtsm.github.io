@@ -28,7 +28,6 @@
     const x = lerp(from.x, to.x, t), y = lerp(from.y, to.y, t);
     word.style.top = `${from.y}px`; word.style.left = `${from.x}px`; word.style.width = `${from.w}px`;
     word.style.transform = `translate(${x - from.x}px, ${y - from.y}px) scale(${s})`;
-    word.classList.toggle("docked", t > .92 && wrap.classList.contains("solid"));
     word.classList.toggle("high", t > .15);
   }
   const ask = () => { if (on && !raf) raf = requestAnimationFrame(frame); };
