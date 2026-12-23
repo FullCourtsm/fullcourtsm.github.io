@@ -865,3 +865,10 @@
 .x-poster .x-word.docked .floor { fill: var(--ink); }
 .x-poster .x-word.docked .edge { stroke: var(--ink); }
 .fc-fly .home .x-poster, .fc-fly .x-poster { z-index: auto; }
+/* Wordmark in cream for contrast on the green; court lines in green inside the letters */
+.home .x-poster .x-word .floor { fill: #EFE6D2; }
+.home .x-poster .x-word .lines { stroke: #2E6B4F; }
+.home .x-poster .x-word .lines .key { fill: rgba(46,107,79,.12); }
+.home .x-poster .x-word .edge { stroke: none; }
+.home .x-poster .x-word.docked .floor { fill: var(--ink); }
+.home .x-poster .x-word.docked .lines { stroke: var(--sand); }
