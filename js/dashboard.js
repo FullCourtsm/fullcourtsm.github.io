@@ -407,9 +407,9 @@ const bosTag = (p) => { const b = bosman(p); return b ? `<span class="bos bos-${
 function renderPlayers() {
   // Signed photo links last 1 hour: fetch them once, then refresh before they expire.
   if (state.players.length && Date.now() - photosAt > 50 * 60 * 1000) loadPhotos();
-  const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value, bos = $("#pbos").value;
+  const q = $("#pq").value.trim().toLowerCase(), pos = $("#ppos").value, av = $("#pav").value, vis = $("#pvis").value, bos = $("#pbos").value, sig = $("#psig").value;
   let list = state.players.filter((p) => (!q || [p.full_name, p.current_club, p.nationality, p.league, p.email].some((v) => (v || "").toLowerCase().includes(q)))
-    && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis) && (!bos || bosman(p) === bos));
+    && (!pos || p.position === pos) && (!av || p.availability === av) && (!vis || String(+p.published) === vis) && (!bos || bosman(p) === bos) && (!sig || String(+!!(p.current_club || "").trim()) === sig));
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   ppage = Math.min(Math.max(1, ppage), pages);
   const from = (ppage - 1) * PER_PAGE, all = list;
@@ -446,7 +446,7 @@ function renderPlayers() {
       .replace(/(<div class="ph"[^>]*>)/, `$1${flags}`);
   }).join("") : `<p class="empty">No players match these filters.</p>`;
 }
-["#pq", "#ppos", "#pav", "#pvis", "#pbos"].forEach((s) => $(s).addEventListener("input", () => { ppage = 1; renderPlayers(); }));
+["#pq", "#ppos", "#pav", "#pvis", "#pbos", "#psig"].forEach((s) => $(s).addEventListener("input", () => { ppage = 1; renderPlayers(); }));
 $("#ppager").addEventListener("click", (e) => {
   const b = e.target.closest("[data-page]");
   if (!b || b.disabled) return;

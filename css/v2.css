@@ -114,3 +114,6 @@
 .v2 .media-drop b { color: #0F2E24; }
 .v2 .req-media { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; }
 .v2 .req-media img { width: 120px; height: 150px; object-fit: cover; border-radius: 4px; background: #E8DCC4; display: block; }
+/* Admin tab bar: no scrollbar (it could still scroll sideways on small screens) */
+.v2 .tabs { overflow-y: hidden; scrollbar-width: none; }
+.v2 .tabs::-webkit-scrollbar { display: none; }
