@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=202612231110">
-<link rel="stylesheet" href="css/v2.css?v=202612231255">
+<link rel="stylesheet" href="css/v2.css?v=202612231557">
 <script src="js/consent.js?v=1" defer></script>
 </head>
 <body class="v2">
@@ -70,6 +70,7 @@
             <div><label for="availability">Availability</label><select id="availability" name="availability" required><option value="">Choose…</option><option>Available now</option><option>Under contract</option></select></div>
             <div><label for="salary_band">Salary expectation <span class="opt">(net / month)</span></label><select id="salary_band" name="salary_band"></select></div>
             <div class="span-2"><label for="links">Highlights video on YouTube</label><input id="links" name="links" type="url" required inputmode="url" placeholder="https://www.youtube.com/watch?v=…" aria-describedby="linksHelp"><span id="linksHelp" class="muted small">Required. Upload your highlights to YouTube (public or unlisted) and paste the link here.</span></div>
+            <div class="span-2"><label for="media_photo">Media day photo <span class="opt">(optional)</span></label><label class="media-drop" for="media_photo"><input id="media_photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><img alt="" hidden><span class="md-txt"><b>Choose a photo</b><span class="muted small">A media day photo in your jersey, facing the camera. JPG or PNG.</span></span></label></div>
             <div class="span-2"><label for="message">Anything we should know? <span class="opt">(optional)</span></label><textarea id="message" name="message" placeholder="Current situation, contract status, goals…"></textarea></div>
           </div>
         </fieldset>
@@ -92,6 +93,6 @@
     </div>
   </div></section>
 </main>
-<script type="module" src="js/request.js?v=202612221330"></script>
+<script type="module" src="js/request.js?v=202612231557"></script>
 </body>
 </html>

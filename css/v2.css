@@ -104,3 +104,13 @@
 .v2 .page-head:has(+ .form-page) .ph-photo { height: calc(100% - 12px); }
 @media (max-width: 560px) { .v2 .page-head:has(+ .form-page) h1 { font-size: 2.1rem; } .v2 .page-head:has(+ .form-page) h1 .o { display: block; margin-left: 0; } }
 @media (max-width: 860px) { .v2 .form-page .mid { display: flex; flex-direction: column; } .v2 .form-page .mid > .fp-side { order: 2; margin-top: 2.4rem; } }
+
+/* Media day photo picker on the player form */
+.v2 .media-drop { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; border: 1.5px dashed rgba(15,46,36,.28); border-radius: 4px; cursor: pointer; background: #fff; }
+.v2 .media-drop:hover, .v2 .media-drop:focus-within { border-color: #2E6B4F; }
+.v2 .media-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.v2 .media-drop img { width: 64px; height: 80px; object-fit: cover; border-radius: 3px; flex: none; }
+.v2 .media-drop .md-txt { display: flex; flex-direction: column; gap: .15rem; }
+.v2 .media-drop b { color: #0F2E24; }
+.v2 .req-media { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; }
+.v2 .req-media img { width: 120px; height: 150px; object-fit: cover; border-radius: 4px; background: #E8DCC4; display: block; }

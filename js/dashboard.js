@@ -1,5 +1,5 @@
 import { bosman } from "./bosman.js?v=202612231110";
-import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel } from "./app.js";
+import { $, $$, sb, esc, toast, busy, requireRole, signOut, openModal, closeModal, formData, money, fmtDate, callFn, cmToFeet, age, OFFER_STATUSES, openPlayerPdf , lastSeason, salaryOptions, salaryLabel, signedUrl } from "./app.js";
 import { placeFields, wirePlaces, placeValues } from "./places.js?v=202612231110";
 import { progress, hold, collapse, glide, searchExpand, skCards, skRows, handoff } from "./motion.js?v=1";
 import { playerDetailHtml, playerCard, photoUrls, availableLabel, initials } from "./player-view.js?v=202612231239";
@@ -175,6 +175,7 @@ function renderRequests() {
           ${row("Role", r.title)}${r.links ? `<dt>Links</dt><dd>${linkify(r.links)}</dd>` : ""}${row("Message", r.message)}
           ${row("Received", fmtDate(r.created_at))}
         </dl>
+        ${r.media_photo_path ? `<div class="req-media"><span class="muted small">Media day photo${r.media_processed_at ? " · on the profile" : " · to be prepared"}</span><a target="_blank" rel="noopener" data-media="${esc(r.media_photo_path)}"><img alt="Media day photo of ${esc(r.full_name)}"></a></div>` : ""}
       </div>
       <div class="actions">
         ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Hold to reject</button>` : ""}
@@ -184,6 +185,12 @@ function renderRequests() {
       </div>
     </div>`).join("") : `<div class="empty">No requests here.</div>`;
 }
+// Media day photos are private: load each with a short-lived signed link.
+new MutationObserver(() => $$("#requests [data-media]").forEach(async (a) => {
+  if (a.dataset.loaded) return; a.dataset.loaded = 1;
+  const url = await signedUrl(a.dataset.media, 3600);
+  if (url) { a.href = url; a.querySelector("img").src = url; }
+})).observe($("#requests"), { childList: true });
 ["#aStatus", "#aKind"].forEach((s) => $(s).addEventListener("input", renderRequests));
 // "Hold to reject": wired after each render, the click handler below skips these buttons.
 new MutationObserver(() => $$("#requests [data-reject]").forEach((b) => hold(b, () => review(b, { id: b.dataset.reject, action: "reject" }), { doneText: "Rejected" })))

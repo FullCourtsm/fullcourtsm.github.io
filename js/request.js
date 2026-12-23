@@ -16,6 +16,28 @@ const isYouTube = (url) => {
 const form = $("#req");
 if ($("#salary_band")) { $("#salary_band").innerHTML = salaryOptions("").replace("Not set", "Prefer not to say"); await import("./measure.js"); }
 form.elements.links?.addEventListener("input", (e) => e.target.setCustomValidity(""));
+
+// Media day photo: shrink in the browser (long side 1800 px, JPEG) so the upload stays small.
+let mediaPhoto = null;
+const mp = $("#media_photo");
+mp?.addEventListener("change", async () => {
+  const f = mp.files?.[0], box = mp.closest(".media-drop");
+  mediaPhoto = null;
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    mediaPhoto = c.toDataURL("image/jpeg", 0.88);
+    const img = box.querySelector("img"); img.src = mediaPhoto; img.hidden = false;
+    box.querySelector("b").textContent = "Photo added · change";
+  } catch {
+    mp.value = "";
+    toast("We couldn't read that photo. Please try a JPG or PNG.", "err");
+  }
+});
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const yt = form.elements.links;
@@ -27,6 +49,7 @@ form.addEventListener("submit", async (e) => {
   const btn = form.querySelector("button[type=submit]");
   const data = formData(form);
   if (form.elements.whatsapp) data.whatsapp = form.elements.whatsapp.checked;
+  if (mediaPhoto) data.media_photo = mediaPhoto;
   if ($("#salary_band") && !$('input[name="height_cm"]').value) { toast("Please add your height.", "err"); return; }
   const pr = progress(btn, "Sending…");
   try {
