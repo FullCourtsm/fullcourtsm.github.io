@@ -694,3 +694,8 @@
   .home .x-quote .hq-dots button::after { background: rgba(247,243,234,.3); }
   .home .x-quote .hq-dots button[aria-current]::after { background: var(--sand); }
 }
+/* No quote indicator; the player stands on the bottom edge of the green */
+.home .x-quote .hq-ctrl { display: none; }
+.home .x-hero { padding-bottom: 0; }
+.home .x-copy { padding-bottom: clamp(3rem, 6vw, 4.5rem); }
+.home .x-photo img { bottom: 0; }
