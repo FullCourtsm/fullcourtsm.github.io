@@ -31,6 +31,7 @@ mp?.addEventListener("change", async () => {
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
     mediaPhoto = c.toDataURL("image/jpeg", 0.88);
+    box.classList.remove("missing");
     const img = box.querySelector("img"); img.src = mediaPhoto; img.hidden = false;
     box.querySelector("b").textContent = "Photo added · change";
   } catch {
@@ -44,6 +45,12 @@ form.addEventListener("submit", async (e) => {
   if (yt && yt.required) yt.setCustomValidity(yt.value.trim() && !isYouTube(yt.value) ? "Please paste a YouTube video link (youtube.com or youtu.be)." : "");
   if (!form.checkValidity()) {
     form.reportValidity();
+    return;
+  }
+  if (mp && !mediaPhoto) {
+    toast("Please add a media day photo.", "err");
+    mp.closest(".media-drop").classList.add("missing");
+    mp.closest(".media-drop").scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   const btn = form.querySelector("button[type=submit]");

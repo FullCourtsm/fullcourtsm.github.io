@@ -117,3 +117,4 @@
 /* Admin tab bar: no scrollbar (it could still scroll sideways on small screens) */
 .v2 .tabs { overflow-y: hidden; scrollbar-width: none; }
 .v2 .tabs::-webkit-scrollbar { display: none; }
+.v2 .media-drop.missing { border-color: #E5482F; background: #FDF1EE; }
