@@ -61,6 +61,6 @@ const ini = (n) => String(n).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").
   const html = out.map(card).join("");
   row.innerHTML = html + `<div class="sg-dup" aria-hidden="true">${html}</div>`;
   row.style.setProperty("--sg-dur", Math.round(out.length * 4.5) + "s");
-  box.querySelector(".sg-count").textContent = `${list.length} players`;
+  const cnt = box.querySelector(".sg-count"); if (cnt) cnt.textContent = `${list.length} players`;
   box.hidden = false;
 })();

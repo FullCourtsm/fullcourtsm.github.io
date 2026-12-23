@@ -965,3 +965,26 @@
   .home .x-poster .x-lead { max-width: 460px; }
 }
 @media (min-width: 861px) { .home .x-poster .x-photo img { left: calc(50% + var(--ww) * .07); } }
+/* Hero on computers = one fixed composition (designed at 1366x768), scaled as a whole to every screen.
+   --s is the stage width and --z its scale; js in index.html sets both, these are fallbacks. */
+@media (min-width: 861px) {
+  :root { --s: min(100vw, 177.86vh); --z: 1; }
+  .home .x-poster { height: calc(var(--s) * 768 / 1366); min-height: 0; }
+  .home .x-poster .x-word { top: calc(var(--s) * 23 / 1366); left: calc(50% - var(--s) / 2 + var(--s) * 49 / 1366); right: auto; width: calc(var(--s) * 1267 / 1366); margin: 0; }
+  .home .x-poster .x-photo { inset: calc(var(--s) * 213 / 1366) 0 0 0; }
+  .home .x-poster .x-photo img { height: 100%; left: calc(50% - var(--s) / 2 + var(--s) * 772 / 1366); }
+  .home .x-poster .x-quote { top: calc(var(--s) * 331 / 1366); left: calc(50% - var(--s) / 2 + var(--s) * 1016 / 1366); right: auto; bottom: auto; width: calc(var(--s) * 287 / 1366); }
+  .home .x-poster .x-quote > * { zoom: var(--z); }
+  .home .x-poster .x-base { top: calc(var(--s) * 348 / 1366); left: calc(50% - var(--s) / 2 + var(--s) * 63 / 1366); right: auto; bottom: auto; width: auto; max-width: none; padding: 0; gap: calc(var(--s) * 27 / 1366); }
+  .home .x-poster .x-base > .x-copy, .home .x-poster .x-base > .x-ctas { zoom: var(--z); margin: 0; }
+  .home .x-poster .x-title { font-size: 53.76px; }
+}
+/* The hero always fills the screen; any extra height is split evenly above and below the composition, the player stays on the bottom edge */
+@media (min-width: 861px) {
+  .home .x-poster { --sh: calc(var(--s) * 768 / 1366); --oy: calc((max(var(--sh), 100vh) - var(--sh)) / 2); height: max(var(--sh), 100vh); }
+  .home .x-poster .x-word { top: calc(var(--oy) + var(--s) * 23 / 1366); }
+  .home .x-poster .x-photo { inset: auto 0 0 0; height: calc(var(--oy) + var(--s) * 555 / 1366); }
+  .home .x-poster .x-photo img { height: calc(var(--s) * 555 / 1366); top: auto; bottom: 0; }
+  .home .x-poster .x-quote { top: calc(var(--oy) + var(--s) * 331 / 1366); }
+  .home .x-poster .x-base { top: calc(var(--oy) + var(--s) * 348 / 1366); }
+}
