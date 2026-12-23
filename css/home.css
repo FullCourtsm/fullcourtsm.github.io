@@ -655,3 +655,28 @@
 ::selection { background: var(--green); color: var(--chalk); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .home { font-variant-numeric: tabular-nums; }
+
+/* ===== Template 2: dark court hero ===== */
+.home .x-hero { background: radial-gradient(55% 75% at 74% 62%, #2E6B4F 0%, rgba(46,107,79,0) 70%), var(--ink); color: var(--chalk); overflow: hidden; }
+.x-court { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--chalk); stroke-width: 2.5; opacity: .1; pointer-events: none; z-index: 0; }
+.home .x-court { stroke: var(--chalk); stroke-width: 2.5; }
+.home .x-hero .wrap { position: relative; z-index: 1; }
+.home .x-title, .home .x-title .x-accent { color: var(--chalk); }
+.x-title .x-ol { color: transparent; -webkit-text-stroke: clamp(1.5px, .18vw, 2.5px) var(--chalk); font-weight: 600; }
+.home .x-lead { color: rgba(247,243,234,.86); }
+.home .x-proof { color: rgba(247,243,234,.66); }
+.home .x-hero .pbtn-dark { background: var(--sand); color: var(--ink); }
+.home .x-hero .pbtn-dark:hover { background: #fff; }
+.home .x-hero .x-ghost { border-color: rgba(247,243,234,.7); color: var(--chalk); }
+.home .x-hero .x-ghost:hover { background: var(--chalk); color: var(--ink); }
+.home .x-card { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.home .x-photo img { filter: none; height: 100%; transform: translateX(-46%); transition: opacity .7s var(--ease), transform .9s var(--ease); }
+.home .x-photo img.on { transform: translateX(-50%); }
+/* the player arrives first, then the quote */
+.home .x-quote.on blockquote, .home .x-quote.on figcaption { animation: xq .6s var(--ease) .55s both; }
+.home .x-quote { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .home .x-photo img { transform: translateX(-50%); transition: opacity .3s; } .home .x-quote.on blockquote, .home .x-quote.on figcaption { animation: none; } }
+.home .x-quote { color: var(--ink); left: auto; right: 0; bottom: 24px; width: min(440px, 100%); }
+.home .x-hero .pbtn-dark svg { color: var(--ink); stroke: var(--ink); }
+.home .x-proof { margin-bottom: 1.8rem; }
+@media (max-width: 860px) { .home .x-quote { left: 12px; right: 12px; width: auto; } }
