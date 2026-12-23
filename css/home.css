@@ -838,3 +838,11 @@
   .home .x-poster .x-ctas { order: 4; margin: 1.4rem 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .home .x-poster .x-ctas .pbtn { justify-content: center; }
 }
+/* bigger headline on computers: three lines, still clear of the player */
+@media (min-width: 861px) {
+  .home .x-poster .x-title { font-size: clamp(2.8rem, 4.6vw, 4.6rem); line-height: .9; }
+  .home .x-poster .x-title .x-ol { display: block; }
+  .home .x-poster .x-copy { max-width: 600px; }
+  .home .x-poster .x-lead { max-width: 420px; }
+}
+@media (min-width: 861px) { .home .x-poster .x-photo img { left: 57%; } }
