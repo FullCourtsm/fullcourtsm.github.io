@@ -159,9 +159,9 @@ function linkify(t) {
 function renderRequests() {
   renderWaiting();
   const st = $("#aStatus").value, k = $("#aKind").value;
-  const list = state.requests.filter((r) => (!st || r.status === st) && (!k || r.kind === k) && !(r.kind === "player" && r.status === "pending" && r.tier));
-  const onBoard = state.requests.filter((r) => r.kind === "player" && r.status === "pending" && r.tier).length;
-  $("#avNList").textContent = state.requests.filter((r) => r.status === "pending" && !(r.kind === "player" && r.tier)).length || "";
+  const list = state.requests.filter((r) => (!st || r.status === st) && (!k || r.kind === k) && !(r.kind === "player" && r.status === "pending" && (r.tier || r.on_board)));
+  const onBoard = state.requests.filter((r) => r.kind === "player" && r.status === "pending" && (r.tier || r.on_board)).length;
+  $("#avNList").textContent = state.requests.filter((r) => r.status === "pending" && !(r.kind === "player" && (r.tier || r.on_board))).length || "";
   const row = (label, v) => (v ? `<dt>${label}</dt><dd>${esc(v)}</dd>` : "");
   $("#requests").innerHTML = list.length ? list.map((r) => `
     <div class="req">
@@ -181,8 +181,8 @@ function renderRequests() {
         ${r.media_photo_path ? `<div class="req-media"><span class="muted small">Media day photo${r.media_processed_at ? " · on the profile" : " · to be prepared"}</span><a target="_blank" rel="noopener" data-media="${esc(r.media_photo_path)}"><img alt="Media day photo of ${esc(r.full_name)}"></a></div>` : ""}
       </div>
       <div class="actions">
-        ${r.status === "pending" && r.kind === "player" ? `<div class="tierpick"><span class="muted small">Rate him to send him to the board</span><div>${TIERS.map(([t, n, sub]) => `<button type="button" class="tp ${t}" data-tier-for="${r.id}" data-tier="${t}" title="${n} · ${sub}">${t === "reject" ? "Reject" : n.replace("Tier ", "T")}</button>`).join("")}</div></div>` : ""}
-        ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Hold to reject</button>` : ""}
+        ${r.status === "pending" && r.kind === "player" ? `<div class="tierpick"><span class="muted small">Or rate him now</span><div>${TIERS.map(([t, n, sub]) => `<button type="button" class="tp ${t}" data-tier-for="${r.id}" data-tier="${t}" title="${n} · ${sub}">${t === "reject" ? "Reject" : n.replace("Tier ", "T")}</button>`).join("")}</div></div>` : ""}
+        ${r.status === "pending" ? (r.kind === "player" ? `<button class="btn btn-orange btn-sm" data-toboard="${r.id}">Add to board</button>` : `<button class="btn btn-orange btn-sm" data-approve="${r.id}">Approve</button>`) + `<button class="btn btn-danger btn-sm" data-reject="${r.id}">Hold to reject</button>` : ""}
         ${r.status === "approved" && r.kind === "player" && r.player_id ? `<button class="btn btn-ghost btn-sm" data-open="${r.player_id}">Open player</button>` : ""}
         ${r.status === "approved" && r.kind === "coach" ? `<button class="btn btn-ghost btn-sm" data-resend="${r.id}">Resend access email</button>` : ""}
         ${r.status === "rejected" ? `<button class="btn btn-ghost btn-sm" data-approve="${r.id}">Approve anyway</button>` : ""}
@@ -202,6 +202,18 @@ new MutationObserver(() => $$("#requests [data-reject]").forEach((b) => hold(b, 
   .observe($("#requests"), { childList: true });
 $("#requests").addEventListener("click", async (e) => {
   if (e.target.closest("[data-goboard]")) { e.preventDefault(); return setAV("board"); }
+  const tb = e.target.closest("[data-toboard]");
+  if (tb) {
+    const r = state.requests.find((x) => x.id === tb.dataset.toboard); if (!r) return;
+    const card = tb.closest(".req"); busy(tb, true, "…");
+    const res = await sb.from("access_requests").update({ on_board: true }).eq("id", r.id);
+    if (res.error) { busy(tb, false); return toast(res.error.message, "err"); }
+    r.on_board = true;
+    if (card) await collapse(card);
+    renderRequests(); renderDraft();
+    toast(`${r.full_name} is on the draft board, under Needs a tier.`);
+    return;
+  }
   const tp = e.target.closest("[data-tier-for]");
   if (tp) {
     const r = state.requests.find((x) => x.id === tp.dataset.tierFor); if (!r) return;
@@ -1032,10 +1044,10 @@ function renderDraft() {
     const l = pool.filter((r) => r.tier).filter((r) => (r.tier || "") === t && (r.position || "") === pos);
     return `<div class="dcell" data-tier="${t}" data-pos="${pos}">${l.map(strip).join("")}</div>`;
   };
-  const rated = pool.filter((r) => r.tier), toRate = pool.filter((r) => !r.tier && r._p);
+  const rated = pool.filter((r) => r.tier), toRate = pool.filter((r) => !r.tier && (r._p || r.on_board));
   $("#avNBoard").textContent = (rated.length + toRate.length) || "";
   $("#dtray").hidden = !toRate.length;
-  $("#dtray").innerHTML = `<div class="dtray-h"><b>Needs a tier</b><span class="muted small">${toRate.length} from your roster, still hidden from coaches. Drag each one onto the board, or click it.</span></div>
+  $("#dtray").innerHTML = `<div class="dtray-h"><b>Needs a tier</b><span class="muted small">${toRate.length} to rate. Drag each one onto the board, or click it.</span></div>
     <div class="dtray-list dcell" data-tier="" data-pos="">${toRate.map(strip).join("")}</div>`;
   const noPos = rated.filter((r) => !r.position);
   $("#draft").innerHTML = `<div class="dhead dcorner">Tier</div>${DPOS.map((p) => `<div class="dhead">${p}</div>`).join("")}` +
