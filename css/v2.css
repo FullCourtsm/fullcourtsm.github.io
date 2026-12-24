@@ -152,3 +152,31 @@
 .v2 .st-tools .btn { white-space: nowrap; height: 38px; }
 .v2 .tg-sign { display: flex; gap: 14px; align-items: center; justify-content: space-between; background: #E8DCC4; border-radius: 8px; padding: 12px 14px; }
 .v2 .tg-sign b { display: block; color: #0F2E24; } .v2 .tg-sign .btn { white-space: nowrap; }
+
+/* Approvals: draft board */
+.v2 .draft-wrap { overflow-x: auto; margin-bottom: 28px; border-radius: 10px; }
+.v2 .draft { display: grid; grid-template-columns: 130px repeat(5, minmax(170px, 1fr)); min-width: 980px; background: #F7F3EA; border: 2px solid #0F2E24; border-radius: 10px; overflow: hidden; }
+.v2 .dhead { background: #0F2E24; color: #E8DCC4; font: 800 1.9rem/1 'Saira Semi Condensed', sans-serif; text-align: center; padding: 14px 6px 12px; border-left: 1px solid #24483b; }
+.v2 .dhead.dcorner { font-size: 1.05rem; letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: flex-end; justify-content: center; border-left: 0; }
+.v2 .dtier { background: #2E6B4F; color: #F7F3EA; padding: 12px; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #1f5640; }
+.v2 .dtier b { font: 800 1.5rem/1 'Saira Semi Condensed', sans-serif; text-transform: uppercase; }
+.v2 .dtier span { font-size: .78rem; opacity: .85; margin-top: 3px; }
+.v2 .dtier.new { background: #E8DCC4; color: #0F2E24; }
+.v2 .dtier.reject { background: #E5482F; }
+.v2 .dcell { min-height: 74px; padding: 8px; border-top: 1px solid #d8cdb4; border-left: 1px solid #d8cdb4; display: flex; flex-direction: column; gap: 5px; transition: background .15s; }
+.v2 .dcell.over { background: #E8DCC4; box-shadow: inset 0 0 0 2px #2E6B4F; }
+.v2 .dstrip { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; background: #0F2E24; color: #F7F3EA; border: 0; border-radius: 3px; padding: 5px 8px 6px; cursor: grab; font: inherit; }
+.v2 .dstrip .dl1 { display: flex; width: 100%; align-items: center; gap: 6px; }
+.v2 .dstrip .dl1 a { margin-left: auto; color: #E8DCC4; text-decoration: none; font-weight: 800; padding: 0 4px; border-radius: 3px; }
+.v2 .dstrip .dl1 a:hover { background: #E8DCC4; color: #0F2E24; }
+.v2 .dstrip .dl2 { font-weight: 700; opacity: 1 !important; color: #F7F3EA !important; }
+.v2 .dstrip b { font: 700 .86rem/1.2 Manrope, sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.v2 .dstrip span { font-size: .7rem; color: #E8DCC4; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.v2 .dstrip:hover { background: #1c4a3a; } .v2 .dstrip.dragging { opacity: .4; }
+.v2 .dstrip:focus-visible { outline: 2px solid #E5482F; outline-offset: 2px; }
+.v2 .dtier.reject ~ .dcell .dstrip { }
+.v2 .dnopos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px; border-top: 1px solid #d8cdb4; }
+.v2 .dnopos .dstrip { width: auto; }
+.v2 .dlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.v2 .dlinks a { font-weight: 700; font-size: .85rem; color: #2E6B4F; border: 1px solid #c9d8cf; border-radius: 6px; padding: 4px 10px; text-decoration: none; }
+.v2 .draft-list-h { margin: 6px 0 12px; }

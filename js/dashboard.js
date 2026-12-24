@@ -66,7 +66,7 @@ async function pdfWithProgress(btn, id) {
   try { await openPlayerPdf(id); await pr.done("Downloaded", 1200); pr.reset(); }
   catch (err) { pr.fail(); toast(err.message, "err"); }
 }
-function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); renderClubs(); renderBell(); renderBoard(); }
+function renderAll() { renderBadge(); renderOverview(); renderRequests(); renderOffers(); renderBilling(); renderPlayers(); renderCoaches(); renderCoachReqs(); renderClubs(); renderBell(); renderBoard(); renderDraft(); }
 
 const playerName = (id) => state.players.find((p) => p.id === id)?.full_name ?? "—";
 const offerTitle = (o) => o.player_id ? playerName(o.player_id) : `Open: ${o.position || "player"} wanted`;
@@ -981,4 +981,81 @@ function targetModal(t, kind) {
     if (r.error) { busy(btn, false); return toast(r.error.message, "err"); }
     closeModal(); toast(isNew ? "Pinned to the board." : "Saved."); loadAll();
   });
+}
+
+
+// ---------- Approvals: draft board ----------
+const TIERS = [["", "Not rated", "New in"], ["t1", "Tier 1", "High level"], ["t2", "Tier 2", "Solid pro"], ["t3", "Tier 3", "Rotation"], ["t4", "Tier 4", "Project"], ["reject", "Reject", "Not for us"]];
+const DPOS = ["PG", "SG", "SF", "PF", "C"];
+const NOCLUB = /^(n\/?a|none|free( agent)?|unsigned|no (team|club)|-|\.)$/i;
+const draftLinks = (r) => String(r.links || "").split(/\s+/).filter((u) => /^https:\/\//.test(u));
+const draftExp = (r) => [r.club, r.league].map((x) => String(x || "").replace(/^n\/a\s*-\s*/i, "").trim()).filter((x) => x && !NOCLUB.test(x)).join(" · ");
+const draftPool = () => state.requests.filter((r) => r.kind === "player" && r.status === "pending");
+function renderDraft() {
+  const pool = draftPool();
+  const strip = (r) => {
+    const link = draftLinks(r)[0], exp = draftExp(r);
+    return `<div class="dstrip" role="button" tabindex="0" draggable="true" data-dreq="${r.id}" aria-label="${esc(r.full_name)}, open">
+      <span class="dl1"><b>${esc(r.full_name)}</b>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" draggable="false" aria-label="Open link for ${esc(r.full_name)}">↗</a>` : ""}</span>
+      <span class="dl2">${esc([r.position, r.date_of_birth ? age(r.date_of_birth) + " y" : "", r.height_cm ? r.height_cm + " cm" : ""].filter(Boolean).join(" · "))}</span>
+      ${exp ? `<span class="dl3">${esc(exp)}</span>` : ""}</div>`;
+  };
+  const cell = (t, pos) => {
+    const l = pool.filter((r) => (r.tier || "") === t && (r.position || "") === pos);
+    return `<div class="dcell" data-tier="${t}" data-pos="${pos}">${l.map(strip).join("")}</div>`;
+  };
+  const noPos = pool.filter((r) => !r.position);
+  $("#draft").innerHTML = `<div class="dhead dcorner">Tier</div>${DPOS.map((p) => `<div class="dhead">${p}</div>`).join("")}` +
+    TIERS.map(([t, name, sub]) => `<div class="dtier ${t || "new"}"><b>${name}</b><span>${sub}</span></div>${DPOS.map((p) => cell(t, p)).join("")}`).join("") +
+    (noPos.length ? `<div class="dnopos"><span class="muted small">No position yet:</span> ${noPos.map(strip).join("")}</div>` : "");
+}
+let dragId = null;
+$("#draft").addEventListener("dragstart", (e) => { const s = e.target.closest("[data-dreq]"); if (!s) return; dragId = s.dataset.dreq; e.dataTransfer.effectAllowed = "move"; s.classList.add("dragging"); });
+$("#draft").addEventListener("dragend", (e) => { e.target.closest?.("[data-dreq]")?.classList.remove("dragging"); $$("#draft .dcell.over").forEach((c) => c.classList.remove("over")); });
+$("#draft").addEventListener("dragover", (e) => { const c = e.target.closest(".dcell"); if (!c || !dragId) return; e.preventDefault(); $$("#draft .dcell.over").forEach((x) => x !== c && x.classList.remove("over")); c.classList.add("over"); });
+$("#draft").addEventListener("drop", async (e) => {
+  const c = e.target.closest(".dcell"); if (!c || !dragId) return; e.preventDefault();
+  const id = dragId; dragId = null; c.classList.remove("over");
+  await setDraft(id, { tier: c.dataset.tier || null, position: c.dataset.pos });
+});
+$("#draft").addEventListener("click", (e) => { if (e.target.closest("a")) return; const s = e.target.closest("[data-dreq]"); if (s) draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
+$("#draft").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const s = e.target.closest("[data-dreq]"); if (!s || e.target.closest("a")) return; e.preventDefault(); draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
+async function setDraft(id, v) {
+  const r = state.requests.find((x) => x.id === id); if (!r) return;
+  const old = { tier: r.tier, position: r.position }; Object.assign(r, v); renderDraft();
+  const res = await sb.from("access_requests").update(v).eq("id", id);
+  if (res.error) { Object.assign(r, old); renderDraft(); toast(res.error.message, "err"); }
+}
+function draftModal(r) {
+  if (!r) return;
+  const links = draftLinks(r), exp = draftExp(r);
+  const m = openModal(`
+    <span class="eyebrow">Draft board</span><h2>${esc(r.full_name)}</h2>
+    <p class="muted small">${esc([r.position, r.date_of_birth ? `${age(r.date_of_birth)} years` : "", r.height_cm ? `${r.height_cm} cm (${cmToFeet(r.height_cm)})` : "", r.weight_kg ? `${r.weight_kg} kg` : "", r.country].filter(Boolean).join(" · "))}</p>
+    ${exp ? `<p class="small"><b>Experience:</b> ${esc(exp)}</p>` : ""}
+    ${r.availability || r.salary_band != null ? `<p class="small muted">${esc([r.availability, r.salary_band != null ? "Expects " + salaryLabel(r.salary_band) : ""].filter(Boolean).join(" · "))}</p>` : ""}
+    ${r.message ? `<p class="small">${esc(r.message)}</p>` : ""}
+    ${links.length ? `<div class="dlinks">${links.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(/eurobasket/.test(u) ? "Eurobasket" : /youtu/.test(u) ? "Video" : new URL(u).hostname)}</a>`).join("")}</div>` : ""}
+    <form id="drF" class="grid">
+      <div><label>Tier</label><select name="tier">${TIERS.map(([t, n, s]) => `<option value="${t}" ${(r.tier || "") === t ? "selected" : ""}>${n}${t ? " · " + s : ""}</option>`).join("")}</select></div>
+      <div><label>Position</label><select name="position"><option value="">—</option>${DPOS.map((p) => `<option ${r.position === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+      <div class="span-2"><label>Scouting note</label><textarea name="scout_note" rows="3" placeholder="Only you see this">${esc(r.scout_note || "")}</textarea></div>
+      <div class="span-2 form-actions"><button class="btn btn-ghost" type="submit">Save</button><button class="btn btn-orange" type="button" id="drAdd">Accept player</button></div>
+      <p class="span-2 muted small">Accept adds him to Players and shows him to coaches in the Coach view.</p>
+    </form>`);
+  $("#drF", m).addEventListener("submit", async (e) => {
+    e.preventDefault(); const d = formData(e.target), btn = e.target.querySelector("button[type=submit]"); busy(btn, true);
+    const v = { tier: d.tier || null, position: d.position || null, scout_note: d.scout_note.trim() || null };
+    const res = await sb.from("access_requests").update(v).eq("id", r.id);
+    if (res.error) { busy(btn, false); return toast(res.error.message, "err"); }
+    Object.assign(r, v); closeModal(); renderDraft(); toast("Saved.");
+  });
+  $("#drAdd", m).onclick = async (e) => {
+    const b = e.target; busy(b, true, "…");
+    try {
+      const res = await callFn("review-request", { id: r.id, action: "approve" });
+      if (res.playerId) { const p = await sb.from("players").update({ published: true }).eq("id", res.playerId); if (p.error) throw p.error; }
+      closeModal(); toast(`${r.full_name} accepted: he is in Players and in the Coach view.`); loadAll();
+    } catch (err) { busy(b, false); toast(err.message, "err"); }
+  };
 }
