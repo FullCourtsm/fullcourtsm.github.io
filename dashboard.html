@@ -42,15 +42,25 @@
 
     <!-- Approvals -->
     <section data-panel="approvals" class="hidden">
-      <div class="st-h"><div><h2>Draft board</h2><p>Players who asked to join and are not signed yet. Drag a name to a tier, or click it.</p></div></div>
-      <div class="draft-wrap"><div class="draft" id="draft"></div></div>
-      <h3 class="draft-list-h">All requests</h3>
-      <div id="waiting"></div>
-      <div class="toolbar">
-        <select id="aStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select>
-        <select id="aKind"><option value="">Players &amp; coaches</option><option value="player">Players</option><option value="coach">Coaches</option></select>
+      <div class="av-switch" role="tablist" aria-label="Approvals view">
+        <button type="button" role="tab" data-av="list" aria-selected="true">Requests <span class="av-n" id="avNList"></span></button>
+        <button type="button" role="tab" data-av="board" aria-selected="false">Draft board <span class="av-n" id="avNBoard"></span></button>
+        <i class="av-thumb" aria-hidden="true"></i>
       </div>
-      <div id="requests"></div>
+      <div class="av-track" id="avTrack">
+        <div class="av-view" data-avview="list">
+          <div id="waiting"></div>
+          <div class="toolbar">
+            <select id="aStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select>
+            <select id="aKind"><option value="">Players &amp; coaches</option><option value="player">Players</option><option value="coach">Coaches</option></select>
+          </div>
+          <div id="requests"></div>
+        </div>
+        <div class="av-view" data-avview="board" hidden>
+          <div class="st-h"><div><h2>Draft board</h2><p>Players you rated, by position and tier. Drag a name to move it, click it to open.</p></div></div>
+          <div id="draftArea"><div class="draft-wrap"><div class="draft" id="draft"></div></div></div>
+        </div>
+      </div>
     </section>
 
     <!-- Offers -->

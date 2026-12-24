@@ -159,7 +159,9 @@ function linkify(t) {
 function renderRequests() {
   renderWaiting();
   const st = $("#aStatus").value, k = $("#aKind").value;
-  const list = state.requests.filter((r) => (!st || r.status === st) && (!k || r.kind === k));
+  const list = state.requests.filter((r) => (!st || r.status === st) && (!k || r.kind === k) && !(r.kind === "player" && r.status === "pending" && r.tier));
+  const onBoard = state.requests.filter((r) => r.kind === "player" && r.status === "pending" && r.tier).length;
+  $("#avNList").textContent = state.requests.filter((r) => r.status === "pending" && !(r.kind === "player" && r.tier)).length || "";
   const row = (label, v) => (v ? `<dt>${label}</dt><dd>${esc(v)}</dd>` : "");
   $("#requests").innerHTML = list.length ? list.map((r) => `
     <div class="req">
@@ -179,12 +181,14 @@ function renderRequests() {
         ${r.media_photo_path ? `<div class="req-media"><span class="muted small">Media day photo${r.media_processed_at ? " · on the profile" : " · to be prepared"}</span><a target="_blank" rel="noopener" data-media="${esc(r.media_photo_path)}"><img alt="Media day photo of ${esc(r.full_name)}"></a></div>` : ""}
       </div>
       <div class="actions">
+        ${r.status === "pending" && r.kind === "player" ? `<div class="tierpick"><span class="muted small">Rate him to send him to the board</span><div>${TIERS.map(([t, n, sub]) => `<button type="button" class="tp ${t}" data-tier-for="${r.id}" data-tier="${t}" title="${n} · ${sub}">${t === "reject" ? "Reject" : n.replace("Tier ", "T")}</button>`).join("")}</div></div>` : ""}
         ${r.status === "pending" ? `<button class="btn btn-orange btn-sm" data-approve="${r.id}">${r.kind === "player" ? "Add to roster" : "Approve"}</button><button class="btn btn-danger btn-sm" data-reject="${r.id}">Hold to reject</button>` : ""}
         ${r.status === "approved" && r.kind === "player" && r.player_id ? `<button class="btn btn-ghost btn-sm" data-open="${r.player_id}">Open player</button>` : ""}
         ${r.status === "approved" && r.kind === "coach" ? `<button class="btn btn-ghost btn-sm" data-resend="${r.id}">Resend access email</button>` : ""}
         ${r.status === "rejected" ? `<button class="btn btn-ghost btn-sm" data-approve="${r.id}">Approve anyway</button>` : ""}
       </div>
     </div>`).join("") : `<div class="empty">No requests here.</div>`;
+  if (onBoard && st === "pending" && k !== "coach") $("#requests").insertAdjacentHTML("beforeend", `<p class="muted small">${onBoard} rated player${onBoard > 1 ? "s are" : " is"} on the <a href="#" data-goboard>draft board</a>.</p>`);
 }
 // Media day photos are private: load each with a short-lived signed link.
 new MutationObserver(() => $$("#requests [data-media]").forEach(async (a) => {
@@ -197,6 +201,19 @@ new MutationObserver(() => $$("#requests [data-media]").forEach(async (a) => {
 new MutationObserver(() => $$("#requests [data-reject]").forEach((b) => hold(b, () => review(b, { id: b.dataset.reject, action: "reject" }), { doneText: "Rejected" })))
   .observe($("#requests"), { childList: true });
 $("#requests").addEventListener("click", async (e) => {
+  if (e.target.closest("[data-goboard]")) { e.preventDefault(); return setAV("board"); }
+  const tp = e.target.closest("[data-tier-for]");
+  if (tp) {
+    const r = state.requests.find((x) => x.id === tp.dataset.tierFor); if (!r) return;
+    const card = tp.closest(".req"); busy(tp, true, "…");
+    const res = await sb.from("access_requests").update({ tier: tp.dataset.tier }).eq("id", r.id);
+    if (res.error) { busy(tp, false); return toast(res.error.message, "err"); }
+    r.tier = tp.dataset.tier;
+    if (card) await collapse(card);
+    renderRequests(); renderDraft();
+    toast(`${r.full_name} is on the draft board.`);
+    return;
+  }
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.open) { location.hash = "players"; openPlayer(b.dataset.open); return; }
@@ -985,7 +1002,7 @@ function targetModal(t, kind) {
 
 
 // ---------- Approvals: draft board ----------
-const TIERS = [["", "Not rated", "New in"], ["t1", "Tier 1", "High level"], ["t2", "Tier 2", "Solid pro"], ["t3", "Tier 3", "Rotation"], ["t4", "Tier 4", "Project"], ["reject", "Reject", "Not for us"]];
+const TIERS = [["t1", "Tier 1", "High level"], ["t2", "Tier 2", "Solid pro"], ["t3", "Tier 3", "Rotation"], ["t4", "Tier 4", "Project"], ["reject", "Reject", "Not for us"]];
 const DPOS = ["PG", "SG", "SF", "PF", "C"];
 const NOCLUB = /^(n\/?a|none|free( agent)?|unsigned|no (team|club)|-|\.)$/i;
 const draftLinks = (r) => String(r.links || "").split(/\s+/).filter((u) => /^https:\/\//.test(u));
@@ -996,30 +1013,44 @@ function renderDraft() {
   const strip = (r) => {
     const link = draftLinks(r)[0], exp = draftExp(r);
     return `<div class="dstrip" role="button" tabindex="0" draggable="true" data-dreq="${r.id}" aria-label="${esc(r.full_name)}, open">
+      <span class="dph">${r.media_photo_path ? `<img alt="" data-dphoto="${esc(r.media_photo_path)}" draggable="false">` : `<i>${esc(initials(r.full_name))}</i>`}</span><span class="dtx">
       <span class="dl1"><b>${esc(r.full_name)}</b>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" draggable="false" aria-label="Open link for ${esc(r.full_name)}">↗</a>` : ""}</span>
       <span class="dl2">${esc([r.position, r.date_of_birth ? age(r.date_of_birth) + " y" : "", r.height_cm ? r.height_cm + " cm" : ""].filter(Boolean).join(" · "))}</span>
-      ${exp ? `<span class="dl3">${esc(exp)}</span>` : ""}</div>`;
+      ${exp ? `<span class="dl3">${esc(exp)}</span>` : ""}</span></div>`;
   };
   const cell = (t, pos) => {
-    const l = pool.filter((r) => (r.tier || "") === t && (r.position || "") === pos);
+    const l = pool.filter((r) => r.tier).filter((r) => (r.tier || "") === t && (r.position || "") === pos);
     return `<div class="dcell" data-tier="${t}" data-pos="${pos}">${l.map(strip).join("")}</div>`;
   };
-  const noPos = pool.filter((r) => !r.position);
+  const rated = pool.filter((r) => r.tier);
+  $("#avNBoard").textContent = rated.length || "";
+  const noPos = rated.filter((r) => !r.position);
   $("#draft").innerHTML = `<div class="dhead dcorner">Tier</div>${DPOS.map((p) => `<div class="dhead">${p}</div>`).join("")}` +
-    TIERS.map(([t, name, sub]) => `<div class="dtier ${t || "new"}"><b>${name}</b><span>${sub}</span></div>${DPOS.map((p) => cell(t, p)).join("")}`).join("") +
+    TIERS.map(([t, name, sub]) => `<div class="dtier ${t}"><b>${name}</b><span>${sub}</span></div>${DPOS.map((p) => cell(t, p)).join("")}`).join("") +
+    (!rated.length ? `<div class="dnopos"><span class="muted small">Nobody on the board yet. Rate a player in Requests to send him here.</span></div>` : "") +
     (noPos.length ? `<div class="dnopos"><span class="muted small">No position yet:</span> ${noPos.map(strip).join("")}</div>` : "");
 }
 let dragId = null;
-$("#draft").addEventListener("dragstart", (e) => { const s = e.target.closest("[data-dreq]"); if (!s) return; dragId = s.dataset.dreq; e.dataTransfer.effectAllowed = "move"; s.classList.add("dragging"); });
-$("#draft").addEventListener("dragend", (e) => { e.target.closest?.("[data-dreq]")?.classList.remove("dragging"); $$("#draft .dcell.over").forEach((c) => c.classList.remove("over")); });
-$("#draft").addEventListener("dragover", (e) => { const c = e.target.closest(".dcell"); if (!c || !dragId) return; e.preventDefault(); $$("#draft .dcell.over").forEach((x) => x !== c && x.classList.remove("over")); c.classList.add("over"); });
-$("#draft").addEventListener("drop", async (e) => {
+$("#draftArea").addEventListener("dragstart", (e) => { const s = e.target.closest("[data-dreq]"); if (!s) return; dragId = s.dataset.dreq; e.dataTransfer.effectAllowed = "move"; s.classList.add("dragging"); });
+$("#draftArea").addEventListener("dragend", (e) => { e.target.closest?.("[data-dreq]")?.classList.remove("dragging"); $$("#draftArea .dcell.over").forEach((c) => c.classList.remove("over")); });
+$("#draftArea").addEventListener("dragover", (e) => { const c = e.target.closest(".dcell"); if (!c || !dragId) return; e.preventDefault(); $$("#draftArea .dcell.over").forEach((x) => x !== c && x.classList.remove("over")); c.classList.add("over"); });
+$("#draftArea").addEventListener("drop", async (e) => {
   const c = e.target.closest(".dcell"); if (!c || !dragId) return; e.preventDefault();
   const id = dragId; dragId = null; c.classList.remove("over");
-  await setDraft(id, { tier: c.dataset.tier || null, position: c.dataset.pos });
+  const cur = state.requests.find((x) => x.id === id);
+  await setDraft(id, { tier: c.dataset.tier || null, position: c.dataset.pos || cur?.position || null });
 });
-$("#draft").addEventListener("click", (e) => { if (e.target.closest("a")) return; const s = e.target.closest("[data-dreq]"); if (s) draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
-$("#draft").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const s = e.target.closest("[data-dreq]"); if (!s || e.target.closest("a")) return; e.preventDefault(); draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
+const DPHOTO = new Map();
+function loadDraftPhotos() {
+  $$("[data-dphoto]").forEach(async (img) => {
+    const k = img.dataset.dphoto; if (img.getAttribute("src")) return;
+    if (!DPHOTO.has(k)) DPHOTO.set(k, signedUrl(k, 3600));
+    const u = await DPHOTO.get(k); if (u) img.src = u;
+  });
+}
+["#draft"].forEach((q) => new MutationObserver(loadDraftPhotos).observe($(q), { childList: true }));
+$("#draftArea").addEventListener("click", (e) => { if (e.target.closest("a")) return; const s = e.target.closest("[data-dreq]"); if (s) draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
+$("#draftArea").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const s = e.target.closest("[data-dreq]"); if (!s || e.target.closest("a")) return; e.preventDefault(); draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
 async function setDraft(id, v) {
   const r = state.requests.find((x) => x.id === id); if (!r) return;
   const old = { tier: r.tier, position: r.position }; Object.assign(r, v); renderDraft();
@@ -1059,3 +1090,18 @@ function draftModal(r) {
     } catch (err) { busy(b, false); toast(err.message, "err"); }
   };
 }
+
+
+// Approvals: Requests | Draft board switch (tap the pill or swipe).
+function setAV(v) {
+  $$(".av-switch [data-av]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.av === v)));
+  $(".av-switch").dataset.on = v;
+  $$("[data-avview]").forEach((x) => { const on = x.dataset.avview === v; x.hidden = !on; if (on) { x.classList.remove("av-in-l", "av-in-r"); void x.offsetWidth; x.classList.add(v === "board" ? "av-in-r" : "av-in-l"); } });
+}
+$$(".av-switch [data-av]").forEach((b) => b.addEventListener("click", () => setAV(b.dataset.av)));
+let avX = null, avY = null;
+$("#avTrack").addEventListener("touchstart", (e) => { if (e.target.closest(".draft-wrap, .dstrip, input, select, textarea")) { avX = null; return; } avX = e.touches[0].clientX; avY = e.touches[0].clientY; }, { passive: true });
+$("#avTrack").addEventListener("touchend", (e) => {
+  if (avX == null) return; const dx = e.changedTouches[0].clientX - avX, dy = e.changedTouches[0].clientY - avY; avX = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) setAV(dx < 0 ? "board" : "list");
+}, { passive: true });
