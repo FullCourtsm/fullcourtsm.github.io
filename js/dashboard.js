@@ -128,7 +128,7 @@ $("#ovOffers").addEventListener("click", (e) => { const tr = e.target.closest("[
 
 // ---------- Approvals ----------
 function renderWaiting() {
-  const w = waitingProfiles();
+  const w = [];
   $("#waiting").innerHTML = w.length ? `<h3>Profiles waiting for your OK <span class="badge">${w.length}</span></h3>
     <p class="muted small">These players are in your roster but hidden. Complete their profile, then make them visible: coaches can then see the player and ask for the PDF.</p>
     ${w.map((p) => `<div class="req"><div><b>${esc(p.full_name)}</b><div class="muted small">${esc([p.position, p.nationality, p.current_club, p.height_cm ? p.height_cm + " cm" : ""].filter(Boolean).join(" · ") || "Profile not filled in yet")}</div>
@@ -1007,7 +1007,17 @@ const DPOS = ["PG", "SG", "SF", "PF", "C"];
 const NOCLUB = /^(n\/?a|none|free( agent)?|unsigned|no (team|club)|-|\.)$/i;
 const draftLinks = (r) => String(r.links || "").split(/\s+/).filter((u) => /^https:\/\//.test(u));
 const draftExp = (r) => [r.club, r.league].map((x) => String(x || "").replace(/^n\/a\s*-\s*/i, "").trim()).filter((x) => x && !NOCLUB.test(x)).join(" · ");
-const draftPool = () => state.requests.filter((r) => r.kind === "player" && r.status === "pending");
+const draftPool = () => {
+  const out = state.requests.filter((r) => r.kind === "player" && r.status === "pending");
+  for (const p of waitingProfiles()) {
+    const r = state.requests.find((x) => x.kind === "player" && x.status === "approved" && (x.player_id || x.user_id) === p.id);
+    if (!r) continue;
+    r._p = p;
+    Object.assign(r, { full_name: p.full_name, position: p.position, club: p.current_club, league: p.league, date_of_birth: p.date_of_birth || r.date_of_birth, height_cm: p.height_cm || r.height_cm, media_photo_path: p.photo_path || r.media_photo_path });
+    out.push(r);
+  }
+  return out;
+};
 function renderDraft() {
   const pool = draftPool();
   const strip = (r) => {
@@ -1022,12 +1032,15 @@ function renderDraft() {
     const l = pool.filter((r) => r.tier).filter((r) => (r.tier || "") === t && (r.position || "") === pos);
     return `<div class="dcell" data-tier="${t}" data-pos="${pos}">${l.map(strip).join("")}</div>`;
   };
-  const rated = pool.filter((r) => r.tier);
-  $("#avNBoard").textContent = rated.length || "";
+  const rated = pool.filter((r) => r.tier), toRate = pool.filter((r) => !r.tier && r._p);
+  $("#avNBoard").textContent = (rated.length + toRate.length) || "";
+  $("#dtray").hidden = !toRate.length;
+  $("#dtray").innerHTML = `<div class="dtray-h"><b>Needs a tier</b><span class="muted small">${toRate.length} from your roster, still hidden from coaches. Drag each one onto the board, or click it.</span></div>
+    <div class="dtray-list dcell" data-tier="" data-pos="">${toRate.map(strip).join("")}</div>`;
   const noPos = rated.filter((r) => !r.position);
   $("#draft").innerHTML = `<div class="dhead dcorner">Tier</div>${DPOS.map((p) => `<div class="dhead">${p}</div>`).join("")}` +
     TIERS.map(([t, name, sub]) => `<div class="dtier ${t}"><b>${name}</b><span>${sub}</span></div>${DPOS.map((p) => cell(t, p)).join("")}`).join("") +
-    (!rated.length ? `<div class="dnopos"><span class="muted small">Nobody on the board yet. Rate a player in Requests to send him here.</span></div>` : "") +
+    (!rated.length && !toRate.length ? `<div class="dnopos"><span class="muted small">Nobody on the board yet. Rate a player in Requests to send him here.</span></div>` : "") +
     (noPos.length ? `<div class="dnopos"><span class="muted small">No position yet:</span> ${noPos.map(strip).join("")}</div>` : "");
 }
 let dragId = null;
@@ -1048,14 +1061,19 @@ function loadDraftPhotos() {
     const u = await DPHOTO.get(k); if (u) img.src = u;
   });
 }
-["#draft"].forEach((q) => new MutationObserver(loadDraftPhotos).observe($(q), { childList: true }));
+["#draft", "#dtray"].forEach((q) => new MutationObserver(loadDraftPhotos).observe($(q), { childList: true }));
 $("#draftArea").addEventListener("click", (e) => { if (e.target.closest("a")) return; const s = e.target.closest("[data-dreq]"); if (s) draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
 $("#draftArea").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const s = e.target.closest("[data-dreq]"); if (!s || e.target.closest("a")) return; e.preventDefault(); draftModal(state.requests.find((r) => r.id === s.dataset.dreq)); });
 async function setDraft(id, v) {
   const r = state.requests.find((x) => x.id === id); if (!r) return;
   const old = { tier: r.tier, position: r.position }; Object.assign(r, v); renderDraft();
   const res = await sb.from("access_requests").update(v).eq("id", id);
-  if (res.error) { Object.assign(r, old); renderDraft(); toast(res.error.message, "err"); }
+  let err = res.error;
+  if (!err && r._p && "position" in v && v.position !== r._p.position) {
+    const pr = await sb.from("players").update({ position: v.position }).eq("id", r._p.id);
+    if (pr.error) err = pr.error; else r._p.position = v.position;
+  }
+  if (err) { Object.assign(r, old); renderDraft(); toast(err.message, "err"); }
 }
 function draftModal(r) {
   if (!r) return;
@@ -1079,12 +1097,17 @@ function draftModal(r) {
     const v = { tier: d.tier || null, position: d.position || null, scout_note: d.scout_note.trim() || null };
     const res = await sb.from("access_requests").update(v).eq("id", r.id);
     if (res.error) { busy(btn, false); return toast(res.error.message, "err"); }
+    if (r._p && v.position !== r._p.position) {
+      const pr = await sb.from("players").update({ position: v.position }).eq("id", r._p.id);
+      if (pr.error) { busy(btn, false); return toast(pr.error.message, "err"); }
+      r._p.position = v.position;
+    }
     Object.assign(r, v); closeModal(); renderDraft(); toast("Saved.");
   });
   $("#drAdd", m).onclick = async (e) => {
     const b = e.target; busy(b, true, "…");
     try {
-      const res = await callFn("review-request", { id: r.id, action: "approve" });
+      const res = r._p ? { playerId: r._p.id } : await callFn("review-request", { id: r.id, action: "approve" });
       if (res.playerId) { const p = await sb.from("players").update({ published: true }).eq("id", res.playerId); if (p.error) throw p.error; }
       closeModal(); toast(`${r.full_name} accepted: he is in Players and in the Coach view.`); loadAll();
     } catch (err) { busy(b, false); toast(err.message, "err"); }
