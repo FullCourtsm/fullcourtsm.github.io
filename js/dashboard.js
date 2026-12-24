@@ -26,8 +26,15 @@ function resetFilters(t) {
 }
 function showTab(t) {
   if (!TABS.includes(t)) t = "overview";
-  if (curTab && curTab !== t) resetFilters(curTab);
+  const changed = curTab && curTab !== t;
+  if (changed) resetFilters(curTab);
   curTab = t;
+  // Coming back to a tab starts it from the top, in its first view.
+  if (changed) {
+    if (t === "approvals" && typeof setAV === "function") setAV("list");
+    window.scrollTo({ top: 0 });
+    $(".draft-wrap")?.scrollTo?.({ left: 0 });
+  }
   $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t));
 }
