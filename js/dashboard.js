@@ -183,7 +183,7 @@ function renderRequests() {
           ${row("Availability", r.availability)}${row("Salary expectation", r.salary_band != null ? salaryLabel(r.salary_band) : "")}
           ${row("Born", r.date_of_birth ? `${fmtDate(r.date_of_birth)} (${age(r.date_of_birth)})` : "")}
           ${row("Role", r.title)}${r.links ? `<dt>Links</dt><dd>${linkify(r.links)}</dd>` : ""}${row("Message", r.message)}
-          ${row("Received", fmtDate(r.created_at))}
+          ${row("Received", fmtDate(r.created_at))}${row("Came from", r.source)}
         </dl>
         ${r.media_photo_path ? `<div class="req-media"><span class="muted small">Media day photo${r.media_processed_at ? " · on the profile" : " · to be prepared"}</span><a target="_blank" rel="noopener" data-media="${esc(r.media_photo_path)}"><img alt="Media day photo of ${esc(r.full_name)}"></a></div>` : ""}
       </div>
