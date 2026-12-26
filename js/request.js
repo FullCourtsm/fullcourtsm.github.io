@@ -31,6 +31,7 @@ mp?.addEventListener("change", async () => {
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
     mediaPhoto = c.toDataURL("image/jpeg", 0.88);
+    updateProgress();
     box.classList.remove("missing");
     const img = box.querySelector("img"); img.src = mediaPhoto; img.hidden = false;
     box.querySelector("b").textContent = "Photo added · change";
@@ -39,6 +40,24 @@ mp?.addEventListener("change", async () => {
     toast("We couldn't read that photo. Please try a JPG or PNG.", "err");
   }
 });
+// Progress on the player form: how many of the required parts are filled in.
+const fprog = $("#fprog");
+const updateProgress = () => {
+  if (!fprog) return;
+  const el = form.elements, has = (n) => !!(el[n] && String(el[n].value || "").trim());
+  const checks = [has("full_name"), has("email") && el.email.checkValidity(), has("date_of_birth"), has("country"),
+    !!form.querySelector('input[name="position"]:checked'), !!$('input[name="height_cm"]')?.value, has("club"),
+    has("availability"), has("links") && isYouTube(el.links.value), !!mediaPhoto];
+  const n = checks.filter(Boolean).length, total = checks.length;
+  $("#fprogTxt").textContent = n === total ? "All set, ready to send" : `${n} of ${total} done`;
+  const bar = fprog.querySelector(".fprog-bar");
+  bar.setAttribute("aria-valuenow", n); bar.querySelector("i").style.transform = `scaleX(${n / total})`;
+  fprog.classList.toggle("full", n === total);
+};
+form.addEventListener("input", updateProgress);
+form.addEventListener("change", () => setTimeout(updateProgress, 0));
+updateProgress();
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const yt = form.elements.links;
@@ -57,6 +76,7 @@ form.addEventListener("submit", async (e) => {
   const data = formData(form);
   if (form.elements.whatsapp) data.whatsapp = form.elements.whatsapp.checked;
   if (mediaPhoto) data.media_photo = mediaPhoto;
+  try { const src = sessionStorage.getItem("fc-src"); if (src) data.source = src; } catch {}
   if ($("#salary_band") && !$('input[name="height_cm"]').value) { toast("Please add your height.", "err"); return; }
   const pr = progress(btn, "Sending…");
   try {

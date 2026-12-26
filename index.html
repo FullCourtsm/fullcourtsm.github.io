@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="js/vendor/lenis/lenis.css">
 <link rel="stylesheet" href="css/home.css?v=202612231342">
 <script src="js/consent.js?v=1" defer></script>
+<script src="js/extras.js?v=1" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,6 +37,15 @@
       <a href="login.html" class="pn-staff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Staff</a>
     </div>
     <a class="pn-cta" href="#join">Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button class="pn-burger" type="button" aria-expanded="false" aria-controls="pnMenu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b1" d="M4 8h16"/><path class="b2" d="M4 16h16"/></svg></button>
+    <div class="pn-menu" id="pnMenu" hidden>
+      <a href="#approach">Approach</a>
+      <a href="#markets">Where we work</a>
+      <a href="#faq">FAQ</a>
+      <a href="player.html">I'm a player</a>
+      <a href="coach.html">I'm a coach</a>
+      <a href="login.html" class="pn-menu-staff">Staff login</a>
+    </div>
   </nav>
 </header>
 
@@ -184,6 +194,42 @@
         <div><span>01</span><b>Based in Portugal</b><small>Our home and the heart of our network.</small></div>
         <div><span>02</span><b>Focus on Europe</b><small>Most of our placements are in European leagues.</small></div>
         <div><span>03</span><b>Open to the world</b><small>We follow the opportunity, inside or outside Europe.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="h-sec faq" id="faq" aria-labelledby="faqTitle">
+    <div class="wrap faq-wrap">
+      <div class="faq-head">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faqTitle" class="d-title">Questions we <span class="outline-dark">get every week.</span></h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>How do I join as a player?</summary>
+          <p>Fill in the <a href="player.html">player form</a>. It takes two minutes: your details, position, club, a YouTube highlights link and a media day photo. We review every profile ourselves.</p>
+        </details>
+        <details>
+          <summary>What happens after I sign up?</summary>
+          <p>We review your profile and contact you within 7 days, by WhatsApp or by email. If we work together, we build your full profile with stats and highlights, you join our roster and get a specialised team and a FIBA agent working on your career.</p>
+        </details>
+        <details>
+          <summary>What do I need to send?</summary>
+          <p>A YouTube highlights video and a media day photo are required. Stats, your league and your availability help us find the right club faster.</p>
+        </details>
+        <details>
+          <summary>Which markets do you work in?</summary>
+          <p>We are based in Portugal and most of our placements are in European leagues. We have placed players in 5 countries, and we follow the opportunity inside or outside Europe.</p>
+        </details>
+        <details>
+          <summary>Can you place me mid-season?</summary>
+          <p>Yes. Clubs also sign players during the season, so send your profile as soon as you are available.</p>
+        </details>
+        <details>
+          <summary>I'm a coach. How do I see your players?</summary>
+          <p><a href="coach.html">Request access</a>. Once approved, you can scout our players with stats and video, ask for their PDF profiles and set up a call.</p>
+        </details>
       </div>
     </div>
   </section>

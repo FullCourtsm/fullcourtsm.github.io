@@ -565,3 +565,13 @@ label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3);
 .bell-e { margin: .3rem .5rem .6rem; font-size: .88rem; color: var(--ink-2); }
 .club-later { color: #b8412b; font-weight: 600; }
 .tog-later { margin-top: .5rem; }
+
+/* ---- Floating WhatsApp button (public pages) and back to top ---- */
+.wa-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: #2E6B4F; color: #F7F3EA; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(15,46,36,.35); transition: transform .16s; }
+.wa-fab:hover { transform: translateY(-2px); }
+.wa-fab:active { transform: scale(.97); }
+.wa-fab svg { width: 30px; height: 30px; }
+.backtop { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #0F2E24; color: #F7F3EA; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(15,46,36,.3); }
+.backtop[hidden] { display: none; }
+.backtop svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.backtop:focus-visible { outline: 2px solid #2E6B4F; outline-offset: 3px; }
