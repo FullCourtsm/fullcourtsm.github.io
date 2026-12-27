@@ -580,9 +580,6 @@ label.wa:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(46, 107, 79, .3);
 /* ---- Polish ---- */
 /* 9. Highlights stick out: selected text in the brand green on every page */
 ::selection { background: #2E6B4F; color: #F7F3EA; }
-/* 11. Keep the focus ring: keyboard users always see where they are */
-a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus-visible, [tabindex]:focus-visible { outline: 2px solid #2E6B4F; outline-offset: 3px; }
-#slbox:focus-visible { outline: 2px solid #2E6B4F; outline-offset: 2px; }
 /* 5. Buttons on one line */
 .btn, .pbtn, .pn-cta, .dial-btn, .backtop { white-space: nowrap; }
 /* 7. Slashed zeros where a number must be read exactly (codes, IDs, phone numbers) */
