@@ -982,6 +982,7 @@
 /* The hero always fills the screen; any extra height is split evenly above and below the composition, the player stays on the bottom edge */
 @media (min-width: 861px) {
   .home .x-poster { --sh: calc(var(--s) * 768 / 1366); --oy: calc((max(var(--sh), 100vh) - var(--sh)) / 2); height: max(var(--sh), 100vh); }
+  @supports (height: 100svh) { .home .x-poster { --oy: calc((max(var(--sh), 100svh) - var(--sh)) / 2); height: max(var(--sh), 100svh); } }
   .home .x-poster .x-word { top: calc(var(--oy) + var(--s) * 23 / 1366); }
   .home .x-poster .x-photo { inset: auto 0 0 0; height: calc(var(--oy) + var(--s) * 555 / 1366); }
   .home .x-poster .x-photo img { height: calc(var(--s) * 555 / 1366); top: auto; bottom: 0; }
@@ -1173,3 +1174,15 @@
 .faq-list p { margin: 0 0 1.2rem; max-width: 60ch; color: var(--ink-2, #3b4a44); line-height: 1.6; }
 .faq-list a { color: var(--green, #2E6B4F); font-weight: 600; }
 @media (max-width: 860px) { .faq-wrap { grid-template-columns: 1fr; } }
+
+
+/* ---- Polish ---- */
+/* 13. No thin small text (12px minimum on phones) */
+@media (max-width: 860px) {
+  .mp-lb { font-size: .75rem; letter-spacing: .08em; }
+  .home .x-poster .x-tag .x-kick { font-size: .75rem; letter-spacing: .1em; }
+}
+/* 5. Labels on one line: the service tabs shrink instead of breaking "Contract Negotiation" */
+@media (min-width: 861px) { .home #approach .ptabs [role="tab"] { white-space: nowrap; font-size: clamp(1.1rem, 1.75vw, 2.1rem); } }
+/* 1. Fewer alignment lines: the numbers in the stats row sit on one line even when a label wraps */
+.home #markets .mp-stats > div { display: flex; flex-direction: column; justify-content: space-between; }

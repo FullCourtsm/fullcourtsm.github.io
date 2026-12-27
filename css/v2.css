@@ -118,6 +118,8 @@
 .v2 .tabs { overflow-y: hidden; scrollbar-width: none; }
 .v2 .tabs::-webkit-scrollbar { display: none; }
 .v2 .media-drop.missing { border-color: #E5482F; background: #FDF1EE; }
+.v2 .media-drop.missing::after { content: "⚠ Add your media day photo to send"; display: block; flex-basis: 100%; margin-top: .35rem; color: #B42318; font-weight: 700; font-size: .9rem; }
+.v2 .media-drop.missing { flex-wrap: wrap; }
 
 /* Strategy: wish board */
 .v2 .st-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 6px 0 18px; flex-wrap: wrap; }
@@ -132,7 +134,7 @@
   background: #FFFDF7; border: 0; border-radius: 4px; padding: 22px 16px 14px; box-shadow: 0 1px 0 rgba(15,46,36,.08), 0 6px 14px rgba(15,46,36,.10); transition: transform .18s ease, box-shadow .18s ease; }
 .v2 .pin:hover { box-shadow: 0 1px 0 rgba(15,46,36,.08), 0 10px 22px rgba(15,46,36,.16); }
 .v2 .pin:focus-visible { outline: 2px solid #2E6B4F; outline-offset: 3px; }
-.v2 .pin::before { content: ""; position: absolute; top: -7px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--pc, #E5482F); box-shadow: 0 2px 2px rgba(0,0,0,.25); }
+.v2 .pin::before { content: ""; position: absolute; top: -7px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--pc, #E5482F); box-shadow: 0 2px 2px rgba(15, 46, 36, .25); }
 .v2 .pin.player { --pc: #2E6B4F; } .v2 .pin.club { --pc: #E5482F; }
 .v2 .pin b { color: #0F2E24; font-size: 1.02rem; margin-top: 2px; }
 .v2 .pin-top { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 18px; }
