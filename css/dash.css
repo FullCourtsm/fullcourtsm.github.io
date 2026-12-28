@@ -112,3 +112,62 @@
   .dash .nav { gap: .4rem; }
   .dash .nav .btn-sm { padding: .45rem .6rem; font-size: .8rem; }
 }
+
+/* Overview: greeting on one shorter line, so the lists show without scrolling */
+.ds-hero:not(.short) { padding-top: 1.8rem; }
+.ds-hero:not(.short) .ds-h1 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); margin: .5rem 0 1.3rem; }
+.ds-hero:not(.short) .ds-h1 .o { display: inline; margin-left: .25em; }
+.ds-hero:not(.short) .ds-stats { padding: 1.1rem 0 1.2rem; }
+.ds-hero:not(.short) .ds-sv { font-size: 2.6rem; margin: .4rem 0 .2rem; }
+.dash [data-panel="overview"] { padding-top: .6rem; }
+.dash [data-panel="overview"] .ds-cols { padding-top: .4rem; }
+@media (max-width: 900px) { .ds-hero:not(.short) .ds-h1 .o { display: block; margin-left: 0; } .ds-hero:not(.short) .ds-sv { font-size: 2.2rem; } }
+.dash [data-panel="overview"] .ds-h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1rem; }
+
+/* Instagram page */
+.ds-back { display: inline-block; color: var(--sand); text-decoration: none; font-size: .9rem; margin-bottom: 1rem; opacity: .8; }
+.ds-back:hover { opacity: 1; }
+.ds-hero.short .ds-back + .ds-kick { display: block; }
+.ds-sec { padding: 2.6rem 0; }
+.ds-panel { background: radial-gradient(80% 120% at 30% 0%, #1d4535, #0F2E24 70%); color: var(--chalk); border-radius: 28px; padding: 2.4rem 2.4rem 2.2rem; }
+.ds-panel .ds-h2 { color: var(--chalk); } .ds-panel .ds-h2 .o { -webkit-text-stroke-color: var(--sand); }
+.ds-panel .ds-kick { color: var(--sand); }
+.ig2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.ig-c { background: var(--sand); border-radius: 22px; padding: 1.6rem 1.7rem 1.4rem; color: var(--ink); }
+.ig-c header { display: flex; align-items: center; gap: .9rem; }
+.ig-c header img, .ig-ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--black); flex: none; }
+.ig-c header b { font: 800 1.3rem var(--display); text-transform: uppercase; display: block; }
+.ig-c header small { font-weight: 600; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--grn); }
+.ig-c header a { margin-left: auto; color: var(--ink); }
+.ig-c header a:hover .ds-arr { background: var(--ink); color: var(--chalk); transform: rotate(-45deg); }
+.ig-f { font: 800 5.4rem/.9 var(--display); margin: 1.4rem 0 .2rem; font-variant-numeric: tabular-nums; }
+.ig-f small { font: 600 .74rem var(--body); letter-spacing: .18em; margin-left: .6rem; vertical-align: .9rem; }
+.ig-d { font-size: .95rem; color: var(--ink-2); min-height: 1.5em; } .ig-d b { color: #1E7B34; }
+.ig-k { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); margin-top: 1.1rem; padding-top: 1rem; }
+.ig-k > div + div { border-left: 1px solid rgba(15, 46, 36, .25); padding-left: 1rem; }
+.ig-k .l { font-weight: 600; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--grn); }
+.ig-k .v { font: 800 2rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.ig-k .s { font-size: .8rem; color: var(--ink-2); }
+.ig-sp { display: block; width: 100%; height: 80px; margin-top: 1.1rem; }
+.ig-ax { display: flex; justify-content: space-between; font-size: .72rem; color: var(--ink-2); letter-spacing: .06em; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(232, 220, 196, .25); margin-top: .4rem; }
+.flow > div { padding: 1.4rem 1.2rem 0 0; }
+.flow > div + div { padding-left: 1.4rem; border-left: 1px solid rgba(232, 220, 196, .25); }
+.flow .v { font: 800 4.4rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.flow .l { font: 800 1.05rem var(--display); text-transform: uppercase; margin-top: .4rem; }
+.flow .s { font-size: .85rem; color: #c3cdc6; margin-top: .2rem; }
+@media (max-width: 900px) {
+  .ig2 { grid-template-columns: 1fr; }
+  .ig-f { font-size: 4rem; }
+  .flow { grid-template-columns: 1fr 1fr; row-gap: 1.4rem; }
+  .flow > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .flow .v { font-size: 3.2rem; }
+  .ds-panel { padding: 1.8rem 1.4rem; }
+}
+@media (max-width: 480px) {
+  .dash .site-header .brand .wm-logo { width: 96px; }
+  .dash .site-header .brand small { font-size: .42rem; letter-spacing: .12em; }
+  .dash .nav { gap: .3rem; }
+  .dash .nav .bell { width: 34px; height: 34px; }
+  .dash .nav .btn-sm { padding: .4rem .5rem; font-size: .74rem; }
+}
