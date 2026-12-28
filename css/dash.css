@@ -96,8 +96,8 @@
 .dash .lane > h3 { font: 800 1.25rem var(--display); text-transform: uppercase; color: var(--ink); }
 
 /* Instagram button in the header */
-.dash .igbtn { color: inherit; text-decoration: none; }
-.dash .igbtn[aria-current] { background: rgba(232, 220, 196, .16); }
+.dash .igbtn, .dash .doorbtn { color: inherit; text-decoration: none; }
+.dash .igbtn[aria-current], .dash .doorbtn[aria-current] { background: rgba(232, 220, 196, .16); }
 
 /* Line the band up with the page below */
 .v2 .ds-hero > .wrap { width: auto; max-width: none; padding-left: max(4vw, calc((100vw - 1640px) / 2)); padding-right: max(4vw, calc((100vw - 1640px) / 2)); }
@@ -170,4 +170,20 @@
   .dash .nav { gap: .3rem; }
   .dash .nav .bell { width: 34px; height: 34px; }
   .dash .nav .btn-sm { padding: .4rem .5rem; font-size: .74rem; }
+}
+
+/* Three icon buttons now sit in the header: keep Sign out on screen on small phones */
+@media (max-width: 420px) {
+  .dash .site-header .wm small { display: none; }
+  .dash .site-header .brand .wm-logo { width: 76px; }
+  .dash .site-header .wrap { gap: .4rem; }
+  .dash .nav { gap: .25rem; }
+  .dash .nav .bell { width: 32px; height: 32px; }
+  .dash .nav .btn-sm { padding: .38rem .45rem; font-size: .72rem; }
+}
+@media (max-width: 380px) {
+  .dash .site-header .brand .wm-logo { width: 64px; }
+  .dash .nav { gap: .2rem; }
+  .dash .nav .bell { width: 31px; height: 31px; }
+  .dash .nav .btn-sm { padding: .36rem .38rem; font-size: .68rem; }
 }
