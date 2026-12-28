@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=202612271203">
 <link rel="stylesheet" href="css/v2.css?v=202612271203">
+<link rel="stylesheet" href="css/dash.css?v=1">
 </head>
 <body class="v2 loading dash">
 <header class="site-header">
@@ -25,24 +26,28 @@
   </div>
 </header>
 <main class="app-main">
+  <section class="ds-hero" id="dsHero"><div class="wrap">
+    <span class="ds-kick" id="dsKick">Staff dashboard</span>
+    <h1 class="ds-h1" id="dsTitle">Overview</h1>
+    <div class="ds-stats" id="ovStats"></div>
+  </div></section>
   <div class="wrap">
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="overview">Overview</button>
-      <button role="tab" data-tab="approvals">Approvals <span class="badge" id="badge"></span></button>
-      <button role="tab" data-tab="players">Players</button>
-      <button role="tab" data-tab="coaches">Coaches</button>
-      <button role="tab" data-tab="clubs">Clubs</button>
-      <button role="tab" data-tab="offers">Offers</button>
-      <button role="tab" data-tab="billing">Billing</button>
-      <button role="tab" data-tab="strategy">Strategy</button>
+    <div class="tabs ds-tabs" role="tablist">
+      <button role="tab" data-tab="overview"><small>01</small><b>Overview</b></button>
+      <button role="tab" data-tab="approvals"><small>02</small><b>Approvals</b> <span class="badge" id="badge"></span></button>
+      <button role="tab" data-tab="players"><small>03</small><b>Players</b></button>
+      <button role="tab" data-tab="coaches"><small>04</small><b>Coaches</b></button>
+      <button role="tab" data-tab="clubs"><small>05</small><b>Clubs</b></button>
+      <button role="tab" data-tab="offers"><small>06</small><b>Offers</b></button>
+      <button role="tab" data-tab="billing"><small>07</small><b>Billing</b></button>
+      <button role="tab" data-tab="strategy"><small>08</small><b>Strategy</b></button>
     </div>
 
     <!-- Overview -->
     <section data-panel="overview">
-      <div class="stats" id="ovStats"></div>
-      <div class="split split-even">
-        <div><h3>Pending requests</h3><div id="ovReq"></div></div>
-        <div><h3>Latest offers</h3><div class="table-wrap"><table><tbody id="ovOffers"></tbody></table></div></div>
+      <div class="ds-cols">
+        <div><span class="ds-kick d">Approvals</span><h2 class="ds-h2">Pending <span class="o">requests.</span></h2><div id="ovReq"></div></div>
+        <div><span class="ds-kick d">Offers</span><h2 class="ds-h2">Latest <span class="o">offers.</span></h2><div id="ovOffers"></div></div>
       </div>
     </section>
 

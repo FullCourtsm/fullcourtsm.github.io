@@ -36,7 +36,23 @@ function showTab(t) {
     $(".draft-wrap")?.scrollTo?.({ left: 0 });
   }
   $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  setHero(t);
   $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t));
+}
+
+// Site look: round arrow and square status marks.
+const ARROW = `<span class="ds-arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+const stCls = (s) => s === "Accepted" ? "st-acc" : s === "Negotiating" ? "st-neg" : s === "Rejected" ? "st-rej" : "st-rec";
+
+// The green band on top: a greeting and the key numbers on Overview, the tab's name elsewhere.
+function setHero(t) {
+  const ov = t === "overview";
+  const h = new Date().getHours();
+  const day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+  $("#dsHero").classList.toggle("short", !ov);
+  $("#dsKick").textContent = ov ? `Staff dashboard · ${day}` : "Staff dashboard";
+  $("#dsTitle").innerHTML = ov ? `Good ${h < 12 ? "morning" : h < 19 ? "afternoon" : "evening"},<span class="o">António.</span>` : esc($(`.tabs button[data-tab="${t}"] b`)?.textContent || "");
+  $("#ovStats").hidden = !ov;
 }
 
 // ---------- Data ----------
@@ -119,17 +135,19 @@ function renderOverview() {
   const yr = state.txs.filter((t) => t.date.startsWith(String(year)));
   const net = (cur) => yr.filter((t) => t.currency === cur && t.status === "paid").reduce((s, t) => s + (t.type === "income" ? 1 : -1) * Number(t.amount), 0);
   const netAll = yr.filter((t) => t.status === "paid").reduce((s, t) => s + (t.type === "income" ? 1 : -1) * toEUR(t), 0);
-  $("#ovStats").innerHTML = `
-    <div class="stat accent"><div class="k">Pending approvals</div><div class="v">${pending.length + waitingProfiles().length}</div><div class="s">${pending.filter((r) => r.kind === "player").length} players · ${pending.filter((r) => r.kind === "coach").length} coaches · ${waitingProfiles().length} profiles</div></div>
-    <div class="stat"><div class="k">Open offers</div><div class="v">${active.length}</div><div class="s">${state.offers.filter((o) => o.status === "Accepted").length} accepted in total</div></div>
-    <div class="stat"><div class="k">Coach requests</div><div class="v">${newCoachReqs().length}</div><div class="s">${newCoachReqs().length ? `<a href="#coaches">to call</a> · ` : ""}${state.players.length} players · ${state.coaches.length} coaches</div></div>
-    <div class="stat"><div class="k">Net received ${year}</div><div class="v">${money(netAll, "EUR")}</div><div class="s">${money(net("EUR"), "EUR")} + ${money(net("USD"), "USD")} · all in EUR</div></div>`;
+  const stat = (label, v, sub, hot) => `<div><span class="ds-sl${hot ? " hot" : ""}">${label}</span><div class="ds-sv">${v}</div><span class="ds-ss">${sub}</span></div>`;
+  const waitN = pending.length + waitingProfiles().length;
+  $("#ovStats").innerHTML =
+    stat("Waiting for you", waitN, `${pending.filter((r) => r.kind === "player").length} players · ${pending.filter((r) => r.kind === "coach").length} coaches · ${waitingProfiles().length} profiles`, waitN > 0) +
+    stat("Open offers", active.length, `${state.offers.filter((o) => o.status === "Accepted").length} accepted in total`) +
+    stat("Coach calls", newCoachReqs().length, `${state.players.length} players · ${state.coaches.length} coaches`, newCoachReqs().length > 0) +
+    stat(`Net received ${year}`, money(netAll, "EUR"), `${money(net("EUR"), "EUR")} + ${money(net("USD"), "USD")}, in EUR`);
   $("#ovReq").innerHTML = pending.length
-    ? pending.slice(0, 5).map((r) => `<div class="req" style="grid-template-columns:1fr"><div><span class="${pillCls(r.kind)}">${r.kind}</span> <b>${esc(r.full_name)}</b><div class="muted small">${esc([r.position, r.club, r.country].filter(Boolean).join(" · "))} · ${fmtDate(r.created_at)}</div></div></div>`).join("") + `<a href="#approvals" class="btn btn-sm">Review all</a>`
-    : `<p class="muted">Nothing waiting. 🎉</p>`;
+    ? pending.slice(0, 5).map((r) => `<a class="ds-row" href="#approvals"><div><b>${esc(r.full_name)}</b><span class="m">${esc([r.kind === "coach" ? "Coach" : r.position, r.club, r.country].filter(Boolean).join(" · "))} · ${fmtDate(r.created_at)}</span></div><span></span><span class="ds-st st-rec">${r.kind}</span>${ARROW}</a>`).join("")
+    : `<div class="ds-empty">Nothing waiting.<small>New sign-ups land here first.</small></div>`;
   $("#ovOffers").innerHTML = state.offers.length
-    ? state.offers.slice(0, 6).map((o) => `<tr class="clickable" data-offer="${o.id}"><td><b>${esc(offerTitle(o))}</b><div class="muted small">${esc(o.club)}</div></td><td class="num">${offerMoney(o)}</td><td><span class="${pillCls(o.status)}">${esc(o.status)}</span></td></tr>`).join("")
-    : `<tr><td class="empty">No offers yet.</td></tr>`;
+    ? state.offers.slice(0, 6).map((o) => `<button type="button" class="ds-row" data-offer="${o.id}"><div><b>${esc(offerTitle(o))}</b><span class="m">${esc(o.club || "")}</span></div><span class="ds-amt">${offerMoney(o)}</span><span class="ds-st ${stCls(o.status)}">${esc(o.status)}</span>${ARROW}</button>`).join("")
+    : `<div class="ds-empty">No offers yet.<small>Offers from coaches show here.</small></div>`;
 }
 $("#ovOffers").addEventListener("click", (e) => { const tr = e.target.closest("[data-offer]"); if (tr) offerModal(state.offers.find((o) => o.id === tr.dataset.offer)); });
 

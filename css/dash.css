@@ -1,0 +1,105 @@
+/* Staff dashboard in the site's look: green band, numbered tabs, big uppercase titles,
+   lists with lines and round arrows, statuses as square marks. Loaded after v2.css. */
+.dash { --ink: #0F2E24; --grn: #2E6B4F; --red: #E5482F; }
+.dash .app-main { padding-top: 0; }
+.dash .site-header { border-bottom: 1px solid rgba(232, 220, 196, .12); }
+
+/* Green band */
+.ds-hero { background: radial-gradient(70% 120% at 62% 40%, #2c6a4f 0%, #163d2f 45%, #0F2E24 80%); color: var(--chalk); padding: 3rem 0 0; }
+.ds-hero.short { padding: 2.2rem 0 1.9rem; }
+.ds-kick { font-weight: 600; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--sand); display: inline-block; }
+.ds-kick::before { content: "[ "; opacity: .5; } .ds-kick::after { content: " ]"; opacity: .5; }
+.ds-kick.d { color: var(--grn); }
+.ds-h1 { font: 800 clamp(3rem, 7vw, 6.4rem)/.9 var(--display); text-transform: uppercase; margin: .8rem 0 2.2rem; color: var(--chalk); }
+.ds-h1 .o { display: block; color: transparent; -webkit-text-stroke: 2px var(--sand); }
+.ds-hero.short .ds-h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); margin: .6rem 0 0; }
+.ds-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(232, 220, 196, .2); padding: 1.6rem 0 1.8rem; }
+.ds-stats[hidden] { display: none; }
+.ds-stats > div { padding: 0 1.4rem; min-width: 0; }
+.ds-stats > div:first-child { padding-left: 0; }
+.ds-stats > div + div { border-left: 1px solid rgba(232, 220, 196, .2); }
+.ds-sl { font-weight: 600; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--sand); display: flex; gap: .5rem; align-items: center; }
+.ds-sl::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--sand); }
+.ds-sl.hot::before { background: var(--red); }
+.ds-sv { font: 800 3.4rem/1 var(--display); margin: .6rem 0 .3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-ss { font-size: .88rem; color: #c3cdc6; }
+.ds-ss a { color: var(--chalk); }
+
+/* Numbered tabs, like the services on the home page */
+.v2 .tabs.ds-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; border: 0; margin: 0 0 .5rem; width: 100%; }
+.v2 .tabs.ds-tabs button { display: block; text-align: left; padding: 1rem .4rem 1.1rem 0 !important; border: 0; border-top: 3px solid var(--line); margin: 0; border-radius: 0; color: #8c958f !important; white-space: nowrap; }
+.v2 .tabs.ds-tabs button small { display: block; font-weight: 600; font-size: .72rem; letter-spacing: .18em; }
+.v2 .tabs.ds-tabs button b { display: inline-block; font: 800 1.15rem/1.1 var(--display); text-transform: uppercase; margin-top: .25rem; }
+.v2 .tabs.ds-tabs button[aria-selected="true"] { border-top-color: var(--ink); color: var(--ink) !important; }
+.v2 .tabs.ds-tabs button:hover { color: var(--ink) !important; }
+.v2 .tabs.ds-tabs .badge { vertical-align: .15rem; margin-left: .35rem; }
+@media (max-width: 900px) {
+  .v2 .tabs.ds-tabs { display: flex; overflow-x: auto; scrollbar-width: none; gap: 1.2rem; }
+  .v2 .tabs.ds-tabs button { flex: none; padding-right: .2rem !important; }
+  .ds-stats { grid-template-columns: 1fr 1fr; row-gap: 1.4rem; }
+  .ds-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ds-sv { font-size: 2.6rem; }
+}
+
+/* Section titles */
+.ds-h2, .dash [data-panel] > h3, .dash .st-h h2 { font: 800 clamp(2.2rem, 4.2vw, 3.6rem)/.92 var(--display); text-transform: uppercase; margin: .6rem 0 1.4rem; color: var(--ink); }
+.ds-h2 .o { color: transparent; -webkit-text-stroke: 1.6px var(--ink); }
+.dash [data-panel] > h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin-top: 1.2rem; }
+.dash [data-panel] { padding-top: 1.6rem; }
+.dash .st-h p { color: var(--ink-2); }
+.ds-cols { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; padding: 1rem 0 3rem; }
+@media (max-width: 900px) { .ds-cols { grid-template-columns: 1fr; gap: 2rem; } }
+
+/* Lists with lines and round arrows */
+.ds-row { display: grid; grid-template-columns: 1fr auto auto 46px; gap: 1.2rem; align-items: center; width: 100%; padding: 1rem 0; border: 0; border-top: 1px solid var(--ink); background: none; text-align: left; text-decoration: none; color: var(--ink); font: inherit; cursor: pointer; }
+.ds-row:last-child { border-bottom: 1px solid var(--ink); }
+.ds-row b { font: 800 1.3rem/1.05 var(--display); text-transform: uppercase; display: block; }
+.ds-row .m { color: var(--ink-2); font-size: .9rem; }
+.ds-amt { font: 800 1.25rem var(--display); font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5rem; }
+.ds-arr { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; transition: background .2s, color .2s, transform .25s; }
+.ds-arr svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.ds-row:hover b { color: var(--grn); }
+.ds-row:hover .ds-arr, .ds-row:focus-visible .ds-arr { background: var(--ink); color: var(--chalk); transform: rotate(-45deg); }
+.ds-empty { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 2rem 0; font: 800 1.5rem var(--display); text-transform: uppercase; color: var(--ink); }
+.ds-empty small { display: block; font: 500 .95rem var(--body); text-transform: none; color: var(--ink-2); margin-top: .4rem; }
+@media (max-width: 600px) { .ds-row { grid-template-columns: 1fr auto; } .ds-row .ds-st, .ds-row .ds-arr { display: none; } }
+
+/* Statuses as square marks (lists and tables; pills on photos stay as they are) */
+.ds-st, .dash td .pill, .dash .req .pill, .dash .ocard .pill { display: inline-flex; gap: .45rem; align-items: center; background: none !important; padding: 0 !important; border-radius: 0 !important; font-weight: 600; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #5b665f; white-space: nowrap; }
+.ds-st::before, .dash td .pill::before, .dash .req .pill::before, .dash .ocard .pill::before { content: ""; width: 8px; height: 8px; background: currentColor; flex: none; }
+.ds-st { min-width: 8.5rem; }
+.st-acc, .dash td .pill-Accepted, .dash td .pill-approved, .dash td .pill-paid, .dash td .pill-income, .dash .pill-approved { color: var(--grn) !important; }
+.st-neg, .dash td .pill-Negotiating, .dash td .pill-Under-review, .dash td .pill-pending { color: #b5501f !important; }
+.st-rej, .dash td .pill-Rejected, .dash td .pill-rejected, .dash td .pill-expense { color: var(--bad) !important; }
+
+/* Tables: ruled, no boxes */
+.dash .table-wrap { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.dash table { border-collapse: collapse; }
+.dash thead th { background: none !important; font-weight: 600; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--grn); border-bottom: 1px solid var(--ink); padding: .7rem .8rem .7rem 0; }
+.dash tbody td { border-bottom: 1px solid rgba(15, 46, 36, .18); padding: .9rem .8rem .9rem 0; }
+.dash tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+.dash tbody td b { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.08rem; }
+
+/* Number rows (Billing), like the stats on the home page */
+.dash [data-panel] .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 1.3rem 0; margin: 1.4rem 0; }
+.dash [data-panel] .stat { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 1.2rem; color: var(--ink); }
+.dash [data-panel] .stat:first-child { padding-left: 0; }
+.dash [data-panel] .stat + .stat { border-left: 1px solid rgba(15, 46, 36, .25) !important; }
+.dash [data-panel] .stat .k { display: flex; gap: .5rem; align-items: center; font-size: .7rem; letter-spacing: .18em; color: var(--grn); }
+.dash [data-panel] .stat .k::before { content: ""; width: 8px; height: 8px; background: currentColor; flex: none; }
+.dash [data-panel] .stat .v { font-size: 2.6rem; }
+.dash [data-panel] .stat.accent .k, .dash [data-panel] .stat.accent .s { color: var(--grn); }
+@media (max-width: 860px) { .dash [data-panel] .stats { grid-template-columns: 1fr 1fr; row-gap: 1.2rem; } .dash [data-panel] .stat:nth-child(3) { padding-left: 0; border-left: 0 !important; } }
+
+/* Offers pipeline: sand columns with big titles */
+.dash .lane { background: var(--sand) !important; border: 0 !important; border-radius: 22px !important; }
+.dash .lane > h3 { font: 800 1.25rem var(--display); text-transform: uppercase; color: var(--ink); }
+
+/* Instagram button in the header */
+.dash .igbtn { color: inherit; text-decoration: none; }
+.dash .igbtn[aria-current] { background: rgba(232, 220, 196, .16); }
+
+/* Line the band up with the page below */
+.v2 .ds-hero > .wrap { width: auto; max-width: none; padding-left: max(4vw, calc((100vw - 1640px) / 2)); padding-right: max(4vw, calc((100vw - 1640px) / 2)); }
+/* Readable colours for amounts in the number rows */
+.dash [data-panel] .stat .pos { color: var(--grn); } .dash [data-panel] .stat .neg { color: var(--bad); }
