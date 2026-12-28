@@ -84,7 +84,7 @@ const ACTIVE = ["Received", "Under review", "Negotiating"];
 
 // Players who signed up through the site and are still hidden: they wait for your OK.
 const waitingProfiles = () => {
-  const signed = new Set(state.requests.filter((r) => r.kind === "player" && r.status === "approved").map((r) => r.player_id || r.user_id).filter(Boolean));
+  const signed = new Set(state.requests.filter((r) => r.kind === "player" && r.status === "approved" && !r.accepted_at).map((r) => r.player_id || r.user_id).filter(Boolean));
   return state.players.filter((p) => !p.published && signed.has(p.id));
 };
 const newCoachReqs = () => state.preqs.filter((r) => r.status === "new");
@@ -1127,8 +1127,8 @@ function draftModal(r) {
     const b = e.target; busy(b, true, "…");
     try {
       const res = r._p ? { playerId: r._p.id } : await callFn("review-request", { id: r.id, action: "approve" });
-      if (res.playerId) { const p = await sb.from("players").update({ published: true }).eq("id", res.playerId); if (p.error) throw p.error; }
-      closeModal(); toast(`${r.full_name} accepted: he is in Players and in the Coach view.`); loadAll();
+      const a = await sb.from("access_requests").update({ accepted_at: new Date().toISOString() }).eq("id", r.id); if (a.error) throw a.error;
+      closeModal(); toast(`${r.full_name} accepted: he is in Players, hidden. Show him to coaches once his profile is complete.`); loadAll();
     } catch (err) { busy(b, false); toast(err.message, "err"); }
   };
 }
