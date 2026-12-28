@@ -1186,3 +1186,10 @@
 @media (min-width: 861px) { .home #approach .ptabs [role="tab"] { white-space: nowrap; font-size: clamp(1.1rem, 1.75vw, 2.1rem); } }
 /* 1. Fewer alignment lines: the numbers in the stats row sit on one line even when a label wraps */
 .home #markets .mp-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
+/* Headings break into even lines (no single word left alone); paragraphs avoid one-word last lines */
+.home h1, .home h2, .home h3, .home .d-title { text-wrap: balance; }
+.home p, .home li, .home blockquote { text-wrap: pretty; }
+/* No small label above the section titles: the title says it */
+.home .eyebrow, .home .x-kick { display: none; }
+/* No blinking dot next to "Latest signings" */
+.home .sg-hd h2 i { display: none; }
