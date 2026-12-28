@@ -103,3 +103,12 @@
 .v2 .ds-hero > .wrap { width: auto; max-width: none; padding-left: max(4vw, calc((100vw - 1640px) / 2)); padding-right: max(4vw, calc((100vw - 1640px) / 2)); }
 /* Readable colours for amounts in the number rows */
 .dash [data-panel] .stat .pos { color: var(--grn); } .dash [data-panel] .stat .neg { color: var(--bad); }
+
+/* Phone header: logo smaller, buttons tighter, so Sign out fits */
+@media (max-width: 480px) {
+  .dash .site-header .wrap { gap: .5rem; }
+  .dash .site-header .brand .wm-logo { width: 118px; height: auto; }
+  .dash .site-header .brand small { font-size: .5rem; }
+  .dash .nav { gap: .4rem; }
+  .dash .nav .btn-sm { padding: .45rem .6rem; font-size: .8rem; }
+}
