@@ -1193,3 +1193,11 @@
 .home .eyebrow, .home .x-kick { display: none; }
 /* No blinking dot next to "Latest signings" */
 .home .sg-hd h2 i { display: none; }
+/* FAQ answers slide open and closed (browsers without ::details-content keep opening at once) */
+:root { interpolate-size: allow-keywords; }
+.faq-list details::details-content { block-size: 0; overflow: hidden; opacity: 0; transition: block-size .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease, content-visibility .28s allow-discrete; }
+.faq-list details[open]::details-content { block-size: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .faq-list details::details-content { transition: none; } }
+/* The scroll arrow bounces three times, then rests; the red map dots pulse once */
+.home .x-scroll svg { animation-iteration-count: 3; }
+.home #markets .mp-map circle.op { animation-iteration-count: 1; }
