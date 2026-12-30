@@ -675,7 +675,8 @@
 /* the player arrives first, then the quote */
 .home .x-quote.on blockquote, .home .x-quote.on figcaption { animation: xq .6s var(--ease) .55s both; }
 .home .x-quote { border-radius: 14px; }
-@media (prefers-reduced-motion: reduce) { .home .x-photo img { transform: translateX(-50%); transition: opacity .3s; } .home .x-quote.on blockquote, .home .x-quote.on figcaption { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .home .x-photo img { transform: translateX(-50%); transition: opacity .3s; } .home .x-quote.on blockquote, .home .x-quote.on figcaption { animation: xqf .4s ease both; } }
+@keyframes xqf { from { opacity: 0; } to { opacity: 1; } }
 .home .x-quote { color: var(--ink); left: auto; right: 0; bottom: 24px; width: min(440px, 100%); }
 .home .x-hero .pbtn-dark svg { color: var(--ink); stroke: var(--ink); }
 .home .x-proof { margin-bottom: 1.8rem; }
@@ -779,7 +780,7 @@
   .home .x-poster .x-quote { top: auto; bottom: 0; left: 16px; right: 16px; width: auto; padding: 1rem; background: rgba(15,46,36,.82); border-radius: 12px; }
   .home .x-poster .x-base { position: relative; bottom: auto; flex-direction: column; align-items: flex-start; padding: 1.6rem 0 2.4rem; }
 }
-@media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transform: translate(-50%, 0); transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transform: translate(-50%, 0); transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: xqf .4s ease both; } }
 .home .x-poster { min-height: max(640px, calc(100svh - 74px)); background: var(--ink); }
 .home .x-word .floor { fill: #24543F; }
 .home .x-word { top: 17%; }
@@ -1105,7 +1106,7 @@
 /* Faster player swap in the hero: photo in about half the time, quote follows sooner */
 .home .x-poster .x-photo img { transition: opacity .55s var(--ease), transform .7s var(--ease); }
 .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: xqSlow .7s var(--ease) .45s both; }
-@media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .home .x-poster .x-photo img { transition: opacity .3s; } .home .x-poster .x-quote.on blockquote, .home .x-poster .x-quote.on figcaption { animation: xqf .4s ease both; } }
 /* ── Phones: tidy layout (same content, cleaner arrangement, no boxes or bubbles) ── */
 @media (max-width: 860px) {
   /* Hero: player and quote sit closer to the headline */

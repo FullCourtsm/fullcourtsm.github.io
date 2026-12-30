@@ -113,14 +113,14 @@ const HERO_PLAYERS = [
   if (g && quoted.length) g.innerHTML = quoted.map((p) => `<figure class="vcard"><div class="v-img"><img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"></div><div class="v-body"><span class="v-mark" aria-hidden="true">“</span><blockquote>${esc(p.quote)}</blockquote><figcaption><b>${esc(p.name)}</b><small>${esc(p.meta)}</small></figcaption></div></figure>`).join("");
 
   // Hero rotator: the player marked "first" always opens, the rest in random order, 7 s each,
-  // pauses on hover/focus, pause button, reduced motion = no auto play
+  // pauses on hover/focus; with reduced motion it still rotates, as a plain fade (see home.css)
   const order = [...list.filter((p) => p.first), ...list.filter((p) => !p.first).sort(() => Math.random() - 0.5)];
   const box = $("hQuote"), ph = $("hPhoto");
   box.hidden = false;
     const hb = $("hBadge"); if (hb) { $("hbAv").innerHTML = list.map((p) => `<img src="${esc(p.photo)}" alt="">`).join(""); hb.hidden = false; }
   const imgs = order.map((p) => { const im = new Image(); im.src = p.photo; im.alt = ""; im.decoding = "async"; ph.appendChild(im); return im; });
   const dots = order.map((p, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Show ${p.name}`); b.onclick = () => { show(i); }; $("hqDots").appendChild(b); return b; });
-  let cur = -1, timer = null, paused = matchMedia("(prefers-reduced-motion: reduce)").matches, hold = false;
+  let cur = -1, timer = null, paused = false, hold = false;
   function show(i) {
     if (cur >= 0) { imgs[cur].classList.remove("on"); dots[cur].removeAttribute("aria-current"); }
     cur = i; const p = order[i];
