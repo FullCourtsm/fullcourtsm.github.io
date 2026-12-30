@@ -1,6 +1,6 @@
 // Staff "Instagram" page: both accounts side by side and what the DMs bring to the site.
 // Numbers come from ig_daily, written each morning; sign-ups come from access_requests.
-import { $, sb, esc, requireRole, signOut, signedUrl } from "./app.js";
+import { $, sb, esc, requireRole, signOut, signedUrl, callFn } from "./app.js";
 
 await requireRole("admin");
 $("#out").onclick = signOut;
@@ -62,10 +62,27 @@ const signed = (reqs || []).length, accepted = (reqs || []).filter((r) => r.acce
 const pct = (a, b) => b ? Math.round((a / b) * 100) + "%" : "—";
 
 const upd = Object.values(latest).filter(Boolean).map((r) => r.updated_at).sort().pop();
-if (upd) {
-  const d = new Date(upd), today = new Date().toDateString() === d.toDateString();
-  $("#igKick").textContent = `Last 30 days · updated ${today ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", "}${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-}
+const when = (iso) => {
+  const d = new Date(iso), today = new Date().toDateString() === d.toDateString();
+  return `${today ? "today" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+};
+$("#igSynced").textContent = upd ? `Last synced ${when(upd)}` : "Not synced yet";
+
+// Refresh: the ig-refresh function pulls today's numbers from Instagram, then the page reloads them.
+const btn = $("#igRefresh");
+btn.onclick = async () => {
+  btn.disabled = true; btn.classList.add("busy"); btn.querySelector("span").textContent = "Syncing…";
+  try {
+    const r = await callFn("ig-refresh", {});
+    if (r.failed?.length) sessionStorage.setItem("igNote", "One account could not be read. Try again later.");
+    location.reload();
+  } catch (e) {
+    btn.disabled = false; btn.classList.remove("busy"); btn.querySelector("span").textContent = "Refresh";
+    $("#igSynced").textContent = e.message || "Couldn't sync. Try again.";
+  }
+};
+const note = sessionStorage.getItem("igNote");
+if (note) { sessionStorage.removeItem("igNote"); $("#igSynced").textContent += ` · ${note}`; }
 
 $("#igBody").innerHTML = `<section class="ds-sec"><div class="ig2">${cards.join("")}</div></section>
   <section class="ds-panel"><span class="ds-kick">From DM to signature</span><h2 class="ds-h2">Instagram <span class="o">to the site.</span></h2>
