@@ -98,6 +98,35 @@ const coachById = (id) => state.coaches.find((c) => c.id === id);
 const pillCls = (s) => `pill pill-${String(s).replace(/\s+/g, "-")}`;
 const ACTIVE = ["Received", "Under review", "Negotiating"];
 
+// ---------- Animated numbers and charts ----------
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const counted = new Map(), played = new Set(), watching = new Set();
+// A number that counts up from 0 the first time it is shown; later renders show the value at once.
+const num = (v, k, cur) => `<span data-to="${v}" data-k="${k}"${cur ? ` data-cur="${cur}"` : ""}>${cur ? money(v, cur) : v}</span>`;
+function countUp(root) {
+  const dur = 900;
+  root.querySelectorAll("[data-to]").forEach((el) => {
+    const to = Number(el.dataset.to), k = el.dataset.k, cur = el.dataset.cur;
+    if (!to || REDUCE) return;
+    // A re-render while a number is still counting carries on from where it was.
+    let a = counted.get(k);
+    if (a && (a.to !== to || performance.now() - a.t0 >= dur)) return;
+    if (!a) { a = { t0: performance.now(), to }; counted.set(k, a); }
+    const fmt = (n) => (cur ? money(Math.round(n), cur) : String(Math.round(n)));
+    const step = (t) => { if (!el.isConnected) return; const f = Math.min(1, (t - a.t0) / dur); el.textContent = f < 1 ? fmt(to * (1 - Math.pow(1 - f, 3))) : (cur ? money(to, cur) : String(to)); if (f < 1) requestAnimationFrame(step); };
+    el.textContent = fmt(0); requestAnimationFrame(step);
+  });
+}
+// A chart that draws itself the first time it comes into view.
+function reveal(el) {
+  if (REDUCE || played.has(el.id)) { el.classList.add("still", "run"); return; }
+  if (watching.has(el.id)) return;
+  watching.add(el.id);
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); played.add(el.id); el.classList.add("run"); } }, { threshold: .25 });
+  io.observe(el);
+}
+const OFFER_COLORS = { "Received": ["#E8DCC4", "#0F2E24"], "Under review": ["#c9b98f", "#0F2E24"], "Negotiating": ["#2E6B4F"], "Accepted": ["#0F2E24"], "Rejected": ["#b42318"] };
+
 // Players who signed up through the site and are still hidden: they wait for your OK.
 const waitingProfiles = () => {
   const signed = new Set(state.requests.filter((r) => r.kind === "player" && r.status === "approved" && !r.accepted_at).map((r) => r.player_id || r.user_id).filter(Boolean));
@@ -138,10 +167,11 @@ function renderOverview() {
   const stat = (label, v, sub, hot) => `<div><span class="ds-sl${hot ? " hot" : ""}">${label}</span><div class="ds-sv">${v}</div><span class="ds-ss">${sub}</span></div>`;
   const waitN = pending.length + waitingProfiles().length;
   $("#ovStats").innerHTML =
-    stat("Waiting for you", waitN, `${pending.filter((r) => r.kind === "player").length} players · ${pending.filter((r) => r.kind === "coach").length} coaches · ${waitingProfiles().length} profiles`, waitN > 0) +
-    stat("Open offers", active.length, `${state.offers.filter((o) => o.status === "Accepted").length} accepted in total`) +
-    stat("Coach calls", newCoachReqs().length, `${state.players.length} players · ${state.coaches.length} coaches`, newCoachReqs().length > 0) +
-    stat(`Net received ${year}`, money(netAll, "EUR"), `${money(net("EUR"), "EUR")} + ${money(net("USD"), "USD")}, in EUR`);
+    stat("Waiting for you", num(waitN, "ov-wait"), `${pending.filter((r) => r.kind === "player").length} players · ${pending.filter((r) => r.kind === "coach").length} coaches · ${waitingProfiles().length} profiles`, waitN > 0) +
+    stat("Open offers", num(active.length, "ov-off"), `${state.offers.filter((o) => o.status === "Accepted").length} accepted in total`) +
+    stat("Coach calls", num(newCoachReqs().length, "ov-calls"), `${state.players.length} players · ${state.coaches.length} coaches`, newCoachReqs().length > 0) +
+    stat(`Net received ${year}`, num(Math.round(netAll * 100) / 100, "ov-net", "EUR"), `${money(net("EUR"), "EUR")} + ${money(net("USD"), "USD")}, in EUR`);
+  countUp($("#ovStats"));
   $("#ovReq").innerHTML = pending.length
     ? pending.slice(0, 5).map((r) => `<a class="ds-row" href="#approvals"><div><b>${esc(r.full_name)}</b><span class="m">${esc([r.kind === "coach" ? "Coach" : r.position, r.club, r.country].filter(Boolean).join(" · "))} · ${fmtDate(r.created_at)}</span></div><span></span><span class="ds-st st-rec">${r.kind}</span>${ARROW}</a>`).join("")
     : `<div class="ds-empty">Nothing waiting.<small>New sign-ups land here first.</small></div>`;
@@ -282,6 +312,13 @@ function renderOffers() {
   const q = $("#oq").value.trim().toLowerCase(), cur = $("#ocur").value;
   const list = state.offers.filter((o) => (!cur || o.currency === cur) &&
     (!q || [offerTitle(o), o.position, o.club, o.league, o.country, coachById(o.coach_id)?.full_name].some((v) => (v || "").toLowerCase().includes(q))));
+  const byS = OFFER_STATUSES.map((s) => ({ s, v: list.filter((o) => o.status === s).length })).filter((x) => x.v);
+  $("#oChart").hidden = !byS.length;
+  $("#oChartN").textContent = `${list.length} offer${list.length === 1 ? "" : "s"}`;
+  $("#oPipe").innerHTML = byS.map((x, i) => { const [c, t] = OFFER_COLORS[x.s]; return `<div style="--v:${x.v};--c:${c};${t ? `--t:${t};` : ""}transition-delay:${i * 90}ms" title="${x.s}: ${x.v}">${x.v}</div>`; }).join("");
+  $("#oPipeLab").innerHTML = byS.map((x) => `<span style="--v:${x.v}">${x.s}</span>`).join("");
+  $("#oPipeLeg").innerHTML = byS.map((x) => `<span><i style="background:${OFFER_COLORS[x.s][0]}"></i>${x.s} ${x.v}</span>`).join("");
+  if (byS.length) reveal($("#oChart"));
   $("#pipeline").innerHTML = OFFER_STATUSES.map((s) => {
     const items = list.filter((o) => o.status === s);
     return `<div class="lane"><h3>${s} <span class="badge" style="background:var(--black);color:var(--chalk)">${items.length}</span></h3>
@@ -358,7 +395,8 @@ function fillYears() {
   const years = new Set([new Date().getFullYear(), ...state.txs.map((t) => Number(t.date.slice(0, 4)))]);
   const sel = $("#byear"), cur = sel.value;
   sel.innerHTML = `<option value="">All years</option>` + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join("");
-  sel.value = cur || String(new Date().getFullYear());
+  sel.value = sel.dataset.ready ? cur : String(new Date().getFullYear());
+  sel.dataset.ready = "1";
 }
 function billingList() {
   const y = $("#byear").value, c = $("#bcur").value, ty = $("#btype").value, q = $("#bq").value.trim().toLowerCase();
@@ -379,10 +417,12 @@ function renderBilling() {
   const recv = sum((t) => t.type === "income" && t.status === "pending");
   const pay = sum((t) => t.type === "expense" && t.status === "pending");
   $("#bStats").innerHTML = `
-    <div class="stat"><div class="k">Income received</div><div class="v pos">${money(inc, c)}</div><div class="s">${y || "all years"}</div></div>
-    <div class="stat"><div class="k">Expenses paid</div><div class="v neg">${money(exp, c)}</div><div class="s">${y || "all years"}</div></div>
-    <div class="stat accent"><div class="k">Net</div><div class="v ${inc - exp >= 0 ? "pos" : "neg"}">${money(inc - exp, c)}</div><div class="s">income − expenses</div></div>
-    <div class="stat"><div class="k">Pending</div><div class="v" style="font-size:1.2rem">+${money(recv, c)}<br>−${money(pay, c)}</div><div class="s">to receive / to pay</div></div>`;
+    <div class="stat"><div class="k">Income received</div><div class="v pos">${num(r2(inc), "b-inc", c)}</div><div class="s">${y || "all years"}</div></div>
+    <div class="stat"><div class="k">Expenses paid</div><div class="v neg">${num(r2(exp), "b-exp", c)}</div><div class="s">${y || "all years"}</div></div>
+    <div class="stat accent"><div class="k">Net</div><div class="v ${inc - exp >= 0 ? "pos" : "neg"}">${num(r2(inc - exp), "b-net", c)}</div><div class="s">income − expenses</div></div>
+    <div class="stat"><div class="k">Pending</div><div class="v" style="font-size:1.2rem">+${num(r2(recv), "b-recv", c)}<br>−${num(r2(pay), "b-pay", c)}</div><div class="s">to receive / to pay</div></div>`;
+  countUp($("#bStats"));
+  renderBillingChart(base, all);
   const list = billingList();
   $("#txs").innerHTML = list.length ? list.map((t) => `<tr class="clickable" data-tx="${t.id}">
     <td>${fmtDate(t.date)}</td>
@@ -393,6 +433,36 @@ function renderBilling() {
     <td><span class="pill ${t.status === "paid" ? "pill-paid" : "pill-pending"}">${t.status}</span>${t.status === "pending" && t.due_date ? `<div class="muted small">due ${fmtDate(t.due_date)}</div>` : ""}</td>
     <td class="num">${t.needs_amount ? `<span class="club-later">Amount to fill in</span>` : `${t.type === "expense" ? "−" : ""}${money(t.amount, t.currency)}`}</td>
   </tr>`).join("") : `<tr><td colspan="7" class="empty">No entries for these filters.</td></tr>`;
+}
+const r2 = (n) => Math.round(n * 100) / 100;
+function renderBillingChart(base, all) {
+  const val = (t) => (all ? toEUR(t) : Number(t.amount)) || 0;
+  const months = [...new Set(base.map((t) => t.date.slice(0, 7)))].sort().slice(-12);
+  $("#bChart").hidden = !months.length;
+  if (!months.length) return;
+  const cur = all ? "EUR" : $("#bcur").value;
+  const years = new Set(months.map((m) => m.slice(0, 4)));
+  const rows = months.map((m) => {
+    const ts = base.filter((t) => t.date.startsWith(m));
+    const s = (f) => ts.filter(f).reduce((a, t) => a + val(t), 0);
+    const d = new Date(m + "-01T12:00:00");
+    return { m, lab: d.toLocaleString("en-GB", { month: "short" }) + (years.size > 1 ? " " + m.slice(2, 4) : ""),
+      paid: s((t) => t.type === "income" && t.status === "paid"), due: s((t) => t.type === "income" && t.status !== "paid"), exp: s((t) => t.type === "expense") };
+  });
+  const max = Math.max(1, ...rows.map((x) => x.paid + x.due), ...rows.map((x) => x.exp));
+  const H = 240 - 56 - 22;
+  $("#bBars").style.setProperty("--n", rows.length);
+  $("#bBars").innerHTML = rows.map((x, i) => {
+    const hp = (x.paid / max) * H, hd = (x.due / max) * H, he = x.exp ? Math.max(3, Math.min(32, (x.exp / max) * H)) : 0, d = `transition-delay:${i * 70}ms`;
+    const tip = [`Received ${money(r2(x.paid), cur)}`, x.due ? `to receive ${money(r2(x.due), cur)}` : "", x.exp ? `expenses ${money(r2(x.exp), cur)}` : ""].filter(Boolean).join(" · ");
+    return `<div class="bar" title="${x.lab}: ${tip}"><div class="col">
+        ${x.paid + x.due ? `<span class="amt" style="bottom:${hp + hd + 6}px">${money(Math.round(x.paid + x.due), cur)}</span>` : ""}
+        ${x.due ? `<div class="seg due" style="height:${hd}px;${d}"></div>` : ""}
+        ${x.paid ? `<div class="seg paid" style="height:${hp}px;${d}"></div>` : ""}
+      </div><div class="expwrap">${he ? `<div class="exp" style="height:${he}px;transition-delay:${400 + i * 70}ms"></div>` : ""}</div>
+      <div class="lab">${x.lab}</div></div>`;
+  }).join("");
+  reveal($("#bChart"));
 }
 ["#byear", "#bcur", "#btype", "#bq"].forEach((s) => $(s).addEventListener("input", renderBilling));
 $("#txs").addEventListener("click", (e) => { const r = e.target.closest("[data-tx]"); if (r) txModal(state.txs.find((t) => t.id === r.dataset.tx)); });

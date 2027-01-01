@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=202612271203">
 <link rel="stylesheet" href="css/v2.css?v=202612271203">
-<link rel="stylesheet" href="css/dash.css?v=202612301620">
+<link rel="stylesheet" href="css/dash.css?v=202701012130">
 </head>
 <body class="v2 loading dash">
 <header class="site-header">
@@ -80,6 +80,10 @@
         <select id="ocur"><option value="">EUR &amp; USD</option><option>EUR</option><option>USD</option></select>
         <button class="btn btn-orange btn-sm" id="addOffer">+ Add offer</button>
       </div>
+      <div class="ch" id="oChart">
+        <div class="ch-head"><h3>Offers by status</h3><div class="ch-key"><span id="oChartN"></span></div></div>
+        <div class="pipe" id="oPipe"></div><div class="pipe-lab" id="oPipeLab"></div><div class="pipe-leg" id="oPipeLeg"></div>
+      </div>
       <div class="pipeline" id="pipeline"></div>
     </section>
 
@@ -95,6 +99,10 @@
       </div>
       <div class="stats" id="bStats"></div>
       <p class="muted small" id="bRate"></p>
+      <div class="ch" id="bChart">
+        <div class="ch-head"><h3>Month by month</h3><div class="ch-key"><span><i class="k-paid"></i>Received</span><span><i class="k-due"></i>To receive</span><span><i class="k-exp"></i>Expenses</span></div></div>
+        <div class="bars" id="bBars"></div>
+      </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Client / supplier</th><th>Player</th><th>Status</th><th class="num">Amount</th></tr></thead>
         <tbody id="txs"></tbody>
@@ -154,6 +162,6 @@
 
   </div>
 </main>
-<script type="module" src="js/dashboard.js?v=202612281702"></script>
+<script type="module" src="js/dashboard.js?v=202701012130"></script>
 </body>
 </html>

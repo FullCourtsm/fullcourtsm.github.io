@@ -27,7 +27,8 @@ function spark(hist) {
   if (pts.length < 2) return "";
   const max = Math.max(...pts, 1), W = 520, H = 90, step = W / (pts.length - 1);
   const xy = pts.map((v, i) => `${(i * step).toFixed(1)},${(H - 3 - (v / max) * (H - 12)).toFixed(1)}`);
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ig-sp" aria-hidden="true"><path d="M0,${H} L${xy.join(" L")} L${W},${H} Z" fill="#0F2E24" fill-opacity=".1"/><polyline points="${xy.join(" ")}" fill="none" stroke="#0F2E24" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  const lastY = H - 3 - (pts[pts.length - 1] / max) * (H - 12);
+  return `<div class="ig-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ig-sp" aria-hidden="true"><g class="rv"><path d="M0,${H} L${xy.join(" L")} L${W},${H} Z" fill="#0F2E24" fill-opacity=".1"/><polyline points="${xy.join(" ")}" fill="none" stroke="#0F2E24" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg><span class="dt" style="left:100%;top:${(lastY / H * 100).toFixed(1)}%"></span></div>
     <div class="ig-ax"><span>${dayLabel(hist.slice(-30)[0].day)}</span><span>Reach per day</span><span>Today</span></div>`;
 }
 
@@ -93,3 +94,9 @@ $("#igBody").innerHTML = `<section class="ds-sec"><div class="ig2">${cards.join(
     <div><div class="v">${accepted}</div><div class="l">Accepted</div><div class="s">${pct(accepted, signed)} of sign-ups</div></div>
   </div></section>`;
 document.body.classList.remove("loading");
+// Lines draw themselves when they come into view
+document.querySelectorAll(".ig-plot").forEach((el) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return el.classList.add("still", "run");
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); el.classList.add("run"); } }, { threshold: .3 });
+  io.observe(el);
+});
